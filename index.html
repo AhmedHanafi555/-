@@ -1668,8 +1668,22 @@ var A = window.A || (window.A = {});
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
-})();
 
+  /* ---------- service worker (hosted only) ---------- */
+  (function () {
+    try {
+      if (!("serviceWorker" in navigator)) return;
+      if (!/^https?:$/.test(location.protocol)) return;
+      window.addEventListener("load", function () {
+        try {
+          navigator.serviceWorker.register("./sw.js").then(function (r) {
+            try { r.update(); } catch (e) {}
+          }).catch(function () {});
+        } catch (e) {}
+      });
+    } catch (e) {}
+  })();
+})();
 </script>
 
 
