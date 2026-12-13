@@ -1,5 +1,5 @@
-/* حاسبة الجُمّل والعمر — offline cache (network-first for pages so updates show up) */
-var CACHE = "jummal-v2";
+/* عَدّاد الحكاية — offline cache (network-first for pages so updates show up) */
+var CACHE = "adad-hkaya-v1";
 var ASSETS = ["./", "./index.html", "./manifest.json"];
 
 self.addEventListener("install", function (e) {
