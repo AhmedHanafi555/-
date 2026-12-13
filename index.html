@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07080c">
+<meta name="description" content="حاسبة الجُمّل ورقم المسار وحساب العمر — حسابات على جهازك بدون إنترنت.">
+<title>حاسبة الجُمّل والعمر</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0e14'/%3E%3Ctext x='32' y='45' font-size='38' text-anchor='middle' fill='%23e3bd77' font-family='serif'%3E%D8%A3%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+  --bg:#06070b; --bg2:#0a0d13; --card:#10141c; --card2:#151b25;
+  --line:rgba(255,255,255,.075); --line2:rgba(255,255,255,.14);
+  --gold:#e3bd77; --gold2:#b8934a; --green:#4be0a3; --cyan:#63d3f0;
+  --red:#ff8a8a; --violet:#b79bff;
+  --txt:#e9edf5; --muted:#8e99ad; --muted2:#6c7688;
+  --r:18px; --pad:14px;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:"Segoe UI","Noto Kufi Arabic","Noto Naskh Arabic",Tahoma,system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:var(--bg); color:var(--txt); font-family:var(--sans);
+  font-size:15px; line-height:1.6; min-height:100vh;
+  padding-bottom:calc(84px + env(safe-area-inset-bottom));
+  overflow-x:hidden;
+}
+body::before{
+  content:""; position:fixed; inset:0; z-index:0; pointer-events:none;
+  background:
+    radial-gradient(680px 420px at 82% -8%, rgba(227,189,119,.13), transparent 62%),
+    radial-gradient(560px 420px at 8% 8%, rgba(99,211,240,.09), transparent 60%),
+    radial-gradient(720px 520px at 50% 108%, rgba(75,224,163,.07), transparent 62%);
+}
+body::after{
+  content:""; position:fixed; inset:0; z-index:0; pointer-events:none; opacity:.35;
+  background-image:linear-gradient(rgba(255,255,255,.022) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.022) 1px,transparent 1px);
+  background-size:34px 34px;
+  mask-image:radial-gradient(circle at 50% 30%, #000 0%, transparent 78%);
+  -webkit-mask-image:radial-gradient(circle at 50% 30%, #000 0%, transparent 78%);
+}
+.wrap{position:relative;z-index:1;max-width:620px;margin:0 auto;padding:0 14px}
+
+/* ---------- splash ---------- */
+#splash{
+  position:fixed; inset:0; z-index:99; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; gap:10px;
+  background:radial-gradient(circle at 50% 40%, #0f1420 0%, #06070b 70%);
+  transition:opacity .5s ease, visibility .5s;
+}
+#splash.hide{opacity:0; visibility:hidden}
+#splash .mark{
+  width:86px;height:86px;border-radius:24px;display:grid;place-items:center;
+  border:1px solid rgba(227,189,119,.35);
+  background:linear-gradient(160deg,rgba(227,189,119,.16),rgba(227,189,119,.02));
+  box-shadow:0 0 44px rgba(227,189,119,.16), inset 0 0 22px rgba(227,189,119,.06);
+  font-size:42px;color:var(--gold);font-family:serif;line-height:1;
+  animation:pop .7s cubic-bezier(.2,.9,.3,1.2) both;
+}
+#splash h1{font-size:19px;margin:6px 0 0;letter-spacing:.2px;font-weight:700}
+#splash p{margin:0;font-size:12.5px;color:var(--muted)}
+#splash .sig{margin-top:16px;font-size:12px;color:var(--gold);opacity:.9}
+@keyframes pop{from{transform:scale(.82);opacity:0}to{transform:scale(1);opacity:1}}
+
+/* ---------- header ---------- */
+header.top{
+  position:sticky;top:0;z-index:20;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  background:linear-gradient(180deg,rgba(6,7,11,.94),rgba(6,7,11,.72));
+  border-bottom:1px solid var(--line);
+}
+header.top .wrap{display:flex;align-items:center;gap:10px;padding-top:12px;padding-bottom:12px}
+.logo{
+  width:36px;height:36px;border-radius:11px;flex:0 0 auto;display:grid;place-items:center;
+  border:1px solid rgba(227,189,119,.3);color:var(--gold);font-family:serif;font-size:19px;
+  background:linear-gradient(160deg,rgba(227,189,119,.15),rgba(227,189,119,.02));
+}
+.ttl{flex:1 1 auto;min-width:0}
+.ttl b{display:block;font-size:15.5px;font-weight:700;line-height:1.25}
+.ttl span{display:block;font-size:11px;color:var(--muted2);letter-spacing:.3px}
+.ver{
+  font-size:10.5px;color:var(--gold);border:1px solid rgba(227,189,119,.28);
+  border-radius:999px;padding:3px 9px;white-space:nowrap;font-family:var(--mono);
+  background:rgba(227,189,119,.06);
+}
+
+/* ---------- views ---------- */
+main{padding-top:14px}
+.view{display:none;animation:fade .28s ease both}
+.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ---------- cards ---------- */
+.card{
+  background:linear-gradient(165deg,var(--card2),var(--card));
+  border:1px solid var(--line);border-radius:var(--r);
+  padding:var(--pad);margin-bottom:12px;
+  box-shadow:0 10px 26px rgba(0,0,0,.32);
+}
+.card.tight{padding:12px}
+.card h2{
+  margin:0 0 10px;font-size:13px;font-weight:700;color:var(--muted);
+  display:flex;align-items:center;gap:8px;letter-spacing:.2px;
+}
+.card h2 .dot{width:6px;height:6px;border-radius:50%;background:var(--gold);flex:0 0 auto;box-shadow:0 0 10px var(--gold)}
+.card.hero{background:linear-gradient(160deg,#1a2130,#0f131b);border-color:rgba(227,189,119,.22)}
+.card.hero h2{color:var(--gold)}
+.sub{font-size:12px;color:var(--muted2);margin:6px 0 0;line-height:1.65}
+.hint{font-size:12px;color:var(--muted2);margin:8px 0 0;line-height:1.6}
+.note{
+  font-size:12px;color:var(--muted);background:rgba(99,211,240,.06);
+  border:1px solid rgba(99,211,240,.18);border-radius:12px;padding:9px 11px;margin:10px 0 0;line-height:1.7;
+}
+.note.warn{background:rgba(255,138,138,.07);border-color:rgba(255,138,138,.22);color:#f0c3c3}
+.note.gold{background:rgba(227,189,119,.07);border-color:rgba(227,189,119,.22);color:#e8d5b3}
+
+/* ---------- form ---------- */
+label.f{display:block;font-size:12px;color:var(--muted);margin:0 0 6px}
+input[type=text],input[type=date]{
+  width:100%;background:#0b0f16;border:1px solid var(--line2);border-radius:13px;
+  color:var(--txt);font-family:var(--sans);font-size:16px;padding:13px 13px;
+  outline:none;transition:border-color .2s, box-shadow .2s;
+  -webkit-appearance:none;appearance:none;
+}
+input[type=text]::placeholder{color:#5c6678}
+input[type=text]:focus,input[type=date]:focus{border-color:rgba(227,189,119,.55);box-shadow:0 0 0 3px rgba(227,189,119,.12)}
+input[type=date]{font-family:var(--mono);letter-spacing:.5px;color-scheme:dark}
+.field{margin-bottom:11px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+.switch{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  background:#0b0f16;border:1px solid var(--line);border-radius:13px;padding:11px 13px;margin:2px 0 0;cursor:pointer;
+}
+.switch span{font-size:13px;color:var(--txt)}
+.switch small{display:block;font-size:11px;color:var(--muted2);margin-top:2px}
+.tgl{
+  width:44px;height:26px;border-radius:999px;background:#232a37;position:relative;flex:0 0 auto;
+  border:1px solid var(--line2);transition:background .2s;
+}
+.tgl::after{
+  content:"";position:absolute;top:3px;right:3px;width:18px;height:18px;border-radius:50%;
+  background:#7c8798;transition:transform .22s, background .22s;
+}
+.switch input{display:none}
+.switch input:checked + .tgl{background:rgba(227,189,119,.22);border-color:rgba(227,189,119,.5)}
+.switch input:checked + .tgl::after{transform:translateX(-18px);background:var(--gold)}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  background:linear-gradient(160deg,rgba(227,189,119,.2),rgba(227,189,119,.07));
+  border:1px solid rgba(227,189,119,.42);color:var(--gold);
+  border-radius:13px;padding:12px 16px;font-size:14px;font-weight:700;font-family:var(--sans);
+  width:100%;cursor:pointer;transition:transform .12s, background .2s;
+}
+.btn:active{transform:scale(.985)}
+.btn.ghost{background:transparent;border-color:var(--line2);color:var(--txt)}
+/* ---------- letter chips ---------- */
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:2px 0 0}
+.chip{
+  display:flex;align-items:baseline;gap:5px;padding:7px 10px;border-radius:11px;
+  background:#0b0f16;border:1px solid var(--line2);font-size:14px;line-height:1;
+}
+.chip b{font-family:var(--mono);font-size:13.5px;color:var(--gold);font-weight:600}
+.chip.drop{opacity:.38;border-style:dashed}
+.chip.drop b{color:var(--muted2);text-decoration:line-through}
+.chip.warn{border-color:rgba(255,138,138,.45)}
+.chip.warn b{color:var(--red)}
+
+.word-line{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  font-size:13px;padding:8px 0;border-bottom:1px dashed rgba(255,255,255,.07);
+}
+.word-line:last-child{border-bottom:0}
+.word-line .w{color:var(--muted)}
+.word-line .v{font-family:var(--mono);color:var(--txt)}
+
+/* ---------- big numbers ---------- */
+.big{
+  font-family:var(--mono);font-size:30px;line-height:1.1;color:var(--gold);
+  letter-spacing:-.5px;font-weight:600;
+}
+.big.sm{font-size:22px}
+.big .unit{font-family:var(--sans);font-size:12.5px;color:var(--muted);font-weight:400;letter-spacing:0;margin-inline-start:4px}
+
+.grid-kv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.kv{
+  background:#0b0f16;border:1px solid var(--line);border-radius:12px;padding:10px 11px;
+}
+.kv .k{font-size:11px;color:var(--muted2);display:block;margin-bottom:3px}
+.kv .v{font-family:var(--mono);font-size:15.5px;color:var(--txt)}
+.kv .v small{font-family:var(--sans);font-size:11px;color:var(--muted)}
+
+/* ---------- key rows ---------- */
+.krow{
+  display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.06);
+}
+.krow:last-child{border-bottom:0;padding-bottom:2px}
+.krow .ic{
+  width:34px;height:34px;flex:0 0 auto;border-radius:10px;display:grid;place-items:center;
+  background:rgba(227,189,119,.08);border:1px solid rgba(227,189,119,.22);
+  font-family:serif;font-size:16px;color:var(--gold);
+}
+.krow .kb{flex:1 1 auto;min-width:0}
+.krow .kb .t{font-size:11.5px;color:var(--muted2)}
+.krow .kb .n{font-size:15px;color:var(--txt);font-weight:600;margin-top:1px}
+.krow .kb .n em{font-style:normal;color:var(--gold);font-family:var(--mono);font-size:13px;margin-inline-start:5px}
+.krow .val{font-family:var(--mono);font-size:17px;color:var(--gold);flex:0 0 auto}
+
+/* ---------- steps ---------- */
+.steps{font-size:13px;color:var(--muted);line-height:1.9}
+.steps code,.mono{font-family:var(--mono);color:var(--txt);font-size:13px}
+.steps .hl{color:var(--gold)}
+.steps .op{color:var(--muted2);padding:0 3px}
+
+/* ---------- tables ---------- */
+.tbl-wrap{max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:13px;margin-top:10px;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{
+  position:sticky;top:0;background:#141a24;color:var(--muted);font-weight:600;font-size:11px;
+  padding:9px 8px;text-align:right;border-bottom:1px solid var(--line2);z-index:1;
+}
+td{padding:8px;border-bottom:1px solid rgba(255,255,255,.05);color:var(--txt)}
+tr.now td{background:rgba(227,189,119,.1);color:var(--gold);font-weight:600}
+td.mono,th.mono{font-family:var(--mono)}
+td.dim{color:var(--muted2)}
+
+/* ---------- refs ---------- */
+.letters-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:7px;margin-top:6px}
+.lcell{
+  background:#0b0f16;border:1px solid var(--line);border-radius:10px;padding:8px 4px;text-align:center;
+}
+.lcell .l{font-size:17px;color:var(--txt);line-height:1.2}
+.lcell .n{font-family:var(--mono);font-size:12px;color:var(--gold)}
+.names-list{display:grid;grid-template-columns:1fr;gap:0;margin-top:4px}
+.nrow{
+  display:flex;align-items:center;gap:10px;padding:7px 2px;border-bottom:1px solid rgba(255,255,255,.05);font-size:13.5px;
+}
+.nrow .i{font-family:var(--mono);font-size:11px;color:var(--muted2);width:22px;flex:0 0 auto;text-align:center}
+.nrow .nm{flex:1 1 auto}
+.nrow .vl{font-family:var(--mono);font-size:12.5px;color:var(--gold)}
+.pills{display:flex;flex-wrap:wrap;gap:7px;margin-top:4px}
+.pill{
+  font-size:12.5px;padding:6px 11px;border-radius:999px;background:#0b0f16;
+  border:1px solid var(--line2);color:var(--txt);
+}
+.pill b{font-family:var(--mono);color:var(--gold);font-size:11.5px;margin-inline-start:4px}
+.tag{
+  display:inline-block;font-size:10.5px;padding:2px 7px;border-radius:6px;vertical-align:middle;
+  background:rgba(75,224,163,.1);border:1px solid rgba(75,224,163,.28);color:var(--green);margin-inline-start:6px;
+}
+.tag.sym{background:rgba(183,155,255,.1);border-color:rgba(183,155,255,.3);color:var(--violet)}
+.tag.est{background:rgba(99,211,240,.1);border-color:rgba(99,211,240,.3);color:var(--cyan)}
+.tag.off{background:rgba(255,138,138,.08);border-color:rgba(255,138,138,.3);color:var(--red)}
+.est{display:grid;gap:6px}
+.est .row{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#0b0f16;border:1px solid var(--line);border-radius:12px;padding:9px 11px;font-size:13px;color:var(--muted2)}
+.est .row b{font-family:var(--mono);font-size:13.5px;color:var(--txt);font-weight:600;white-space:nowrap}
+
+/* ---------- details ---------- */
+details{border:1px solid var(--line);border-radius:13px;background:#0b0f16;margin-top:10px;overflow:hidden}
+details > summary{
+  padding:11px 13px;font-size:13px;color:var(--muted);cursor:pointer;list-style:none;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+details > summary::-webkit-details-marker{display:none}
+details > summary::after{content:"▾";color:var(--muted2);transition:transform .2s}
+details[open] > summary::after{transform:rotate(180deg)}
+details > .body{padding:0 13px 13px}
+
+/* ---------- buttons row / progress / toast ---------- */
+.btn-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.bar{display:flex;height:7px;border-radius:999px;background:#1b2130;overflow:hidden;margin-top:10px;border:1px solid var(--line)}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold2),var(--gold));border-radius:999px}
+#toast{
+  position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));z-index:60;
+  transform:translate(-50%,10px);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;
+  background:#1b2130;color:var(--txt);border:1px solid var(--line2);border-radius:999px;
+  padding:9px 16px;font-size:13px;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.45);
+}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- tabbar ---------- */
+nav.tabbar{
+  position:fixed;left:0;right:0;bottom:0;z-index:30;
+  padding:6px 8px calc(6px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,rgba(8,10,15,.72),rgba(6,7,11,.97));
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-top:1px solid var(--line);
+}
+nav.tabbar .inner{max-width:620px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:2px}
+nav.tabbar button{
+  background:none;border:0;color:var(--muted2);font-family:var(--sans);font-size:11px;
+  padding:7px 2px 5px;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;
+  transition:color .18s, background .18s;
+}
+nav.tabbar button .gl{font-size:17px;line-height:1;font-family:serif;transition:transform .18s}
+nav.tabbar button.on{color:var(--gold);background:rgba(227,189,119,.08)}
+nav.tabbar button.on .gl{transform:translateY(-1px) scale(1.08)}
+.empty{color:var(--muted2);font-size:13px;text-align:center;padding:26px 10px;line-height:1.8}
+.empty .e{font-size:26px;display:block;margin-bottom:6px;opacity:.5}
+@media (max-width:360px){ .big{font-size:26px} .grid-kv{grid-template-columns:1fr} }
+@media (prefers-reduced-motion:reduce){ *{animation:none!important;transition:none!important} }
+</style>
+</head>
+<body>
+<div id="splash">
+  <div class="mark">أ</div>
+  <h1>حاسبة الجُمّل والعمر</h1>
+  <p>حسابات على جهازك — بدون إنترنت</p>
+  <div class="sig">تصميم وتطوير أحمد حنفي</div>
+</div>
+
+<header class="top">
+  <div class="wrap">
+    <div class="logo">أ</div>
+    <div class="ttl">
+      <b>حاسبة الجُمّل والعمر</b>
+      <span>حساب رقمي · حساب عمر · مراجع</span>
+    </div>
+    <div class="ver">1.0</div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ============ الجُمّل ============ -->
+  <section id="v-jummal" class="view on">
+    <div class="card hero">
+      <h2><span class="dot"></span>الأسماء</h2>
+      <div class="field">
+        <label class="f" for="nm1">الاسم الأول</label>
+        <input id="nm1" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="اكتب الاسم هنا">
+      </div>
+      <div class="field">
+        <label class="f" for="nm2">اسم الأم <span style="color:var(--muted2)">(اختياري)</span></label>
+        <input id="nm2" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="لو سيبتها فاضية، الحساب على الاسم بس">
+      </div>
+      <label class="switch">
+        <span>تجاهل «ال» التعريف<small>زي السكربت الأول: «ال» في أول الكلمة مش بتتحسب</small></span>
+        <input type="checkbox" id="optAl">
+        <i class="tgl"></i>
+      </label>
+      <p class="hint">كل حرف في الجدول له قيمة ثابتة، من الألف لغاية الغين. بنجمع قيم الحروف، وبعدها بنقسم المجموع ونشوف الباقي. الحساب كله على جهازك.</p>
+    </div>
+    <div id="jOut">
+      <div class="card">
+        <div class="empty"><span class="e">✳</span>اكتب الاسم فوق، وهتشوف قيمة كل حرف والمجموع خطوة بخطوة.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ العمر والمسار ============ -->
+  <section id="v-date" class="view">
+    <div class="card hero">
+      <h2><span class="dot"></span>تاريخ الميلاد</h2>
+      <div class="field">
+        <label class="f" for="bd">التاريخ</label>
+        <input id="bd" type="date">
+        <div class="hint" id="bdEcho" style="color:var(--gold)"></div>
+      </div>
+      <details>
+        <summary>تاريخ تاني للمقارنة (اختياري)</summary>
+        <div class="body">
+          <div class="field" style="margin-top:2px">
+            <label class="f" for="bd2">التاريخ الثاني</label>
+            <input id="bd2" type="date">
+          </div>
+          <p class="hint">لو حطيته، هتشوف فرق العمر بين التاريخين بالسنين والشهور والأيام.</p>
+        </div>
+      </details>
+      <p class="hint">العمر الميلادي بيتحسب من التاريخ ده لحد النهارده. باقي الحاجات في التبويب ده ليها تصنيف واضح: حساب تقويمي، أو تقدير، أو رمز.</p>
+    </div>
+    <div id="dOut">
+      <div class="card">
+        <div class="empty"><span class="e">📅</span>اختار تاريخ الميلاد، وهتشوف عمرك بالتفصيل.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ المراجع ============ -->
+  <section id="v-refs" class="view">
+    <div class="card">
+      <h2><span class="dot"></span>جدول قيم الحروف (الجُمّل)</h2>
+      <div class="letters-grid" id="refLetters"></div>
+      <p class="hint">القيم دي هي المتعارف عليها في حساب الجُمّل. الهمزات والألف بأشكالها = 1، والتاء المربوطة والهاء = 5، والألف المقصورة والياء = 10.</p>
+    </div>
+
+    <div class="card">
+      <h2><span class="dot"></span>الحروف النورانية الـ14</h2>
+      <div class="pills" id="refHuruf"></div>
+      <p class="hint">مجموعة «صراط علي حق نمسكه» — 14 حرف. في السكربت كانت بتستخدم بترتيبها ده مع باقي القسمة على 14.</p>
+    </div>
+
+    <div class="card">
+      <h2><span class="dot"></span>العناصر الأربعة</h2>
+      <div id="refElem"></div>
+      <p class="hint">باقي القسمة على 4: 1 نار، 2 تراب، 3 هواء، 0 ماء. الأوصاف المنسوبة للعناصر تراث وترفيه، مش حساب.</p>
+    </div>
+
+    <div class="card">
+      <h2><span class="dot"></span>الأبراج الغربية ونطاق تواريخها</h2>
+      <div id="refZodiac"></div>
+      <p class="hint">النطاقات دي حدود تقويمية ثابتة، بتستخدم لتحديد البرج من تاريخ الميلاد.</p>
+    </div>
+
+    <div class="card">
+      <h2><span class="dot"></span>أسماء الله الحسنى وقيمة كل اسم</h2>
+      <p class="hint" style="margin-top:0">القيم محسوبة من جدول الحروف (بدون «ال» في أول الاسم)، وبتتحسب جوه التطبيق مش منقولة من جدول. القائمة 100 اسم زي السكربت الأصلي، والقسمة على 99: الباقي من 1 لـ98 بياخد الاسم بنفس الرقم، والباقي صفر بياخد الاسم رقم 99. علشان كده الأسماء من رقم 100 وطالع (زي «الصبور») مش بتطلع في القسمة.</p>
+      <div class="names-list" id="refNames"></div>
+    </div>
+  </section>
+
+  <!-- ============ معلومات ============ -->
+  <section id="v-info" class="view">
+    <div class="card">
+      <h2><span class="dot"></span>إيه اللي بيتحسب فعلاً</h2>
+      <div class="steps">
+        <p style="margin:0 0 8px"><b class="hl">الجُمّل:</b> مجموع قيم حروف الاسم (وجمع اسم الأم لو كتبته)، وبعدها باقي القسمة على 99 و14 و4، والجذر الرقمي، وتفكيك المجموع لحروف.</p>
+        <p style="margin:0 0 8px"><b class="hl">العمر:</b> فرق حقيقي بين تاريخ الميلاد والنهارده بالسنين والشهور والأيام، وعدد الأيام والساعات اللي فاتت، وعيد الميلاد الجاي، وفرق العمر بين تاريخين.</p>
+        <p style="margin:0"><b class="hl">التقويم:</b> البرج من تاريخ الميلاد، والحيوان الصيني من السنة، والتاريخ الهجري.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="dot"></span>إيه اللي رمزي أو تقديري</h2>
+      <div class="steps">
+        <p style="margin:0 0 8px"><b style="color:var(--violet)">رقم المسار:</b> ناتج جمع خانات التاريخ وتصغيره لرقم واحد. الرقم ده حساب، لكن اللقب اللي جنبه (القائد، الباني…) رمز تقليدي، مش صفة حقيقية عنك.</p>
+        <p style="margin:0 0 8px"><b style="color:var(--violet)">اسم الطاقة والحرف النوراني والعنصر:</b> نتيجة قسمة، بتربطها بعض المدارس برموز. التطبيق بيوريك العملية الحسابية كاملة، ومش بيقول إن الرقم بيحدد شخصيتك أو نصيبك.</p>
+        <p style="margin:0 0 8px"><b style="color:var(--violet)">صفات الأبراج:</b> كلام متوارث عن الأبراج، مالوش أساس حسابي. البرج نفسه حساب تقويمي، أما الصفات فترفيه.</p>
+        <p style="margin:0"><b style="color:var(--cyan)">نبضات القلب والأنفاس والنوم:</b> تقديرات بمعدلات متوسطة (100 ألف نبضة و20 ألف نفس في اليوم، ونوم 8 ساعات)، مش قياس فعلي.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="dot"></span>حاجات مقصود إنها مش موجودة</h2>
+      <div class="steps">
+        <p style="margin:0 0 8px"><b>حظك اليوم:</b> السكربت كان بيقرأ موقع خارجي. التطبيق مش بيكلم أي موقع، ومش بيبعت اسمك ولا تاريخ ميلادك لأي حد.</p>
+        <p style="margin:0 0 8px"><b>البرج الفيدي (الهندي):</b> محتاج حسابات فلكية دقيقة (إحداثيات وأيام فلكية)، والجدول اللي في السكربت كان تقريبي، فمش محطوط هنا.</p>
+        <p style="margin:0 0 8px"><b>التوافق بين الأبراج:</b> جدول آراء مش حساب، فمش موجود.</p>
+        <p style="margin:0"><b>عدد الأوراد:</b> التطبيق مابيحددش ورد ولا عدد ذكر. اللي بيظهر هو قيمة الاسم العددية كرقم، وبس. لو عايز تعرف حكم الأوراد، ده سؤال لأهل العلم مش لحاسبة.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="dot"></span>الخصوصية</h2>
+      <p class="sub" style="margin:0">كل الحسابات بتتم جوه المتصفح على جهازك. التطبيق مابيبعتش الأسماء ولا التواريخ لأي سيرفر، ومايحتاجش إنترنت بعد ما يفتح أول مرة.</p>
+    </div>
+
+    <div class="card">
+      <h2><span class="dot"></span>عن التطبيق</h2>
+      <p class="sub" style="margin:0 0 10px">الإصدار 1.0 — حاسبة الجُمّل والعمر. الحساب مبني على السكربتات اللي كتبتها، بعد تصحيح الأخطاء اللي كانت فيها (زي «ا» الناقصة، والحروف اللي كانت بتتحسب صفر، وقبول تاريخ غير موجود زي 31 فبراير).</p>
+      <div class="note gold" style="margin:0">
+        <b>تصميم وتطوير أحمد حنفي</b>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div id="toast"></div>
+
+<nav class="tabbar">
+  <div class="inner">
+    <button class="on" data-view="v-jummal"><span class="gl">أ</span>الجُمّل</button>
+    <button data-view="v-date"><span class="gl">◷</span>العمر</button>
+    <button data-view="v-refs"><span class="gl">☰</span>المراجع</button>
+    <button data-view="v-info"><span class="gl">؟</span>معلومات</button>
+  </div>
+</nav>
+<script>
+/*CORE-START*/
+var JC = (function () {
+  "use strict";
+
+  /* ---------- letter values (أبجد) ---------- */
+  var LETTERS = {
+    "ا": 1, "أ": 1, "إ": 1, "آ": 1, "ٱ": 1, "ء": 1, "ؤ": 6, "ئ": 10,
+    "ب": 2, "ج": 3, "د": 4, "ه": 5, "ة": 5, "و": 6, "ز": 7, "ح": 8, "ط": 9,
+    "ي": 10, "ى": 10, "ك": 20, "ل": 30, "م": 40, "ن": 50, "س": 60, "ع": 70,
+    "ف": 80, "ص": 90, "ق": 100, "ر": 200, "ش": 300, "ت": 400, "ث": 500,
+    "خ": 600, "ذ": 700, "ض": 800, "ظ": 900, "غ": 1000
+  };
+
+  var LETTER_TABLE_ORDER = ["ا","ب","ج","د","ه","و","ز","ح","ط","ي","ك","ل","م","ن","س","ع","ف","ص","ق","ر","ش","ت","ث","خ","ذ","ض","ظ","غ"];
+
+  var NAMES_REF = ["الله","الرحمن","الرحيم","الملك","القدوس","السلام","المؤمن","المهيمن","العزيز","الجبار",
+    "المتكبر","الخالق","البارئ","المصور","الغفار","القهار","الوهاب","الرزاق","الفتاح","العليم",
+    "القابض","الباسط","الخافض","الرافع","المعز","المذل","السميع","البصير","الحكم","العدل",
+    "اللطيف","الخبير","الحليم","العظيم","الغفور","الشكور","العلي","الكبير","الحفيظ","المقيت",
+    "الحسيب","الجليل","الكريم","الرقيب","المجيب","الواسع","الحكيم","الودود","المجيد","الباعث",
+    "الشهيد","الحق","الوكيل","القوي","المتين","الولي","الحميد","المحصي","المبدئ","المعيد",
+    "المحيي","المميت","الحي","القيوم","الواجد","الماجد","الواحد","الأحد","الصمد","القادر",
+    "المقتدر","المقدم","المؤخر","الأول","الآخر","الظاهر","الباطن","الوالي","المتعالي","البر",
+    "التواب","المنتقم","العفو","الرؤوف","مالك الملك","ذو الجلال والإكرام","المقسط","الجامع","الغني","المغني",
+    "المانع","الضار","النافع","النور","الهادي","البديع","الباقي","الوارث","الرشيد","الصبور"];
+
+  /* ملاحظة: القائمة اللي في السكربت الأصلي فيها 100 اسم، والقسمة على 99.
+     السكربت كان بياخد الاسم رقم (الباقي)، ولو الباقي صفر بياخد الاسم رقم 99.
+     يعني «الصبور» (رقم 100) مكانش بيطلع أبدًا، والاسم رقم 99 (الرشيد) بيطلع
+     من الباقي 99 ومن الباقي صفر. التطبيق بيحافظ على الترتيب ده بالحرف. */
+
+  var HURUF14 = ["ص","ر","ا","ط","ع","ل","ي","ح","ق","ن","م","س","ك","ه"];
+
+  var ELEMENTS = {
+    1: { name: "نار", icon: "🔥", note: "القوة والحركة والعزيمة" },
+    2: { name: "تراب", icon: "⛰️", note: "الثبات والاستقرار والصبر" },
+    3: { name: "هواء", icon: "🌬️", note: "الحركة والتواصل والتغير" },
+    4: { name: "ماء", icon: "💧", note: "العاطفة واللين والحدس" }
+  };
+
+  var PATH_LABELS = {
+    1: ["القائد", "الريادة والاستقلال والبداية"],
+    2: ["المتوازن", "التعاون والانسجام والشراكة"],
+    3: ["المبدع", "التعبير والإبداع والتواصل"],
+    4: ["الباني", "النظام والبناء والأساس"],
+    5: ["المستكشف", "التغيير والحرية والتجربة"],
+    6: ["الراعي", "المسؤولية والرعاية والبيت"],
+    7: ["الباحث", "التحليل والتأمل والسؤال"],
+    8: ["القوة", "الإنجاز والإدارة والمسؤولية الكبيرة"],
+    9: ["الإنساني", "العطاء والإكمال والخاتمة"]
+  };
+
+  var ZODIAC_BOUNDS = [
+    { name: "الجدي", glyph: "♑", m: 12, d: 22, range: "22 ديسمبر – 19 يناير" },
+    { name: "القوس", glyph: "♐", m: 11, d: 22, range: "22 نوفمبر – 21 ديسمبر" },
+    { name: "العقرب", glyph: "♏", m: 10, d: 23, range: "23 أكتوبر – 21 نوفمبر" },
+    { name: "الميزان", glyph: "♎", m: 9, d: 23, range: "23 سبتمبر – 22 أكتوبر" },
+    { name: "العذراء", glyph: "♍", m: 8, d: 23, range: "23 أغسطس – 22 سبتمبر" },
+    { name: "الأسد", glyph: "♌", m: 7, d: 23, range: "23 يوليو – 22 أغسطس" },
+    { name: "السرطان", glyph: "♋", m: 6, d: 21, range: "21 يونيو – 22 يوليو" },
+    { name: "الجوزاء", glyph: "♊", m: 5, d: 21, range: "21 مايو – 20 يونيو" },
+    { name: "الثور", glyph: "♉", m: 4, d: 20, range: "20 أبريل – 20 مايو" },
+    { name: "الحمل", glyph: "♈", m: 3, d: 21, range: "21 مارس – 19 أبريل" },
+    { name: "الحوت", glyph: "♓", m: 2, d: 19, range: "19 فبراير – 20 مارس" },
+    { name: "الدلو", glyph: "♒", m: 1, d: 20, range: "20 يناير – 18 فبراير" }
+  ];
+
+  var ANIMALS12 = ["فأر","ثور","نمر","أرنب","تنين","أفعى","حصان","عنزة","قرد","ديك","كلب","خنزير"];
+
+  var WEEKDAYS = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+  var MONTHS_AR = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+  var HIJRI_MONTHS = ["محرم","صفر","ربيع الأول","ربيع الآخر","جمادى الأولى","جمادى الآخرة","رجب","شعبان","رمضان","شوال","ذو القعدة","ذو الحجة"];
+
+  /* ---------- text ---------- */
+  function clean(s) {
+    return String(s == null ? "" : s)
+      .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640\u200E\u200F]/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function letterValue(ch) {
+    if (Object.prototype.hasOwnProperty.call(LETTERS, ch)) return LETTERS[ch];
+    if (ch.normalize) {
+      var n = ch.normalize("NFC");
+      if (n !== ch && Object.prototype.hasOwnProperty.call(LETTERS, n)) return LETTERS[n];
+    }
+    return null;
+  }
+
+  /* ---------- jummal ---------- */
+  function jummal(text, opts) {
+    opts = opts || {};
+    var ignoreAl = !!opts.ignoreAl;
+    var raw = clean(text);
+    var words = raw ? raw.split(" ") : [];
+    var res = { words: [], total: 0, totalAll: 0, totalNoAl: 0, dropped: 0, unknown: [], letters: [] };
+
+    words.forEach(function (w) {
+      var chars = Array.from(w);
+      var hasAl = chars.length > 2 && chars[0] === "ا" && chars[1] === "ل";
+      var letters = [];
+      var wAll = 0, wNoAl = 0;
+
+      chars.forEach(function (ch, ci) {
+        var v = letterValue(ch);
+        var known = v !== null;
+        var isAl = hasAl && ci < 2;
+        if (known) {
+          wAll += v;
+          if (!isAl) wNoAl += v;
+        } else {
+          res.unknown.push(ch);
+        }
+        letters.push({ ch: ch, value: known ? v : 0, known: known, isAl: isAl });
+      });
+
+      res.words.push({ word: w, letters: letters, totalAll: wAll, totalNoAl: wNoAl, hasAl: hasAl });
+      res.totalAll += wAll;
+      res.totalNoAl += wNoAl;
+      res.letters = res.letters.concat(letters);
+    });
+
+    res.dropped = res.totalAll - res.totalNoAl;
+    res.total = ignoreAl ? res.totalNoAl : res.totalAll;
+    res.mode = ignoreAl ? "noAl" : "all";
+    return res;
+  }
+
+  /* ---------- arithmetic helpers ---------- */
+  function mod(n, m) { var r = n % m; return r === 0 ? m : r; }
+
+  function digitalRoot(n) {
+    var steps = [];
+    var cur = n;
+    while (cur > 9) {
+      var digits = String(cur).split("").map(Number);
+      var sum = digits.reduce(function (a, b) { return a + b; }, 0);
+      steps.push({ from: cur, digits: digits, to: sum });
+      cur = sum;
+    }
+    return { root: cur, steps: steps };
+  }
+
+  function decompose(n) {
+    var map = [[1000,"غ"],[900,"ظ"],[800,"ض"],[700,"ذ"],[600,"خ"],[500,"ث"],[400,"ت"],[300,"ش"],
+      [200,"ر"],[100,"ق"],[90,"ص"],[80,"ف"],[70,"ع"],[60,"س"],[50,"ن"],[40,"م"],[30,"ل"],[20,"ك"],
+      [10,"ي"],[9,"ط"],[8,"ح"],[7,"ز"],[6,"و"],[5,"ه"],[4,"د"],[3,"ج"],[2,"ب"],[1,"ا"]];
+    var rest = n, out = "", parts = [];
+    map.forEach(function (pair) {
+      var v = pair[0], ch = pair[1], count = 0;
+      while (rest >= v) { out += ch; rest -= v; count++; }
+      if (count > 0) parts.push({ value: v, ch: ch, count: count });
+    });
+    return { text: out, parts: parts };
+  }
+
+  function keys(total) {
+    if (!(total > 0)) return null;
+    var raw99 = total % 99;
+    var k99 = raw99 === 0 ? 99 : raw99;
+    var idx = k99 - 1;
+    var k14 = mod(total, 14);
+    var k4 = mod(total, 4);
+    var name99 = NAMES_REF[idx];
+    return {
+      total: total,
+      k99: k99,
+      raw99: raw99,
+      wrapped: raw99 === 0,
+      name99: name99,
+      name99Value: jummal(name99, { ignoreAl: true }).totalNoAl,
+      k14: k14,
+      huruf: HURUF14[k14 - 1],
+      k4: k4,
+      element: ELEMENTS[k4],
+      root: digitalRoot(total),
+      azima: decompose(total)
+    };
+  }
+
+  /* ---------- dates ---------- */
+  function daysInMonth(y, m) { return new Date(Date.UTC(y, m, 0)).getUTCDate(); }
+  function isLeap(y) { return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; }
+  function isValidDate(y, m, d) {
+    return y >= 1900 && y <= 2100 && m >= 1 && m <= 12 && d >= 1 && d <= daysInMonth(y, m);
+  }
+  function parseISO(s) {
+    if (!s) return null;
+    var p = String(s).split("-");
+    if (p.length !== 3) return null;
+    var y = +p[0], m = +p[1], d = +p[2];
+    if (!isValidDate(y, m, d)) return null;
+    return { y: y, m: m, d: d };
+  }
+  function utc(o) { return Date.UTC(o.y, o.m - 1, o.d); }
+  function daysBetween(a, b) { return Math.round((utc(b) - utc(a)) / 86400000); }
+  function weekdayOf(o) { return WEEKDAYS[new Date(utc(o)).getUTCDay()]; }
+  function fmtDate(o) { return o.d + " " + MONTHS_AR[o.m - 1] + " " + o.y; }
+  function fmtISO(o) {
+    return o.y + "-" + String(o.m).padStart(2, "0") + "-" + String(o.d).padStart(2, "0");
+  }
+
+  /* يوم الشهر مع تصحيح لو الشهر أقصر (31 → 30، و29 فبراير → 28) */
+  function addMonthsClamped(o, n) {
+    var total = (o.y * 12) + (o.m - 1) + n;
+    var y = Math.floor(total / 12);
+    var m = (total % 12) + 1;
+    var d = Math.min(o.d, daysInMonth(y, m));
+    return { y: y, m: m, d: d };
+  }
+  function cmpDate(a, b) { return utc(a) - utc(b); }
+
+  /* العمر بالسنين والشهور والأيام بحيث (الميلاد + سنين + شهور + أيام = النهارده) */
+  function ageParts(birth, today) {
+    var y = today.y - birth.y;
+    var anniv = addMonthsClamped(birth, y * 12);
+    if (cmpDate(anniv, today) > 0) { y--; anniv = addMonthsClamped(birth, y * 12); }
+    var m = 0;
+    while (m < 11 && cmpDate(addMonthsClamped(anniv, m + 1), today) <= 0) m++;
+    var cur = addMonthsClamped(anniv, m);
+    return { y: y, m: m, d: daysBetween(cur, today) };
+  }
+
+  function birthdayInYear(birth, y) {
+    if (birth.m === 2 && birth.d === 29 && !isLeap(y)) return { y: y, m: 2, d: 28, adjusted: true };
+    return { y: y, m: birth.m, d: birth.d, adjusted: false };
+  }
+
+  function lastBirthday(birth, today) {
+    var y = today.y;
+    var cand = birthdayInYear(birth, y);
+    if (daysBetween(today, cand) > 0) { y--; cand = birthdayInYear(birth, y); }
+    return { date: cand, days: daysBetween(cand, today) };
+  }
+
+  function nextBirthday(birth, today) {
+    var y = today.y;
+    var cand = birthdayInYear(birth, y);
+    if (daysBetween(today, cand) < 0) { y++; cand = birthdayInYear(birth, y); }
+    return { date: cand, days: daysBetween(today, cand), weekday: weekdayOf(cand), adjusted: cand.adjusted };
+  }
+
+  function hijriDate(o) {
+    try {
+      var f = new Intl.DateTimeFormat("en-US-u-ca-islamic-umalqura", {
+        day: "numeric", month: "numeric", year: "numeric", timeZone: "UTC"
+      });
+      var parts = f.formatToParts(Date.UTC(o.y, o.m - 1, o.d));
+      var hd = null, hm = null, hy = null;
+      parts.forEach(function (p) {
+        if (p.type === "day") hd = parseInt(p.value, 10);
+        if (p.type === "month") hm = parseInt(p.value, 10);
+        if (p.type === "year") hy = parseInt(p.value, 10);
+      });
+      if (!hy || !hm || !hd) return null;
+      return { y: hy, m: hm, d: hd, text: hd + " " + HIJRI_MONTHS[hm - 1] + " " + hy + " هـ" };
+    } catch (e) { return null; }
+  }
+
+  var HIJRI_YEAR_DAYS = 354.367;
+  var HIJRI_MONTH_DAYS = 29.5306;
+  function hijriAge(days) {
+    var years = Math.floor(days / HIJRI_YEAR_DAYS);
+    var rem = days - years * HIJRI_YEAR_DAYS;
+    var months = Math.floor(rem / HIJRI_MONTH_DAYS);
+    var dd = Math.floor(rem - months * HIJRI_MONTH_DAYS);
+    return { y: years, m: months, d: dd };
+  }
+
+  function zodiacOf(day, month) {
+    for (var i = 0; i < ZODIAC_BOUNDS.length; i++) {
+      var b = ZODIAC_BOUNDS[i];
+      if (month > b.m || (month === b.m && day >= b.d)) return b;
+    }
+    return ZODIAC_BOUNDS[0];
+  }
+
+  function chineseOf(year) {
+    var idx = ((year - 1900) % 12 + 12) % 12;
+    return ANIMALS12[idx];
+  }
+
+  function lifeStage(age) {
+    if (age < 2) return "الرضاعة";
+    if (age < 12) return "الطفولة";
+    if (age < 20) return "المراهقة";
+    if (age < 35) return "الشباب";
+    if (age < 60) return "منتصف العمر";
+    return "الشيخوخة";
+  }
+
+  function lifeFacts(days) {
+    var sleepDays = Math.floor(days * 8 / 24);
+    var sy = Math.floor(sleepDays / 365), rem = sleepDays % 365;
+    var sm = Math.floor(rem / 30), sd = rem % 30;
+    return {
+      beats: days * 100000,
+      breaths: days * 20000,
+      sleepDays: sleepDays,
+      sleepText: sy + " سنة و " + sm + " شهر و " + sd + " يوم"
+    };
+  }
+
+  function pathNumber(birth) {
+    var s = String(birth.d) + String(birth.m) + String(birth.y);
+    var digits = s.split("").map(Number);
+    var sum = digits.reduce(function (a, b) { return a + b; }, 0);
+    var dr = digitalRoot(sum);
+    return {
+      input: s, digits: digits, firstSum: sum, root: dr.root, steps: dr.steps,
+      label: PATH_LABELS[dr.root]
+    };
+  }
+
+  function timeline(birth, today, upto) {
+    upto = upto || 100;
+    var rows = [];
+    for (var age = 0; age <= upto; age++) {
+      var y = birth.y + age;
+      var b = birthdayInYear(birth, y);
+      rows.push({
+        age: age, year: y,
+        weekday: b.adjusted ? "—" : weekdayOf(b),
+        adjusted: b.adjusted,
+        stage: lifeStage(age),
+        now: y === today.y
+      });
+    }
+    return rows;
+  }
+
+  return {
+    LETTERS: LETTERS, LETTER_TABLE_ORDER: LETTER_TABLE_ORDER, NAMES_REF: NAMES_REF,
+    HURUF14: HURUF14, ELEMENTS: ELEMENTS, PATH_LABELS: PATH_LABELS,
+    ZODIAC_BOUNDS: ZODIAC_BOUNDS, ANIMALS12: ANIMALS12, WEEKDAYS: WEEKDAYS,
+    MONTHS_AR: MONTHS_AR, HIJRI_MONTHS: HIJRI_MONTHS,
+    clean: clean, letterValue: letterValue, jummal: jummal, mod: mod,
+    digitalRoot: digitalRoot, decompose: decompose, keys: keys,
+    daysInMonth: daysInMonth, isLeap: isLeap, addMonthsClamped: addMonthsClamped, isValidDate: isValidDate, parseISO: parseISO,
+    daysBetween: daysBetween, weekdayOf: weekdayOf, fmtDate: fmtDate, fmtISO: fmtISO,
+    ageParts: ageParts, birthdayInYear: birthdayInYear, nextBirthday: nextBirthday, lastBirthday: lastBirthday,
+    hijriDate: hijriDate, hijriAge: hijriAge, zodiacOf: zodiacOf, chineseOf: chineseOf,
+    lifeStage: lifeStage, lifeFacts: lifeFacts, pathNumber: pathNumber, timeline: timeline
+  };
+})();
+if (typeof module !== "undefined" && module.exports) { module.exports = JC; }
+/*CORE-END*/
+</script>
+<script>
+(function () {
+  "use strict";
+  var el = function (id) { return document.getElementById(id); };
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function num(n) { return Number(n).toLocaleString("en-US"); }
+  function card(inner, cls) { return '<div class="card' + (cls ? " " + cls : "") + '">' + inner + "</div>"; }
+  function h2(t) { return "<h2><span class=\"dot\"></span>" + t + "</h2>"; }
+  function kv(k, v, small) {
+    return '<div class="kv"><span class="k">' + k + '</span><span class="v">' + v +
+      (small ? ' <small>' + small + "</small>" : "") + "</span></div>";
+  }
+  function krow(icon, title, name, val) {
+    return '<div class="krow"><div class="ic">' + icon + '</div><div class="kb">' +
+      '<div class="t">' + title + '</div><div class="n">' + name + "</div></div>" +
+      (val != null ? '<div class="val">' + val + "</div>" : "") + "</div>";
+  }
+  function estRow(k, v) {
+    return '<div class="row"><span>' + k + "</span><b>" + v + "</b></div>";
+  }
+  function emptyCard(icon, text) {
+    return card('<div class="empty"><span class="e">' + icon + "</span>" + text + "</div>");
+  }
+
+  /* ================= views / tabs ================= */
+  var VIEWS = ["v-jummal", "v-date", "v-refs", "v-info"];
+  var current = "v-jummal";
+
+  function go(view, push) {
+    if (VIEWS.indexOf(view) < 0) view = "v-jummal";
+    current = view;
+    VIEWS.forEach(function (v) {
+      var node = el(v);
+      if (node) node.classList.toggle("on", v === view);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("nav.tabbar button"), function (b) {
+      b.classList.toggle("on", b.getAttribute("data-view") === view);
+    });
+    if (push) {
+      try { history.pushState({ view: view }, "", "#" + view); } catch (e) {}
+    }
+    window.scrollTo(0, 0);
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll("nav.tabbar button"), function (b) {
+    b.addEventListener("click", function () {
+      var v = b.getAttribute("data-view");
+      if (v !== current) go(v, true);
+    });
+  });
+  window.addEventListener("popstate", function (e) {
+    var v = (e.state && e.state.view) || "v-jummal";
+    go(v, false);
+  });
+
+  /* ================= jummal ================= */
+  function chipsFor(word) {
+    var out = "";
+    word.letters.forEach(function (L) {
+      var cls = "chip";
+      if (!L.known) cls += " warn";
+      else if (L.isAl && document.getElementById("optAl").checked) cls += " drop";
+      out += '<span class="' + cls + '">' + esc(L.ch) + "<b>" + (L.known ? L.value : "؟") + "</b></span>";
+    });
+    return '<div class="chips">' + out + "</div>";
+  }
+
+  function nameBlock(label, res, showWordTotals) {
+    if (!res.words.length) return "";
+    var html = '<div style="margin-top:4px"><label class="f">' + label + "</label>";
+    if (showWordTotals) {
+      res.words.forEach(function (w) {
+        html += '<div class="word-line"><span class="w">' + esc(w.word) + '</span><span class="v">' +
+          num(res.mode === "noAl" ? w.totalNoAl : w.totalAll) + "</span></div>";
+        html += chipsFor(w);
+        html += '<div style="height:8px"></div>';
+      });
+    } else {
+      res.words.forEach(function (w) { html += chipsFor(w); });
+    }
+    html += "</div>";
+    return html;
+  }
+
+  function renderJummal() {
+    var name = el("nm1").value;
+    var mother = el("nm2").value;
+    var ignoreAl = el("optAl").checked;
+    var n1 = JC.jummal(name, { ignoreAl: ignoreAl });
+    var n2 = JC.jummal(mother, { ignoreAl: ignoreAl });
+    var out = el("jOut");
+
+    if (!n1.words.length && !n2.words.length) {
+      out.innerHTML = emptyCard("✳", "اكتب الاسم فوق، وهتشوف قيمة كل حرف والمجموع خطوة بخطوة.");
+      return;
+    }
+
+    var totalAll = n1.totalAll + n2.totalAll;
+    var totalNoAl = n1.totalNoAl + n2.totalNoAl;
+    var total = ignoreAl ? totalNoAl : totalAll;
+    var unknown = n1.unknown.concat(n2.unknown);
+
+    if (total <= 0) {
+      out.innerHTML = card(
+        h2("مفيش حروف عربية") +
+        '<p class="sub">المدخل مفيهوش حروف من جدول الجُمّل. اكتب الاسم بحروف عربية (من غير أرقام أو حروف إنجليزي).</p>' +
+        (unknown.length ? '<div class="note warn">حروف اتجاهلت: ' + esc(unknown.join(" ")) + "</div>" : "")
+      );
+      return;
+    }
+
+    var K = JC.keys(total);
+    var html = "";
+
+    /* --- 1. steps --- */
+    var steps = h2("قيمة كل حرف");
+    steps += nameBlock("الاسم", n1, n1.words.length > 1);
+    if (n2.words.length) steps += nameBlock("اسم الأم", n2, n2.words.length > 1);
+    steps += '<div class="word-line" style="margin-top:6px;border-top:1px solid rgba(255,255,255,.09);border-bottom:0;padding-top:11px">' +
+      '<span class="w">المجموع الكلي</span><span class="v big sm">' + num(total) + "</span></div>";
+    steps += '<div class="steps" style="margin-top:6px">' +
+      num(n1.total) + ' <span class="op">(الاسم)</span> + ' + num(n2.total) +
+      ' <span class="op">(اسم الأم)</span> = <span class="hl">' + num(total) + "</span></div>";
+    if (totalAll !== totalNoAl) {
+      steps += '<p class="hint">لو تجاهلنا «ال» التعريف: ' + num(totalNoAl) + " — ومع «ال»: " + num(totalAll) +
+        ' (الفرق ' + num(totalAll - totalNoAl) + ").</p>";
+    }
+    if (unknown.length) {
+      steps += '<div class="note warn">حروف مش في جدول الجُمّل واتحسبت صفر: ' + esc(unknown.join(" ")) + "</div>";
+    }
+    steps += '<div class="btn-row"><button class="btn" data-act="copy-j">نسخ النتيجة</button>' +
+      '<button class="btn ghost" data-act="clear-j">مسح</button></div>';
+    html += card(steps);
+
+    /* --- 2. keys --- */
+    var keysHtml = h2("المفاتيح");
+    keysHtml += krow("99", "الباقي من القسمة على 99", esc(K.name99), K.raw99);
+    keysHtml += krow("14", "الباقي من القسمة على 14", "الحرف: " + esc(K.huruf), K.k14);
+    keysHtml += krow("4", "الباقي من القسمة على 4", K.element.icon + " " + K.element.name, K.k4);
+    keysHtml += krow("√", "الجذر الرقمي (تصغير المجموع)", "رقم واحد", K.root.root);
+    keysHtml += '<div class="steps" style="margin-top:10px">' +
+      '<div><span dir="ltr" class="mono">' + total + ' ÷ 99 = ' + Math.floor(total / 99) +
+      '</span> — الباقي <span class="hl">' + K.raw99 + "</span>" +
+      (K.wrapped ? " → الاسم رقم 99" : "") + "</div>" +
+      '<div><span dir="ltr" class="mono">' + total + ' ÷ 14 = ' + Math.floor(total / 14) +
+      '</span> — الباقي <span class="hl">' + K.k14 + "</span></div>" +
+      '<div><span dir="ltr" class="mono">' + total + ' ÷ 4 = ' + Math.floor(total / 4) +
+      '</span> — الباقي <span class="hl">' + K.k4 + "</span></div></div>";
+    var azima = K.azima.parts.map(function (p) {
+      return '<div><b style="color:var(--gold)">' + esc(p.ch) + '</b>: <span dir="ltr" class="mono">' +
+        p.value + " × " + p.count + "</span></div>";
+    }).join("");
+    keysHtml += '<div class="krow" style="margin-top:4px"><div class="ic">ع</div><div class="kb">' +
+      '<div class="t">تفكيك المجموع لحروف (بأكبر قيمة)</div>' +
+      '<div class="n" style="font-family:var(--mono);font-size:16px;color:var(--gold)">' + esc(K.azima.text) + "</div>" +
+      '<div class="steps" style="margin-top:6px">' + azima + "</div></div></div>";
+    if (K.wrapped) {
+      keysHtml += '<div class="note gold">المجموع من مضاعفات 99، فالباقي صفر — والسكربت الأصلي بياخد الاسم رقم 99.</div>';
+    }
+    keysHtml += '<div class="note">التلات مفاتيح الأولى نتيجة قسمة، وبيربطها بعض المدارس برموز. الحساب ظاهر قدامك كامل، والناتج مش دليل على شخصية ولا نصيب.</div>';
+    keysHtml += '<div class="note">قائمة الأسماء في السكربت 100 اسم والقسمة على 99، فالباقي من 1 لـ98 بياخد الاسم بنفس الرقم، والباقي صفر بياخد الاسم رقم 99 (الرشيد). يعني الأسماء من 100 وطالع مش بتطلع في القسمة، زي «الصبور» رقم 100. الترتيب هنا زي السكربت بالحرف، والقائمة كلها بقيمها في «المراجع».</div>';
+    html += card(keysHtml);
+
+    /* --- 3. numeric value of the derived name --- */
+    html += card(h2("قيمة الاسم العددية") +
+      '<div class="big sm">' + num(K.name99Value) + '<span class="unit">جُمّل «' + esc(K.name99) + '» بدون «ال»</span></div>' +
+      '<p class="sub">دي قيمة حسابية للاسم اللي طلع من باقي القسمة، مش عدد ورد ولا ذكر. التطبيق مابيحددش ورد ولا عدد.</p>');
+
+    /* --- 4. manual method --- */
+    html += card(h2("طريقة الحساب اليدوي") +
+      '<div class="steps">' +
+      '<p style="margin:0 0 8px">1) خُد قيمة كل حرف من جدول الجُمّل.</p>' +
+      '<p style="margin:0 0 8px">2) اجمعهم: <span class="hl">' + num(total) + "</span>.</p>" +
+      '<p style="margin:0 0 8px">3) اقسم على 99: الباقي من 1 لـ98 هو رقم الاسم في القائمة، ولو الباقي صفر خُد الاسم رقم 99. الناتج هنا: ' + (K.wrapped ? "الباقي صفر → الاسم رقم 99" : "الباقي " + K.k99 + " → الاسم رقم " + K.k99) + ".</p>" +
+      '<p style="margin:0 0 8px">4) اقسم على 14 والباقي ' + K.k14 + " → الحرف " + esc(K.huruf) + ".</p>" +
+      '<p style="margin:0 0 8px">5) اقسم على 4 والباقي ' + K.k4 + " → " + esc(K.element.name) + ".</p>" +
+      '<p style="margin:0">6) صغّر المجموع بجمع خاناته لحد رقم واحد → <span class="hl">' + K.root.root + "</span>" +
+      (K.root.steps.length ? " (" + K.root.steps.map(function (s) {
+        return s.digits.join("+") + "=" + s.to;
+      }).join(" ثم ") + ")" : "") + ".</p></div>");
+
+    out.innerHTML = html;
+  }
+
+  /* ================= date / age ================= */
+  function renderDate() {
+    var out = el("dOut");
+    var b = JC.parseISO(el("bd").value);
+    var echo0 = el("bdEcho");
+    if (echo0) echo0.textContent = "";
+    if (!b) {
+      out.innerHTML = emptyCard("📅", "اختار تاريخ الميلاد، وهتشوف عمرك بالتفصيل.");
+      return;
+    }
+    var today = new Date();
+    var T = { y: today.getFullYear(), m: today.getMonth() + 1, d: today.getDate() };
+    if (JC.daysBetween(b, T) < 0) {
+      out.innerHTML = card(h2("تاريخ في المستقبل") +
+        '<p class="sub">التاريخ اللي اخترته بعد النهارده. اختار تاريخ ميلاد في الماضي.</p>');
+      return;
+    }
+
+    var echo = el("bdEcho");
+    if (echo) echo.textContent = "اللي اتقرا: " + JC.fmtDate(b) + " (" + JC.weekdayOf(b) + ")";
+    var age = JC.ageParts(b, T);
+    var totalDays = JC.daysBetween(b, T);
+    var nb = JC.nextBirthday(b, T);
+    var pn = JC.pathNumber(b);
+    var z = JC.zodiacOf(b.d, b.m);
+    var animal = JC.chineseOf(b.y);
+    var hd = JC.hijriDate(T);
+    var ha = JC.hijriAge(totalDays);
+    var facts = JC.lifeFacts(totalDays);
+    var last = JC.lastBirthday(b, T);
+    var html = "";
+
+    lastCopyD = ["حساب العمر",
+      "العمر: " + age.y + " سنة و " + age.m + " شهر و " + age.d + " يوم",
+      "الأيام: " + num(totalDays) + "، الأسابيع: " + num(Math.floor(totalDays / 7)) +
+        "، الساعات: " + num(totalDays * 24) + " (محوّلة من الأيام الكاملة)",
+      "عيد الميلاد الجاي: " + JC.fmtDate(nb.date) + " (بعد " + nb.days + " يوم، " + nb.weekday + ")",
+      "رقم المسار (رمز): " + pn.root + " — " + pn.label[0],
+      "البرج: " + z.name + "، الحيوان الصيني: " + animal,
+      "الأرقام بس، من غير تاريخ الميلاد."].join("\n");
+
+    /* age hero */
+    html += card(
+      h2("العمر الميلادي") +
+      '<div class="big">' + age.y + '<span class="unit">سنة</span> ' + age.m +
+      '<span class="unit">شهر</span> ' + age.d + '<span class="unit">يوم</span></div>' +
+      '<p class="sub">من ' + esc(JC.weekdayOf(b)) + " " + esc(JC.fmtDate(b)) +
+      " لحد النهارده " + esc(JC.weekdayOf(T)) + " " + esc(JC.fmtDate(T)) + ".</p>" +
+      '<div class="grid-kv" style="margin-top:10px">' +
+      kv("بالأيام", num(totalDays)) +
+      kv("بالأسابيع", num(Math.floor(totalDays / 7))) +
+      kv("بالساعات", num(totalDays * 24)) +
+      kv("بالدقايق", num(totalDays * 24 * 60)) +
+      "</div>" +
+      '<p class="hint">الساعات والدقايق محوّلة من عدد الأيام الكاملة: كل يوم فيه 24 ساعة و1440 دقيقة. التطبيق مابيسألش عن ساعة الميلاد، فالأرقام دي محسوبة من الأيام بس.</p>' +
+      '<div class="btn-row"><button class="btn" data-act="copy-d">نسخ النتيجة</button></div>', "hero");
+
+    /* next birthday */
+    var nbLine = nb.days === 0
+      ? "النهارده عيد ميلادك 🎉"
+      : "بعد " + num(nb.days) + " يوم، ويوم " + esc(nb.weekday);
+    var span = JC.daysBetween(last.date, nb.date);
+    var pct = span > 0 ? Math.min(100, Math.max(0, Math.round(last.days / span * 100))) : 100;
+    html += card(h2("عيد الميلاد الجاي") +
+      '<div class="big sm">' + nbLine + "</div>" +
+      '<p class="sub">' + esc(JC.fmtDate(nb.date)) + " — السنة " + nb.date.y +
+      (nb.adjusted ? ". اتولدت 29 فبراير، والسنة دي مش كبيسة فاتحسب 28 فبراير." : ".") + "</p>" +
+      (nb.days === 0
+        ? '<p class="hint">سنة جديدة من عمرك بدأت النهارده.</p>'
+        : '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
+          '<p class="hint">عدّى ' + num(last.days) + " يوم من " + num(span) + " يوم في سنتك الحالية (" + pct + "%).</p>"));
+
+    /* path number (symbolic) */
+    var reduceTxt = pn.steps.map(function (s) {
+      return '<span dir="ltr" class="mono">' + s.digits.join(" + ") + " = " + s.to + "</span>";
+    }).join(" ثم ");
+    html += card(h2("رقم المسار <span class=\"tag sym\">رمز</span>") +
+      '<div class="big">' + pn.root + '<span class="unit">' + esc(pn.label[0]) + "</span></div>" +
+      '<div class="steps" style="margin-top:8px">' +
+      '<div>خانات التاريخ: <span dir="ltr" class="mono hl">' + esc(pn.input) + "</span></div>" +
+      '<div>المجموع: <span dir="ltr" class="mono">' + pn.digits.join(" + ") + " = " + pn.firstSum + "</span></div>" +
+      (reduceTxt ? "<div>التصغير: " + reduceTxt + "</div>" : "") + "</div>" +
+      '<p class="sub">' + esc(pn.label[0]) + " — " + esc(pn.label[1]) +
+      ". ده حساب للتاريخ مع لقب تقليدي، مش صفة حقيقية عنك ولا تنبؤ.</p>");
+
+    /* zodiac + chinese */
+    html += card(h2("البرج والتقويم") +
+      krow(z.glyph, "البرج (حساب تقويمي)", esc(z.name) + ' <span class="tag">تقويم</span>', null) +
+      '<div class="steps" style="margin:4px 0 10px">نطاقه: ' + esc(z.range) + "</div>" +
+      krow("✦", "دورة الحيوان الصيني (بالسنة الميلادية)", esc(animal) + ' <span class="tag est">بالسنة</span>', null) +
+      '<div class="note">ده حساب دورة 12 سنة من السنة الميلادية بس، ومش البرج الصيني الرسمي. البرج الصيني بيتحدد برأس السنة القمرية اللي بتيجي في يناير أو فبراير، فلو اتولدت قبلها ممكن الحيوان الرسمي يكون اللي قبله. التطبيق مايحسبش رأس السنة القمرية.</div>' +
+      '<p class="sub">الصفات المنسوبة للأبراج كلام متوارث، مالوش أساس حسابي، فمش معروض هنا.</p>');
+
+    /* hijri */
+    html += card(h2("التقويم الهجري") +
+      (hd ? '<div class="kv" style="margin-bottom:8px"><span class="k">النهارده بالهجري</span>' +
+        '<span class="v">' + esc(hd.text) + "</span></div>" : "") +
+      '<div class="kv"><span class="k">عمرك بالهجري (تقريبي)</span><span class="v">' + ha.y +
+      ' <small>سنة</small> ' + ha.m + ' <small>شهر</small> ' + ha.d + " <small>يوم</small></span></div>" +
+      '<p class="sub">التاريخ الهجري محوّل بتقويم أم القرى على الجهاز. العمر الهجري تقديري لأن السنة الهجرية أقصر من الميلادية (حوالي 354 يوم).</p>');
+
+    /* life stage + estimates */
+    html += card(h2("مرحلتك العمرية") +
+      '<div class="big sm">' + esc(JC.lifeStage(age.y)) + "</div>" +
+      '<p class="sub">المرحلة دي تصنيف حسب عمرك بالسنين: أقل من 2 رضاعة، أقل من 12 طفولة، أقل من 20 مراهقة، أقل من 35 شباب، أقل من 60 منتصف العمر، وبعدها شيخوخة.</p>');
+
+    html += card(h2("تقديرات توضيحية <span class=\"tag est\">تقريبي</span>") +
+      '<div class="est">' +
+      estRow("نبضات القلب", num(facts.beats) + " نبضة") +
+      estRow("مرات التنفس", num(facts.breaths) + " نفس") +
+      estRow("أيام النوم", num(facts.sleepDays) + " يوم") +
+      estRow("مدة النوم", esc(facts.sleepText)) +
+      "</div>" +
+      '<p class="sub">بمعدلات متوسطة (100 ألف نبضة و20 ألف نفس في اليوم، ونوم 8 ساعات). دي أرقام توضيحية مش قياس حقيقي.</p>');
+
+    /* age difference */
+    var b2 = JC.parseISO(el("bd2").value);
+    if (b2) {
+      var a = JC.daysBetween(b2, b) >= 0 ? b2 : b;
+      var c = JC.daysBetween(b2, b) >= 0 ? b : b2;
+      var diff = JC.ageParts(a, c);
+      var older = JC.daysBetween(b2, b) >= 0 ? "تاريخ الميلاد" : "التاريخ التاني";
+      html += card(h2("فرق العمر بين التاريخين") +
+        '<div class="big sm">' + diff.y + '<span class="unit">سنة</span> ' + diff.m +
+        '<span class="unit">شهر</span> ' + diff.d + '<span class="unit">يوم</span></div>' +
+        '<p class="sub">' + esc(JC.fmtDate(a)) + " قبل " + esc(JC.fmtDate(c)) + " بـ " + num(JC.daysBetween(a, c)) +
+        " يوم. الأكبر: " + older + ".</p>");
+    }
+
+    /* timeline */
+    var rows = JC.timeline(b, T, 100);
+    var tbl = '<div class="tbl-wrap"><table><thead><tr><th>العمر</th><th class="mono">السنة</th>' +
+      "<th>يوم الميلاد</th><th>المرحلة</th></tr></thead><tbody>";
+    rows.forEach(function (r) {
+      tbl += "<tr" + (r.now ? ' class="now"' : "") + "><td>" + r.age + "</td><td class=\"mono\">" + r.year +
+        '</td><td>' + esc(r.weekday) + '</td><td class="dim">' + esc(r.stage) + "</td></tr>";
+    });
+    tbl += "</tbody></table></div>";
+    html += card(h2("جدول المسار الزمني") +
+      '<details id="tlDetails"><summary>من سنة الميلاد لـ 100 سنة</summary><div class="body">' + tbl +
+      '<p class="hint">السنة اللي أنت فيها دلوقتي متلوّنة. اللي اتولد 29 فبراير بيتحسب له 28 فبراير في السنين اللي مش كبيسة.</p></div></details>' +
+      '<p class="sub" style="margin-top:8px">السنة اللي أنت فيها دلوقتي: <b style="color:var(--gold)">' + T.y + "</b>.</p>");
+
+    /* horoscope: unavailable */
+    html += card(h2("توقعات اليوم <span class=\"tag off\">غير متاح</span>") +
+      '<div class="big sm"><span style="margin-inline-end:10px">' + z.glyph + "</span>" + esc(z.name) + "</div>" +
+      '<p class="sub">التطبيق مابيعرضش أي توقعات يومية، ومابيدعيش إنها بتتنبأ بحاجة. اللي فوق برجك كحساب تقويمي من تاريخ ميلادك، وبس.</p>' +
+      '<div class="note warn">مفيش مصدر متحقق أقدر أعرض منه توقعات بتاريخ النهارده، فالكارت بيفضل فاضي بدل ما يعرض كلام قديم أو عشوائي. توقعات اليوم مش جزء من حساب العمر.</div>');
+
+    out.innerHTML = html;
+  }
+
+  /* ================= copy / toast ================= */
+  var lastCopyD = "";
+  function toast(msg) {
+    var t = el("toast");
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add("on");
+    clearTimeout(t._h);
+    t._h = setTimeout(function () { t.classList.remove("on"); }, 1900);
+  }
+  function fallbackCopy(str) {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = str; ta.setAttribute("readonly", "");
+      ta.style.position = "fixed"; ta.style.top = "-1000px"; ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { ta.setSelectionRange(0, str.length); } catch (e) {}
+      var ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  }
+  function copyStr(str) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(str).then(function () { return true; },
+        function () { return fallbackCopy(str); });
+    }
+    return Promise.resolve(fallbackCopy(str));
+  }
+  function copyTextJ() {
+    var ignoreAl = el("optAl").checked;
+    var n1 = JC.jummal(el("nm1").value, { ignoreAl: ignoreAl });
+    var n2 = JC.jummal(el("nm2").value, { ignoreAl: ignoreAl });
+    var totalAll = n1.totalAll + n2.totalAll, totalNoAl = n1.totalNoAl + n2.totalNoAl;
+    var total = ignoreAl ? totalNoAl : totalAll;
+    if (!(total > 0)) return "";
+    var K = JC.keys(total);
+    function letters(r) {
+      return r.letters.filter(function (L) { return L.known; })
+        .map(function (L) { return L.ch + "=" + L.value; }).join(" + ");
+    }
+    var L = ["حاسبة الجُمّل — الحساب"];
+    if (n1.words.length) L.push("حروف الاسم: " + letters(n1) + " = " + n1.total);
+    if (n2.words.length) L.push("حروف اسم الأم: " + letters(n2) + " = " + n2.total);
+    L.push("المجموع الكلي: " + total);
+    if (totalAll !== totalNoAl) L.push("بدون «ال»: " + totalNoAl + " · مع «ال»: " + totalAll);
+    L.push("÷99 = " + Math.floor(total / 99) + " والباقي " + K.k99 + " ← " + K.name99);
+    L.push("÷14 = " + Math.floor(total / 14) + " والباقي " + K.k14 + " ← " + K.huruf);
+    L.push("÷4 = " + Math.floor(total / 4) + " والباقي " + K.k4 + " ← " + K.element.name);
+    L.push("الجذر الرقمي: " + K.root.root);
+    L.push("تفكيك المجموع: " + K.azima.text);
+    L.push("حساب رمزي — مش دليل على شخصية ولا نصيب.");
+    return L.join("\n");
+  }
+
+  /* ================= references ================= */
+  function renderRefs() {
+    var letters = "";
+    JC.LETTER_TABLE_ORDER.forEach(function (ch) {
+      letters += '<div class="lcell"><div class="l">' + ch + '</div><div class="n">' + JC.LETTERS[ch] + "</div></div>";
+    });
+    ["أ","إ","آ","ء","ؤ","ئ","ة","ى"].forEach(function (ch) {
+      letters += '<div class="lcell"><div class="l">' + ch + '</div><div class="n">' + JC.LETTERS[ch] + "</div></div>";
+    });
+    el("refLetters").innerHTML = letters;
+
+    el("refHuruf").innerHTML = JC.HURUF14.map(function (ch, i) {
+      return '<span class="pill">' + ch + "<b>" + (i + 1) + "</b></span>";
+    }).join("");
+
+    el("refElem").innerHTML = [1, 2, 3, 4].map(function (i) {
+      var e = JC.ELEMENTS[i];
+      return krow(e.icon, "باقي القسمة = " + i, esc(e.name) + ' <span class="tag sym">' + esc(e.note) + "</span>", null);
+    }).join("");
+
+    el("refZodiac").innerHTML = JC.ZODIAC_BOUNDS.map(function (z) {
+      return krow(z.glyph, "من " + esc(z.range), esc(z.name), null);
+    }).join("");
+
+    el("refNames").innerHTML = JC.NAMES_REF.map(function (n, i) {
+      var v = JC.jummal(n, { ignoreAl: true }).totalNoAl;
+      return '<div class="nrow"><span class="i">' + (i + 1) + '</span><span class="nm">' + esc(n) +
+        '</span><span class="vl">' + num(v) + "</span></div>";
+    }).join("");
+  }
+
+  /* ================= wiring ================= */
+  var deb;
+  function debounced(fn) {
+    return function () {
+      clearTimeout(deb);
+      deb = setTimeout(fn, 160);
+    };
+  }
+  el("nm1").addEventListener("input", debounced(renderJummal));
+  el("nm2").addEventListener("input", debounced(renderJummal));
+  el("optAl").addEventListener("change", renderJummal);
+  el("bd").addEventListener("change", renderDate);
+  el("bd2").addEventListener("change", renderDate);
+  el("bd").addEventListener("input", debounced(renderDate));
+  document.addEventListener("toggle", function (e) {
+    var d = e.target;
+    if (!d || d.id !== "tlDetails" || !d.open) return;
+    var wrap = d.querySelector(".tbl-wrap");
+    var now = d.querySelector("tr.now");
+    if (wrap && now) wrap.scrollTop = Math.max(0, now.offsetTop - wrap.clientHeight / 2);
+  }, true);
+  el("jOut").addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest("[data-act]") : null;
+    if (!b) return;
+    var a = b.getAttribute("data-act");
+    if (a === "copy-j") {
+      var t = copyTextJ();
+      if (!t) { toast("اكتب الاسم الأول الأول"); return; }
+      copyStr(t).then(function (ok) { toast(ok ? "اتنسخ — من غير الأسماء" : "مقدرتش أنسخ، جرّب تاني"); });
+    } else if (a === "clear-j") {
+      el("nm1").value = ""; el("nm2").value = ""; renderJummal(); el("nm1").focus();
+    }
+  });
+  el("dOut").addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest("[data-act]") : null;
+    if (!b || b.getAttribute("data-act") !== "copy-d") return;
+    if (!lastCopyD) return;
+    copyStr(lastCopyD).then(function (ok) { toast(ok ? "اتنسخ — من غير تاريخ الميلاد" : "مقدرتش أنسخ، جرّب تاني"); });
+  });
+
+  renderRefs();
+
+  var start = (location.hash || "").replace("#", "");
+  go(VIEWS.indexOf(start) >= 0 ? start : "v-jummal", false);
+  try { history.replaceState({ view: current }, "", "#" + current); } catch (e) {}
+
+  /* splash */
+  var sp = el("splash");
+  function hideSplash() { if (sp) { sp.classList.add("hide"); setTimeout(function () { sp.remove(); }, 600); } }
+  var seen = false;
+  try { seen = sessionStorage.getItem("splash1") === "1"; } catch (e) {}
+  if (seen) { hideSplash(); }
+  else {
+    try { sessionStorage.setItem("splash1", "1"); } catch (e) {}
+    setTimeout(hideSplash, 1500);
+    sp.addEventListener("click", hideSplash);
+  }
+
+  /* service worker */
+  if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("sw.js").catch(function () {});
+    });
+  }
+})();
+</script>
+</body>
+</html>
