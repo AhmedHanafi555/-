@@ -251,6 +251,37 @@ nav.tabbar button{min-width:48px;padding:6px 4px;font-size:10px}
 .zblock>b.minus{color:var(--warn)}
 ul.zc{margin:0;padding-inline-start:16px;font-size:13px;color:var(--muted);line-height:1.8}
 ul.zc li{margin-bottom:3px}
+/* ---------- التاروت ---------- */
+.tsym{width:100%;height:100%;display:block;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;color:var(--gold-l)}
+.tstage{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:10px}
+.tcard{width:150px;height:226px;border-radius:16px;border:1px solid rgba(232,197,132,.34);
+  background:linear-gradient(180deg,#111a26,#070b12);display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:12px;padding:14px 10px;position:relative;box-shadow:0 12px 32px rgba(0,0,0,.5),inset 0 0 0 4px rgba(232,197,132,.05)}
+.tcard .tnum{position:absolute;top:9px;inset-inline-start:12px;font-size:11px;color:var(--muted);direction:ltr}
+.tcard .tsymwrap{width:92px;height:92px;transition:transform .35s ease}
+.tcard.rev .tsymwrap{transform:rotate(180deg)}
+.tcard .tname{font-size:13.5px;font-weight:700;color:var(--gold-l);text-align:center;line-height:1.4}
+.tcard.sm{width:96px;height:140px;border-radius:12px;gap:8px;padding:10px 6px}
+.tcard.sm .tsymwrap{width:58px;height:58px}
+.tcard.sm .tnum{font-size:10px;top:6px;inset-inline-start:8px}
+.tinfo{width:100%;text-align:center}
+.tori{display:inline-block;font-size:11px;font-weight:700;color:var(--gold);border:1px solid rgba(232,197,132,.35);
+  background:rgba(232,197,132,.08);border-radius:999px;padding:1px 10px}
+.tkw{font-size:12px;color:var(--muted);margin-top:6px}
+.tmean{font-size:13.5px;line-height:1.85;margin:7px 0 0}
+.trow{display:flex;align-items:flex-start;gap:12px;margin-top:12px;padding-top:12px;border-top:1px solid rgba(232,197,132,.14)}
+.trow .tinfo{text-align:start;padding-top:6px}
+.tname2{font-size:16px;font-weight:700;color:var(--gold-l)}
+.tgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0 2px}
+.ttile{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:12px;padding:6px 3px 5px;
+  text-align:center;color:var(--muted);font:inherit;line-height:1.2}
+.ttile .tno{display:block;font-size:9px;color:var(--muted2);direction:ltr;line-height:1}
+.ttile .tg{display:block;width:30px;height:30px;margin:3px auto}
+.ttile .tg .tsym{stroke-width:3.2}
+.ttile .tn{display:block;font-size:10px;line-height:1.25}
+.ttile.on{border-color:rgba(232,197,132,.55);background:rgba(232,197,132,.13);color:var(--txt)}
+.ttile:active{transform:scale(.97)}
+.btn-row.tbtn{justify-content:center}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (max-width:330px){.big{font-size:26px}.grid2{grid-template-columns:1fr}}
 </style>
@@ -441,14 +472,14 @@ ul.zc li{margin-bottom:3px}
 
     <div class="card">
       <h2><span class="dot"></span>عن التطبيق</h2>
-      <div class="kv"><span class="k">الإصدار</span><span class="v ltr">2.1</span></div>
+      <div class="kv"><span class="k">الإصدار</span><span class="v ltr">2.2</span></div>
       <div class="kv"><span class="k">الخصوصية</span><span class="v">مفيش إنترنت، ومفيش إرسال بيانات</span></div>
       <div class="kv"><span class="k">المحادثة</span><span class="v">بتتخزن على جهازك في مساحة المتصفح (localStorage)</span></div>
       <div class="kv"><span class="k">نسخة على سيرفر</span><span class="v">مفيش</span></div>
       <p class="hint">المحادثة كلها — الاسم وتاريخ الميلاد والنتايج — بتتخزن محليًا على جهازك بس، عشان تلاقيها لما ترجع. مش بتتبعت لأي جهة.</p>
       <p class="hint">لو عايز تمسحها: زر «محادثة جديدة» في أعلى الشاشة، أو الزر اللي تحت. المسح بيمسح المحادثة المحفوظة نهائيًا من المتصفح.</p>
       <div class="btn-row"><button class="btn ghost" id="wipeChat">امسح المحادثة المحفوظة</button></div>
-      <p class="hint">اللي مش موجود ومقصود إنه مش موجود: توقعات يومية مكتوبة، أبراج حظ، ورد أو أذكار، وحكم على شخصية حد. الحساب شرح لطريقة قديمة، والتواريخ حساب تقويمي، والمواضع في «النهارده» حساب فلكي حقيقي، وصفات الأبراج تراث منقول ومكتوب عليها كده.</p>
+      <p class="hint">اللي مش موجود ومقصود إنه مش موجود: توقعات يومية مكتوبة، أبراج حظ، ورد أو أذكار، وحكم على شخصية حد. الحساب شرح لطريقة قديمة، والتواريخ حساب تقويمي، والمواضع في «النهارده» حساب فلكي حقيقي، وصفات الأبراج تراث منقول ومكتوب عليها كده، وكارت التاروت سؤال للتفكير مش توقع.</p>
       <p class="sig-line">تصميم وتطوير أحمد حنفي</p>
     </div>
   </section>
@@ -1932,6 +1963,8 @@ var TODAY = (function () {
       '<div class="plist">' + pr + "</div>" +
       '<p class="hint">كل كوكب في أنهي برج دلوقتي، من موضعه الحقيقي في السماء. «رجعي» معناها إنه بيبان راجع للخلف في السماء، حركة ظاهرية من الأرض، مش حركة حقيقية.</p></div>';
 
+    h += tarotHTML();
+
     h += '<div class="card"><h2><span class="dot"></span>مكتبة الأبراج <span class="tag tr">تراث</span></h2>' +
       '<p style="margin:0 0 4px;font-size:13px;line-height:1.8">الاثنا عشر برج: أسماؤهم كلها، تواريخهم، طبائعهم، وصفاتهم. الجزء ده منقول من التراث، مش حساب ومش قياس لحد.</p>' +
       '<div class="zgrid" id="zGrid">' +
@@ -1941,6 +1974,7 @@ var TODAY = (function () {
       '<div id="zDetail"></div></div>';
 
     box.innerHTML = h;
+    TAROTUI.mount();
     A.$$("#zGrid .ztile").forEach(function (b) {
       b.addEventListener("click", function () {
         sel = +b.getAttribute("data-z");
@@ -1956,6 +1990,197 @@ var TODAY = (function () {
 })();
 A.renderToday = TODAY.render;
 A.ZLIB = ZLIB;
+/* ---------- التاروت: الـ22 كارت الكبار ----------
+   الرموز مرسومة هنا من الصفر بأشكال هندسية، مش من أي دفتر تاروت ومش إيموجي.
+   المعاني من التقليد المتوارث، ومكتوب في الشاشة إنها مش توقع. */
+var TAROT = [
+{ n:0, name:"الأحمق", kw:"بداية · حرية · مخاطرة",
+  up:"بداية من غير خطة. خطوة في طريق مفتوح، ومخاطرة لسه محدش عارف آخرها.",
+  rev:"تهوّر مش شجاعة، أو خوف بيمنعك تبدأ أصلًا.",
+  s:'<path d="M8 82h44"/><circle cx="52" cy="24" r="7"/><path d="M50 31 46 56"/><path d="M46 56 36 78M46 56 56 72"/><path d="M49 39 59 33"/><circle cx="63" cy="31" r="4"/>' },
+{ n:1, name:"الساحر", kw:"قدرة · فعل · إرادة",
+  up:"عندك الأدوات والليلة اللي تنفّذ بيها. الفكرة محتاجة فعل، مش انتظار.",
+  rev:"كلام أكتر من شغل، أو موهبة موجودة ومش مستخدمة.",
+  s:'<path d="M33 18c-8 0-8 13 0 13 8 0 26-13 34-13 8 0 8 13 0 13-8 0-26-13-34-13z"/><path d="M18 70h64"/><circle cx="50" cy="48" r="3.5" fill="currentColor"/><path d="M34 70v12M66 70v12"/>' },
+{ n:2, name:"الكاهنة العليا", kw:"حدس · سر · صبر",
+  up:"اللي مش بيتقال أهم من اللي بيتقال. اسمع اللي جواك قبل ما تسأل بره.",
+  rev:"بتتجاهل حدسك، أو مستخبي معلومة عن نفسك.",
+  s:'<path d="M20 26v56M80 26v56"/><circle cx="50" cy="36" r="7"/><path d="M50 43v22"/><path d="M34 70h32"/><rect x="56" y="52" width="20" height="9" rx="3"/>' },
+{ n:3, name:"الإمبراطورة", kw:"خصب · رعاية · نمو",
+  up:"وقت اللي بيتزرع مش وقت الحصاد. رعاية، وحاجة بتكبر بالراحة.",
+  rev:"إهمال للي محتاج رعاية، أو اعتماد على غيرك زيادة.",
+  s:'<path d="M50 86V36"/><path d="M50 46c-10 0-16-6-16-13 10 0 16 6 16 13zM50 46c10 0 16-6 16-13-10 0-16 6-16 13z"/><path d="M50 64c-10 0-16-6-16-13 10 0 16 6 16 13zM50 64c10 0 16-6 16-13-10 0-16 6-16 13z"/><circle cx="50" cy="24" r="7"/>' },
+{ n:4, name:"الإمبراطور", kw:"نظام · سلطة · مسؤولية",
+  up:"نظام وحدود. الحاجة محتاجة هيكل ومسؤول يمسكه، مش نية طيبة بس.",
+  rev:"تحكّم زيادة، أو سلطة مش عادلة.",
+  s:'<path d="M32 34 38 22 46 30 54 20 62 30 68 22 68 34z"/><circle cx="50" cy="46" r="7"/><path d="M50 53v13"/><path d="M24 52v32h52V52"/><path d="M24 64h52"/><path d="M34 84h32"/>' },
+{ n:5, name:"البابا", kw:"تعليم · تقليد · مرشد",
+  up:"تعلّم من اللي قبلك. التقليد فيه حاجة تنفع، مش كله قديم بايظ.",
+  rev:"تمرد على قاعدة مش فاهمها، أو تمسك بشكل من غير معنى.",
+  s:'<circle cx="36" cy="32" r="7"/><path d="M36 39v42"/><path d="M24 48h24"/><path d="M72 18v66"/><path d="M60 30h24M62 42h20M64 54h16"/>' },
+{ n:6, name:"العاشقان", kw:"اختيار · حب · انجذاب",
+  up:"اختيار بين حاجتين، وقلبك ميّال لواحدة. القرار هنا مش في العقل لوحده.",
+  rev:"تردد، أو اختيار مش متوازن.",
+  s:'<circle cx="38" cy="54" r="19"/><circle cx="62" cy="54" r="19"/><path d="M50 22v8M46 26h8"/>' },
+{ n:7, name:"العربة", kw:"إرادة · تقدم · انضباط",
+  up:"تمشي لما تجمع اللي متفرّق. الاتجاه محتاج إرادة مش سرعة.",
+  rev:"تشتيت، أو اندفاع من غير اتجاه.",
+  s:'<path d="M24 58h52l-8-22H32z"/><circle cx="34" cy="72" r="9"/><circle cx="66" cy="72" r="9"/><path d="M50 18v18"/>' },
+{ n:8, name:"العدل", kw:"عدل · حق · نتيجة",
+  up:"الميزان لازم يتوازن، ولو على حسابك. النتيجة اللي بتيجي بالحق أحسن من اللي بتيجي باللف.",
+  rev:"ظلم، أو حكم متسرّع.",
+  s:'<path d="M50 18v66M24 32h52"/><path d="M24 32 13 54h22zM76 32 65 54h22z"/><path d="M36 84h28"/>' },
+{ n:9, name:"الناسك", kw:"تأمل · وحدة · بحث",
+  up:"وقت تسكت وتفكر لوحدك. النور اللي في إيدك صغير، بس كفاية للخطوة الجاية.",
+  rev:"عزلة زيادة، أو هروب من الناس.",
+  s:'<path d="M32 24v62"/><rect x="46" y="34" width="26" height="28" rx="4"/><path d="M59 41l4 7-4 7-4-7z" fill="currentColor"/><path d="M46 28h26"/>' },
+{ n:10, name:"عجلة الحظ", kw:"حظ · دوران · تغيير",
+  up:"الدايرة بتلف، واللي واقف هيتحرك. مش كل حاجة في إيدك، وده مش عيب.",
+  rev:"دورة بتعيد نفسها، أو مقاومة لتغيير جاي.",
+  s:'<circle cx="50" cy="52" r="28"/><circle cx="50" cy="52" r="9"/><path d="M50 24v56M22 52h56M30 32l40 40M70 32 30 72"/>' }
+];
+TAROT.push(
+{ n:11, name:"القوة", kw:"صبر · شجاعة · تحكّم",
+  up:"القوة الهادية أقوى من الصوت العالي. الصبر هنا مش ضعف.",
+  rev:"غضب مش متحكم فيه، أو ضعف بتخفيه.",
+  s:'<circle cx="50" cy="58" r="17"/><path d="M50 32v-9M30 40l-6-6M70 40l6-6M24 58h-9M76 58h9M32 78l-6 6M68 78l6 6"/><circle cx="44" cy="54" r="2" fill="currentColor"/><circle cx="56" cy="54" r="2" fill="currentColor"/><path d="M46 64h8l-4 6z" fill="currentColor"/><path d="M40 14c-4 0-4 6 0 6 4 0 12-6 16-6 4 0 4 6 0 6-4 0-12-6-16-6z"/>' },
+{ n:12, name:"المشنوق", kw:"توقف · منظور · تضحية",
+  up:"الوقفة اللي بتبان تعطيل هي في الحقيقة تغيير زاوية. استنى بدل ما تقاوم.",
+  rev:"تعليق من غير سبب، أو تضحية من غير فايدة.",
+  s:'<path d="M16 18h68M50 18v10"/><path d="M50 28v12"/><path d="M50 40 44 60"/><path d="M44 60 34 66M44 60 56 66"/><circle cx="44" cy="72" r="7"/>' },
+{ n:13, name:"الموت", kw:"نهاية · تحول · قطيعة",
+  up:"آخر حاجة، مش شر بالضرورة. باب بيتقفل عشان باب يتفتح.",
+  rev:"تمسك بحاجة خلصت من زمان.",
+  s:'<circle cx="50" cy="42" r="21"/><path d="M35 60v11a7 7 0 0 0 7 7h16a7 7 0 0 0 7-7V60"/><circle cx="42" cy="40" r="4" fill="currentColor"/><circle cx="58" cy="40" r="4" fill="currentColor"/><path d="M50 48v6M40 68v5M50 68v5M60 68v5"/>' },
+{ n:14, name:"الاعتدال", kw:"توازن · مزج · اعتدال",
+  up:"مزج بين حاجتين، بالراحة وبالمقدار. الزيادة بتخرب اللي بنيته.",
+  rev:"إسراف، أو خلط مش متوازن.",
+  s:'<circle cx="50" cy="22" r="6"/><path d="M30 40h20l-10 14z"/><path d="M52 66h20l-10 14z"/><path d="M40 54c4 6 6 10 12 12"/><path d="M50 28v10"/>' },
+{ n:15, name:"الشيطان", kw:"قيد · شهوة · عادة",
+  up:"اللي مقيّدك غالبًا حاجة إنت سايبها بإيدك: عادة، أو شهوة، أو خوف.",
+  rev:"بداية تفك القيد، أو خوف أكبر من اللازم.",
+  s:'<circle cx="50" cy="54" r="28"/><path d="M50 78 62 22 20 55h60L32 22z" transform="rotate(180 50 54)"/><path d="M28 26l-8-8M72 26l8-8"/>' },
+{ n:16, name:"البرج", kw:"هزة · انهيار · صحوة",
+  up:"هزة بتكسر اللي اتبنى على أساس ضعيف. مش وقت ترميم، وقت إعادة بناء.",
+  rev:"كارثة اتأجلت، أو خوف بيمنع التغيير.",
+  s:'<path d="M32 84V40h36v44z"/><path d="M30 40h40"/><path d="M56 12 42 44h13l-6 20"/><path d="M26 84h48"/>' },
+{ n:17, name:"النجمة", kw:"أمل · شفاء · وضوح",
+  up:"بعد الهزة فيه نور. أمل واقعي، مش وهم بيطمّن على الفاضي.",
+  rev:"إحباط، أو أمل مش مبني على حاجة.",
+  s:'<path d="M50 16 57 43 84 50 57 57 50 84 43 57 16 50 43 43z"/><circle cx="24" cy="26" r="3" fill="currentColor"/><circle cx="76" cy="26" r="3" fill="currentColor"/><circle cx="24" cy="76" r="3" fill="currentColor"/>' },
+{ n:18, name:"القمر", kw:"غموض · خوف · حدس",
+  up:"الطريق مش بيّن، والحواس بتحتمل تخدع. متاخدش قرار في الضلمة.",
+  rev:"وضوح راجع، أو خوف اتكشف إنه وهم.",
+  s:'<path d="M62 30a22 22 0 1 0 0 36 29 29 0 0 1 0-36z" fill="currentColor"/><path d="M26 76v12M74 76v12"/><path d="M20 88h60"/><circle cx="30" cy="26" r="3" fill="currentColor"/>' },
+{ n:19, name:"الشمس", kw:"وضوح · فرح · نجاح",
+  up:"وضوح ودفء. الحاجة بانت على حقيقتها، وده في صالحك.",
+  rev:"نجاح متأخر، أو دفن مش صادق.",
+  s:'<circle cx="50" cy="46" r="16"/><path d="M50 18v-8M50 82v-6M22 46h-8M86 46h-6M30 26l-6-6M70 26l6-6M30 66l-6 6M70 66l6 6"/><path d="M24 88h52"/>' },
+{ n:20, name:"البعث", kw:"حساب · نداء · نهضة",
+  up:"نداء بتراجع فيه حسابك. قرار نهائي بعد طول انتظار.",
+  rev:"نداء بتتجاهله، أو حكم على نفسك بالظلم.",
+  s:'<path d="M28 82a22 22 0 0 1 44 0"/><circle cx="50" cy="36" r="8"/><path d="M50 18v7M34 28l4 5M66 28l-4 5"/><path d="M22 82h56"/>' },
+{ n:21, name:"العالم", kw:"اكتمال · ختام · إنجاز",
+  up:"دايرة كملت. الحاجة وصلت لآخرها، وده وقت تبدأ من مستوى تاني.",
+  rev:"حاجة ناقصة خطوة، أو ختام مستعجل.",
+  s:'<ellipse cx="50" cy="52" rx="20" ry="30"/><circle cx="50" cy="40" r="7"/><path d="M50 47v16"/><path d="M50 63 44 72M50 63 56 72"/><path d="M50 55 40 50M50 55 60 50"/><circle cx="16" cy="18" r="3" fill="currentColor"/><circle cx="84" cy="18" r="3" fill="currentColor"/><circle cx="16" cy="86" r="3" fill="currentColor"/><circle cx="84" cy="86" r="3" fill="currentColor"/>' },
+);
+
+/* ---------- التاروت: الشاشة ---------- */
+var TAROTUI = (function () {
+  "use strict";
+  var cur = null, sel = 0, fresh = false;
+
+  function sym(i, cls) {
+    return '<svg viewBox="0 0 100 100" class="tsym ' + (cls || "") + '" aria-hidden="true">' + TAROT[i].s + "</svg>";
+  }
+  function hash(n) {
+    n = (n ^ 61) ^ (n >>> 16); n = (n + (n << 3)) >>> 0; n = n ^ (n >>> 4);
+    n = Math.imul(n, 0x27d4eb2d) >>> 0; return n ^ (n >>> 15);
+  }
+  function dayPick() {
+    var d = new Date();
+    var h = hash(d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate());
+    return { i: (h >>> 0) % 22, rev: ((h >>> 9) & 1) === 1 };
+  }
+  function randPick() {
+    return { i: Math.floor(Math.random() * 22), rev: Math.random() < 0.5 };
+  }
+
+  function stage() {
+    var el = A.$("#tStage");
+    if (!el) return;
+    if (!cur) cur = dayPick();
+    var c = TAROT[cur.i];
+    el.innerHTML =
+      '<div class="tcard' + (cur.rev ? " rev" : "") + '">' +
+        '<div class="tnum">' + c.n + "</div>" +
+        '<div class="tsymwrap">' + sym(cur.i) + "</div>" +
+        '<div class="tname">' + A.esc(c.name) + "</div>" +
+      "</div>" +
+      '<div class="tinfo">' +
+        '<div class="tori">' + (cur.rev ? "مقلوب" : "عدل") + "</div>" +
+        '<div class="tkw">' + A.esc(c.kw) + "</div>" +
+        '<p class="tmean">' + A.esc(cur.rev ? c.rev : c.up) + "</p>" +
+        '<p class="hint" style="margin-top:6px">' +
+          (fresh ? "ده سحب جديد للسؤال اللي في دماغك." : "ده كارت اليوم، ثابت لحد بكرة.") +
+        "</p>" +
+      "</div>";
+  }
+
+  function detail() {
+    var el = A.$("#tDetail");
+    if (!el) return;
+    var c = TAROT[sel];
+    el.innerHTML =
+      '<div class="trow">' +
+        '<div class="tcard sm' + '">' + '<div class="tnum">' + c.n + "</div>" +
+        '<div class="tsymwrap">' + sym(sel) + "</div>" + "</div>" +
+        '<div class="tinfo"><div class="tname2">' + A.esc(c.name) + "</div>" +
+        '<div class="tkw">' + A.esc(c.kw) + "</div></div>" +
+      "</div>" +
+      '<div class="zblock"><b class="plus">في العدل</b><p class="tmean">' + A.esc(c.up) + "</p></div>" +
+      '<div class="zblock"><b class="minus">في المقلوب</b><p class="tmean">' + A.esc(c.rev) + "</p></div>";
+  }
+
+  function grid() {
+    var el = A.$("#tGrid");
+    if (!el) return;
+    el.innerHTML = TAROT.map(function (c, i) {
+      return '<button type="button" class="ttile' + (i === sel ? " on" : "") + '" data-t="' + i + '">' +
+        '<span class="tno">' + c.n + '</span><span class="tg">' + sym(i) + "</span>" +
+        '<span class="tn">' + A.esc(c.name) + "</span></button>";
+    }).join("");
+    A.$$("#tGrid .ttile").forEach(function (b) {
+      b.addEventListener("click", function () {
+        sel = +b.getAttribute("data-t");
+        A.$$("#tGrid .ttile").forEach(function (x) { x.classList.toggle("on", +x.getAttribute("data-t") === sel); });
+        detail();
+      });
+    });
+  }
+
+  function mount() {
+    var btn = A.$("#tDraw");
+    if (btn) btn.addEventListener("click", function () { cur = randPick(); fresh = true; stage(); });
+    var dbtn = A.$("#tToday");
+    if (dbtn) dbtn.addEventListener("click", function () { cur = dayPick(); fresh = false; stage(); });
+    grid();
+    detail();
+    stage();
+  }
+
+  return { mount: mount };
+})();
+
+function tarotHTML() {
+  return '<div class="card"><h2><span class="dot"></span>التاروت <span class="tag sym">تقليد</span></h2>' +
+    '<p style="margin:0 0 4px;font-size:13px;line-height:1.8">٢٢ كارت من التاروت الكبير، برموز مرسومة هنا. الكارت مش بيقول المستقبل: هو سؤال بتسأله لنفسك، والمعاني دي من التقليد المتوارث.</p>' +
+    '<div class="tstage" id="tStage"></div>' +
+    '<div class="btn-row tbtn"><button type="button" class="btn" id="tDraw">اسحب كارت</button><button type="button" class="btn ghost" id="tToday">كارت النهارده</button></div>' +
+    '<div class="tgrid" id="tGrid"></div>' +
+    '<div id="tDetail"></div></div>';
+}
 
 </script>
 
