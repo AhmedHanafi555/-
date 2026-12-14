@@ -222,6 +222,35 @@ ul.clean li{margin-bottom:4px}
   background:#1b2432;color:var(--txt);border:1px solid rgba(232,197,132,.3);border-radius:12px;padding:9px 16px;font-size:13px;
   opacity:0;pointer-events:none;transition:.25s}
 #toast.on{opacity:1;transform:translate(-50%,0)}
+/* ---------- النهارده ---------- */
+.tag.tr{color:#ffd9a8;border-color:rgba(255,217,168,.42);background:rgba(255,217,168,.1)}
+nav.tabbar button{min-width:48px;padding:6px 4px;font-size:10px}
+#v-today{padding-bottom:70px}
+.skygrid{display:flex;align-items:center;gap:14px;margin:2px 0 2px}
+.skygrid svg{flex:0 0 auto;display:block}
+.skymeta{flex:1;min-width:0}
+.skymeta .ph{font-size:19px;font-weight:700;color:var(--gold-l);line-height:1.35}
+.skymeta .sm{font-size:12px;color:var(--muted);margin-top:2px;line-height:1.65}
+.pl .retro{font-size:10px;color:var(--warn);border:1px solid rgba(255,178,122,.4);background:rgba(255,178,122,.1);border-radius:999px;padding:1px 6px;margin-inline-start:5px;font-weight:600;vertical-align:middle}
+.zgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0 2px}
+.ztile{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:12px;padding:7px 2px 6px;text-align:center;color:var(--muted);font:inherit;font-size:11.5px;line-height:1.35}
+.ztile .g{display:block;font-size:18px;line-height:1.3;color:var(--gold-l)}
+.ztile.on{border-color:rgba(232,197,132,.55);background:rgba(232,197,132,.13);color:var(--txt)}
+.ztile:active{transform:scale(.97)}
+.zcard{margin-top:12px;border-top:1px solid rgba(232,197,132,.16);padding-top:12px}
+.zhead{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.zhead .zg{font-size:30px;color:var(--gold-l);line-height:1}
+.zhead b{display:block;font-size:16px}
+.zhead span{display:block;font-size:11.5px;color:var(--muted)}
+.znames{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}
+.znm{font-size:12px;border:1px solid rgba(232,197,132,.26);background:rgba(232,197,132,.07);color:#f5e2bb;border-radius:999px;padding:2px 9px;line-height:1.75}
+.znm small{color:var(--muted);font-size:10px}
+.zblock{margin-top:10px}
+.zblock>b{display:block;font-size:12px;margin-bottom:4px}
+.zblock>b.plus{color:var(--ok)}
+.zblock>b.minus{color:var(--warn)}
+ul.zc{margin:0;padding-inline-start:16px;font-size:13px;color:var(--muted);line-height:1.8}
+ul.zc li{margin-bottom:3px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (max-width:330px){.big{font-size:26px}.grid2{grid-template-columns:1fr}}
 </style>
@@ -308,6 +337,17 @@ ul.clean li{margin-bottom:4px}
     <div id="dOut"></div>
   </section>
 
+  <!-- ==================== النهارده ==================== -->
+  <section id="v-today" class="view">
+    <div class="card hero">
+      <h2><span class="dot"></span>النهارده <span class="tag cal">حساب</span></h2>
+      <div class="big2" id="skyDay">—</div>
+      <div class="echo" id="skyWhen"></div>
+      <p class="hint">اللي تحت محسوب على جهازك من ساعة الجهاز: مواضع القمر والشمس والكواكب الحقيقية دلوقتي. مفيش توقع مكتوب، ومفيش قراءة لليوم.</p>
+    </div>
+    <div id="skyBody"></div>
+  </section>
+
   <!-- ==================== السماء ==================== -->
   <section id="v-sky" class="view">
     <div class="card hero">
@@ -352,7 +392,7 @@ ul.clean li{margin-bottom:4px}
       <ul class="clean">
         <li><b>البرج</b> في التطبيق: نطاق تواريخ ثابت من التقسيم التقليدي.</li>
         <li><b>الطاقة</b> = العنصر اللي بيطلع من باقي القسمة على 4 في حساب الجُمّل.</li>
-        <li>مفيش توقعات يومية، ومفيش ورد، ومفيش حكم على شخصية حد.</li>
+        <li>مفيش توقعات يومية مكتوبة، ومفيش ورد، ومفيش حكم على شخصية حد من الحساب. صفات الأبراج موجودة في «النهارده» ومكتوب عليها إنها تراث منقول.</li>
       </ul>
       <p class="hint">اللي بيفضل حقيقي ومتحقق: الحساب نفسه (تقدر تراجعه حرف بحرف في تبويب الاسم)، والتواريخ (تقدر تراجعها في تبويب العمر).</p>
     </div>
@@ -393,6 +433,7 @@ ul.clean li{margin-bottom:4px}
       <h2><span class="dot"></span>المصادر</h2>
       <p class="src">أرقام الكواكب والشمس والقمر: NASA NSSDCA Planetary Fact Sheet — <a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/">nssdc.gsfc.nasa.gov/planetary/factsheet</a></p>
       <p class="src">القمر: NASA — <a href="https://science.nasa.gov/moon/">science.nasa.gov/moon</a></p>
+      <p class="src">حساب «النهارده»: معادلات Meeus — Astronomical Algorithms (الشمس فصل 25، القمر فصل 47) وعناصر JPL التقريبية لمدارات الكواكب (Standish) — والنتايج اتقابلت مع فلكيات مستقلة قبل النشر.</p>
       <p class="src">دايرة البروج والمبادرة (حركة محور الأرض): Wikipedia — Zodiac · <a href="https://en.wikipedia.org/wiki/Zodiac">en.wikipedia.org/wiki/Zodiac</a></p>
       <p class="src">كوكبة الحوّاء على دايرة البروج: Wikipedia — Ophiuchus · <a href="https://en.wikipedia.org/wiki/Ophiuchus">en.wikipedia.org/wiki/Ophiuchus</a></p>
       <p class="hint">الروابط دي للقراءة بس. التطبيق نفسه مابيفتحش النت ومابيبعتش أي حاجة.</p>
@@ -400,14 +441,14 @@ ul.clean li{margin-bottom:4px}
 
     <div class="card">
       <h2><span class="dot"></span>عن التطبيق</h2>
-      <div class="kv"><span class="k">الإصدار</span><span class="v ltr">2.0</span></div>
+      <div class="kv"><span class="k">الإصدار</span><span class="v ltr">2.1</span></div>
       <div class="kv"><span class="k">الخصوصية</span><span class="v">مفيش إنترنت، ومفيش إرسال بيانات</span></div>
       <div class="kv"><span class="k">المحادثة</span><span class="v">بتتخزن على جهازك في مساحة المتصفح (localStorage)</span></div>
       <div class="kv"><span class="k">نسخة على سيرفر</span><span class="v">مفيش</span></div>
       <p class="hint">المحادثة كلها — الاسم وتاريخ الميلاد والنتايج — بتتخزن محليًا على جهازك بس، عشان تلاقيها لما ترجع. مش بتتبعت لأي جهة.</p>
       <p class="hint">لو عايز تمسحها: زر «محادثة جديدة» في أعلى الشاشة، أو الزر اللي تحت. المسح بيمسح المحادثة المحفوظة نهائيًا من المتصفح.</p>
       <div class="btn-row"><button class="btn ghost" id="wipeChat">امسح المحادثة المحفوظة</button></div>
-      <p class="hint">اللي مش موجود ومقصود إنه مش موجود: توقعات يومية، أبراج حظ، ورد أو أذكار، وحكم على شخصية حد. الحساب شرح لطريقة قديمة، والتواريخ حساب تقويمي.</p>
+      <p class="hint">اللي مش موجود ومقصود إنه مش موجود: توقعات يومية مكتوبة، أبراج حظ، ورد أو أذكار، وحكم على شخصية حد. الحساب شرح لطريقة قديمة، والتواريخ حساب تقويمي، والمواضع في «النهارده» حساب فلكي حقيقي، وصفات الأبراج تراث منقول ومكتوب عليها كده.</p>
       <p class="sig-line">تصميم وتطوير أحمد حنفي</p>
     </div>
   </section>
@@ -1515,17 +1556,422 @@ var A = window.A || (window.A = {});
 
 </script>
 <script>
+/* ===== عَدّاد الحكاية — sky layer: real positions computed on the device ===== */
+/* ===== sky.js — real-sky maths, offline, no dependencies =====
+   Sun and Moon: Meeus, Astronomical Algorithms (2nd ed.), ch. 25 and ch. 47 (ELP-2000/82 truncated table).
+   Planets: JPL "Approximate Positions of the Planets" (Standish) Keplerian elements, J2000, 1800-2050,
+   converted from the J2000 ecliptic to the ecliptic of date by the accumulated general precession.
+   All longitudes are apparent geocentric ecliptic longitudes of date, in degrees. */
+var SKY = (function () {
+  "use strict";
+  var R = Math.PI / 180;
+  function n360(x) { x %= 360; return x < 0 ? x + 360 : x; }
+  function sind(x) { return Math.sin(x * R); }
+  function cosd(x) { return Math.cos(x * R); }
+
+  function jdOf(ms) { return ms / 86400000 + 2440587.5; }
+
+  /* ---------- Sun (Meeus 25) ---------- */
+  function sun(jd) {
+    var T = (jd - 2451545.0) / 36525;
+    var L0 = 280.46646 + 36000.76983 * T + 0.0003032 * T * T;
+    var M = 357.52911 + 35999.05029 * T - 0.0001537 * T * T;
+    var C = (1.914602 - 0.004817 * T - 0.000014 * T * T) * sind(M)
+          + (0.019993 - 0.000101 * T) * sind(2 * M)
+          + 0.000289 * sind(3 * M);
+    var om = 125.04 - 1934.136 * T;
+    var app = L0 + C - 0.00569 - 0.00478 * sind(om);
+    var e = 0.016708634 - 0.000042037 * T - 0.0000001267 * T * T;
+    var v = M + C;
+    var r = 1.000001018 * (1 - e * e) / (1 + e * cosd(v));
+    return { lon: n360(app), r: r };
+  }
+
+  /* ---------- Moon (Meeus 47, table 47.A) ---------- */
+  var MT = [
+    [0,0,1,0,6288774,-20905355],[2,0,-1,0,1274027,-3699111],[2,0,0,0,658314,-2955968],
+    [0,0,2,0,213618,-569925],[0,1,0,0,-185116,48888],[0,0,0,2,-114332,-3149],
+    [2,0,-2,0,58793,246158],[2,-1,-1,0,57066,-152138],[2,0,1,0,53322,-170733],
+    [2,-1,0,0,45758,-204586],[0,1,-1,0,-40923,-129620],[1,0,0,0,-34720,108743],
+    [0,1,1,0,-30383,104755],[2,0,0,-2,15327,10321],[0,0,1,2,-12528,0],
+    [0,0,1,-2,10980,79661],[4,0,-1,0,10675,-34782],[0,0,3,0,10034,-23210],
+    [4,0,-2,0,8548,-21636],[2,1,-1,0,-7888,24208],[2,1,0,0,-6766,30824],
+    [1,0,-1,0,-5163,-8379],[1,1,0,0,4987,-16675],[2,-1,1,0,4036,-12831],
+    [2,0,2,0,3994,-10445],[4,0,0,0,3861,-11650],[2,0,-3,0,3665,14403],
+    [0,1,-2,0,-2689,-7003],[2,0,-1,2,-2602,0],[2,-1,-2,0,2390,10056],
+    [1,0,1,0,-2348,6322],[2,-2,0,0,2236,-9884],[0,1,2,0,-2120,5751],
+    [0,2,0,0,-2069,0],[2,-2,-1,0,2048,-4950],[2,0,1,-2,-1773,4130],
+    [2,0,0,2,-1595,0],[4,-1,-1,0,1215,-3958],[0,0,2,2,-1110,0],
+    [3,0,-1,0,-892,3258],[2,1,1,0,-810,2616],[4,-1,-2,0,759,-1897],
+    [0,2,-1,0,-713,-2117],[2,2,-1,0,-700,2354],[2,1,-2,0,691,0],
+    [2,-1,0,-2,596,0],[4,0,1,0,549,-1423],[0,0,4,0,537,-1117],
+    [4,-1,0,0,520,-1571],[1,0,-2,0,-487,-1739],[2,1,0,-2,-399,0],
+    [0,0,2,-2,-381,-4421],[1,1,1,0,351,0],[3,0,-2,0,-340,0],
+    [4,0,-3,0,330,0],[2,-1,2,0,327,0],[0,2,1,0,-323,1165],
+    [1,1,-1,0,299,0],[2,0,3,0,294,0],[2,0,-1,-2,0,8752]
+  ];
+
+  function moon(jd) {
+    var T = (jd - 2451545.0) / 36525;
+    var T2 = T * T, T3 = T2 * T, T4 = T3 * T;
+    var Lp = 218.3164477 + 481267.88123421 * T - 0.0015786 * T2 + T3 / 538841 - T4 / 65194000;
+    var D  = 297.8501921 + 445267.1114034 * T - 0.0018819 * T2 + T3 / 545868 - T4 / 113065000;
+    var M  = 357.5291092 + 35999.0502909 * T - 0.0001536 * T2 + T3 / 24490000;
+    var Mp = 134.9633964 + 477198.8675055 * T + 0.0087414 * T2 + T3 / 69699 - T4 / 14712000;
+    var F  = 93.2720950 + 483202.0175233 * T - 0.0036539 * T2 - T3 / 3526000 + T4 / 863310000;
+    var A1 = 119.75 + 131.849 * T;
+    var A2 = 53.09 + 479264.290 * T;
+    var E  = 1 - 0.002516 * T - 0.0000074 * T2;
+    var sl = 0, sr = 0, i, t, arg, ecc;
+    for (i = 0; i < MT.length; i++) {
+      t = MT[i];
+      arg = t[0] * D + t[1] * M + t[2] * Mp + t[3] * F;
+      ecc = (t[1] === 1 || t[1] === -1) ? E : ((t[1] === 2 || t[1] === -2) ? E * E : 1);
+      sl += t[4] * ecc * sind(arg);
+      sr += t[5] * ecc * cosd(arg);
+    }
+    sl += 3958 * sind(A1) + 1962 * sind(Lp - F) + 318 * sind(A2);
+    return { lon: n360(Lp + sl / 1e6), dist: 385000.56 + sr / 1000 };
+  }
+
+  /* ---------- planets (JPL approximate elements, J2000) ---------- */
+  var EL = {
+    "عطارد":   [0.38709927, 0.20563593, 7.00497902, 252.25032350, 77.45779628, 48.33076593,
+                0.00000037, 0.00001906, -0.00594749, 149472.67411175, 0.16047689, -0.12534081],
+    "الزهرة":  [0.72333566, 0.00677672, 3.39467605, 181.97909950, 131.60246718, 76.67984255,
+                0.00000390, -0.00004107, -0.00078890, 58517.81538729, 0.00268329, -0.27769418],
+    "الأرض":   [1.00000261, 0.01671123, -0.00001531, 100.46457166, 102.93768193, 0.0,
+                0.00000562, -0.00004392, -0.01294668, 35999.37244981, 0.32327364, 0.0],
+    "المريخ":  [1.52371034, 0.09339410, 1.84969142, -4.55343205, -23.94362959, 49.55953891,
+                0.00001847, 0.00007882, -0.00813131, 19140.30268499, 0.44441088, -0.29257343],
+    "المشتري": [5.20288700, 0.04838624, 1.30439695, 34.39644051, 14.72847983, 100.47390909,
+                -0.00011607, -0.00013253, -0.00183714, 3034.74612775, 0.21252668, 0.20469106],
+    "زحل":     [9.53667594, 0.05386179, 2.48599187, 49.95424423, 92.59887831, 113.66242448,
+                -0.00125060, -0.00050991, 0.00193609, 1222.49362201, -0.41897216, -0.28867794],
+    "أورانوس": [19.18916464, 0.04725744, 0.77263783, 313.23810451, 170.95427630, 74.01692503,
+                -0.00196176, -0.00004397, -0.00242939, 428.48202785, 0.40805281, 0.04240589],
+    "نبتون":   [30.06992276, 0.00859048, 1.77004347, -55.12002969, 44.96476227, 131.78422574,
+                0.00026291, 0.00005105, 0.00035372, 218.45945325, -0.32241464, -0.00508664]
+  };
+
+  function helio(el, jd) {
+    var T = (jd - 2451545.0) / 36525;
+    var a = el[0] + el[6] * T;
+    var e = el[1] + el[7] * T;
+    var I = (el[2] + el[8] * T) * R;
+    var L = el[3] + el[9] * T;
+    var wb = el[4] + el[10] * T;
+    var Om = (el[5] + el[11] * T) * R;
+    var w = wb * R - Om;
+    var M = n360(L - wb);
+    if (M > 180) M -= 360;
+    M *= R;
+    var E = M + e * Math.sin(M);
+    for (var k = 0; k < 8; k++) {
+      var dE = (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E));
+      E -= dE;
+      if (Math.abs(dE) < 1e-9) break;
+    }
+    var xp = a * (Math.cos(E) - e);
+    var yp = a * Math.sqrt(1 - e * e) * Math.sin(E);
+    var cw = Math.cos(w), sw = Math.sin(w), cO = Math.cos(Om), sO = Math.sin(Om), cI = Math.cos(I), sI = Math.sin(I);
+    return {
+      x: (cw * cO - sw * sO * cI) * xp + (-sw * cO - cw * sO * cI) * yp,
+      y: (cw * sO + sw * cO * cI) * xp + (-sw * sO + cw * cO * cI) * yp,
+      z: (sw * sI) * xp + (cw * sI) * yp
+    };
+  }
+
+  function prec(jd) {          /* accumulated general precession in longitude, degrees */
+    var T = (jd - 2451545.0) / 36525;
+    return (5028.796195 * T + 1.1054348 * T * T) / 3600;
+  }
+
+  function geoLon(name, jd) {
+    var p = helio(EL[name], jd);
+    var e = helio(EL["الأرض"], jd);
+    var x = p.x - e.x, y = p.y - e.y;
+    return n360(Math.atan2(y, x) / R + prec(jd));
+  }
+
+  /* ---------- sign helpers ---------- */
+  var SIGNS = ["الحمل", "الثور", "الجوزاء", "السرطان", "الأسد", "العذراء", "الميزان", "العقرب", "القوس", "الجدي", "الدلو", "الحوت"];
+  var GLYPHS = ["♈", "♉", "♊", "♋", "♌", "♍", "♎", "♏", "♐", "♑", "♒", "♓"];
+  function signOf(lon) {
+    var i = Math.floor(n360(lon) / 30);
+    return { i: i, name: SIGNS[i], glyph: GLYPHS[i], deg: n360(lon) - i * 30 };
+  }
+
+  /* ---------- phase ---------- */
+  var PHASES = [
+    ["محاق", "new"], ["هلال متزايد", "waxingCrescent"], ["تربيع أول", "firstQuarter"], ["أحدب متزايد", "waxingGibbous"],
+    ["بدر", "full"], ["أحدب متناقص", "waningGibbous"], ["تربيع أخير", "lastQuarter"], ["هلال متناقص", "waningCrescent"]
+  ];
+  function phaseOf(elong) {
+    var idx = Math.floor(n360(elong + 22.5) / 45) % 8;
+    return { i: idx, name: PHASES[idx][0], key: PHASES[idx][1] };
+  }
+
+
+  /* ---------- previous new moon (root of the elongation) ---------- */
+  function elong(jd) {
+    var d = (moon(jd).lon - sun(jd).lon) % 360;
+    return d < 0 ? d + 360 : d;
+  }
+  function prevNewMoon(jd) {
+    var hi = jd, dHi = elong(hi), lo = hi - 0.5, dLo = elong(lo), guard = 0;
+    while (dLo < dHi && guard++ < 80) { hi = lo; dHi = dLo; lo = hi - 0.5; dLo = elong(lo); }
+    for (var i = 0; i < 40; i++) {
+      var mid = (lo + hi) / 2;
+      if (elong(mid) > 180) lo = mid; else hi = mid;
+    }
+    return (lo + hi) / 2;
+  }
+
+  /* ---------- the day's snapshot ---------- */
+  function snapshot(ms) {
+    var jd = jdOf(ms);
+    var s = sun(jd), m = moon(jd);
+    var elong = n360(m.lon - s.lon);
+    /* phase angle from the geometry (Meeus 48.3), then illuminated fraction */
+    var i = Math.atan2(s.r * sind(elong), m.dist / 149597870.7 - s.r * cosd(elong)) / R;
+    var k = (1 + cosd(i)) / 2;
+    var ph = phaseOf(elong);
+    var planets = [];
+    var names = ["عطارد", "الزهرة", "المريخ", "المشتري", "زحل", "أورانوس", "نبتون"];
+    for (var j = 0; j < names.length; j++) {
+      var l = geoLon(names[j], jd);
+      var l2 = geoLon(names[j], jd + 1);
+      var d = n360(l2 - l);
+      planets.push({ name: names[j], lon: l, sign: signOf(l), retro: (d > 180) });
+    }
+    return {
+      jd: jd,
+      sun: { lon: s.lon, sign: signOf(s.lon) },
+      moon: { lon: m.lon, sign: signOf(m.lon), dist: m.dist },
+      elong: elong,
+      phase: ph,
+      illum: k,
+      age: jd - prevNewMoon(jd),
+      newMoonJd: prevNewMoon(jd),
+      planets: planets
+    };
+  }
+
+  return { snapshot: snapshot, prevNewMoon: prevNewMoon, sun: sun, moon: moon, geoLon: geoLon, signOf: signOf, SIGNS: SIGNS, GLYPHS: GLYPHS };
+})();
+
+
+/* ---------- الأبراج الاثنا عشر: مكتبة تراث ---------- */
+/* الأسماء والطبائع والكواكب من التقليد العربي/اليوناني، والتواريخ من نفس النطاقات المستخدمة في «المراجع».
+   الصفات مميزات/عيوب منقولة من الوصف المتوارث، ومكتوب عليها في الشاشة إنها تراث مش حساب. */
+var ZLIB = [
+ { n:"الحمل", g:"♈", lat:"Aries", rng:"21 مارس – 19 أبريل",
+   names:[["الحمل","الاسم في كتب البروج"],["الكبش","اسم الصورة"]],
+   el:"نار", tab:"حار يابس", mode:"منقلب", ruler:"المريخ",
+   about:"أول برج في الدايرة، وبيبدأ من نقطة الاعتدال الربيعي. النار الأولى، وطاقته في البدء مش في الإكمال.",
+   pros:["مبادر: بيبدأ قبل ما حد يفكر","صريح وبيقول اللي في دماغه","جسور في المواجهة","طاقة سريعة بتشيله أول الطريق"],
+   cons:["متسرع، وبيبدأ قبل ما يحسب","بينفعل بسرعة وبيهدى بسرعة","بيزهق لو الحاجة طولت","بيحب يكون الأول ولو على حساب حد"] },
+ { n:"الثور", g:"♉", lat:"Taurus", rng:"20 أبريل – 20 مايو",
+   names:[["الثور","الاسم في كتب البروج"],["الثور","اسم الصورة"]],
+   el:"تراب", tab:"بارد يابس", mode:"ثابت", ruler:"الزهرة",
+   about:"الأرض الأولى، وبيميل لكل حاجة ملموسة: أكل، بيت، فلوس، جمال. بيبطأ عشان يضمن اللي في إيده.",
+   pros:["ثابت: بيكمّل لما غيره يزهق","صبور وبيمشي بالراحة","حب الجمال والحواس","واقعي وبيحب اللي مضمون"],
+   cons:["عنيد، وتغيير رأيه صعب","بطيء في القرار","حب التملك بيبقى تقيل","بيرفض الجديد قبل ما يجربه"] },
+ { n:"الجوزاء", g:"♊", lat:"Gemini", rng:"21 مايو – 20 يونيو",
+   names:[["الجوزاء","الاسم في كتب البروج"],["التوأمان","اسم الصورة"]],
+   el:"هوا", tab:"حار رطب", mode:"ذو جسدين", ruler:"عطارد",
+   about:"الهوا الأول، والكلام عنده أسرع من القرار. اتنين في نفس الوقت، وده مش عيب ولا ميزة لوحده.",
+   pros:["سريع الفهم وبيوصل بسرعة","لسانه حلو وبيعرف يتكلم","فضولي وبيسأل عن كل حاجة","بيتأقلم مع أي مكان"],
+   cons:["متقلب، ورأيه بيغير","بيسيب الحاجة في نصها","كلامه أكتر من فعله","باله مشدود في كذا حاجة في نفس الوقت"] },
+ { n:"السرطان", g:"♋", lat:"Cancer", rng:"21 يونيو – 22 يوليو",
+   names:[["السرطان","الاسم في كتب البروج"],["السلطعون","اسم الصورة"]],
+   el:"ماء", tab:"بارد رطب", mode:"منقلب", ruler:"القمر",
+   about:"الماء الأول، وأول برج بيبص لجوه مش لبره. بيحفظ، وبيفتكر، وبيحمي اللي بيهمه.",
+   pros:["حنين وبيحس باللي حواليه","بيحمي أهله وبيصون العشرة","ذاكرته قوية في الود","وفي للي بيحبه"],
+   cons:["حساس زيادة، وأي كلمة بتوجعه","بيفضل يفتكر الجرح القديم","مزاجه بيتقلب","بيتعلق وبيكتم"] },
+ { n:"الأسد", g:"♌", lat:"Leo", rng:"23 يوليو – 22 أغسطس",
+   names:[["الأسد","الاسم في كتب البروج"],["الأسد","اسم الصورة"]],
+   el:"نار", tab:"حار يابس", mode:"ثابت", ruler:"الشمس",
+   about:"النار الوسطى، وقلب الدايرة. بيحب يبان، ومش خايف من الضوء. الكرم عنده طريقة في الحماية كمان.",
+   pros:["كريم وبيوزّع اللي معاه","واثق وبيشيل المسؤولية","بيقود من قدام","بيحمي اللي تحت جناحه"],
+   cons:["بيحتاج مدح دايمًا","ممكن يبقى متعجرف","عنيد، وصعب يرجع في كلامه","النقد بيوجعه أكتر من اللي بيبين"] },
+ { n:"العذراء", g:"♍", lat:"Virgo", rng:"23 أغسطس – 22 سبتمبر",
+   names:[["السنبلة","الاسم القديم في كتب البروج"],["العذراء","الاسم الشائع اليوم"]],
+   el:"تراب", tab:"بارد يابس", mode:"ذو جسدين", ruler:"عطارد",
+   about:"الأرض الوسطى، وبتفصل وتنقّي. بتشوف التفصيلة اللي محدش شافها، وده اللي بيخليها تنفع في الشغل الدقيق.",
+   pros:["دقيق ومنظّم","بيحل المشكلة بدل ما يشتكي منها","بيساعد من غير كلام","صادق في النقد اللي بيقوله"],
+   cons:["ناقد زيادة، وبيوجع من غير ما يقصد","بيدقق على نفسه أكتر من اللازم","قلق من الغلط","بيفضّل يصلّح بدل ما يستمتع"] },
+ { n:"الميزان", g:"♎", lat:"Libra", rng:"23 سبتمبر – 22 أكتوبر",
+   names:[["الميزان","الاسم في كتب البروج"],["الميزان","اسم الصورة"]],
+   el:"هوا", tab:"حار رطب", mode:"منقلب", ruler:"الزهرة",
+   about:"اعتدال الخريف، والميزان بيقيس في الاتجاهين. بيحب العدل والعلاقة، وبيتعب من قرار بيخصم حد.",
+   pros:["عادل وبيشوف الاتجاهين","لبق وبيعرف يتكلم مع الكل","بيسمع فعلًا","حسّه الجمالي عالي"],
+   cons:["متردد، والقرار بياخد وقت","بيحاول يرضي الكل","بيتجنب المواجهة","بيعتمد على حد يقرر بدله"] },
+ { n:"العقرب", g:"♏", lat:"Scorpio", rng:"23 أكتوبر – 21 نوفمبر",
+   names:[["العقرب","الاسم في كتب البروج"],["العقرب","اسم الصورة"]],
+   el:"ماء", tab:"بارد رطب", mode:"ثابت", ruler:"المريخ (والتقليد الحديث بيضيف بلوتو)",
+   about:"الماء الثابت، وبيحفر مش بيعدّي. بيحس باللي مستخبي تحت الكلام، وده اللي بيخليه صعب يتخدع.",
+   pros:["عميق وبيشوف اللي تحت السطح","وفي جدًا للي بيثق فيه","قوي في الشدة","بيكشف الحقيقة ولو كانت وحشة"],
+   cons:["بيكتم وبيفضل ساكت","بيغار وبيتملك","ممكن يبقى انتقامي","الثقة عنده بتتبني ببطء شديد"] },
+ { n:"القوس", g:"♐", lat:"Sagittarius", rng:"22 نوفمبر – 21 ديسمبر",
+   names:[["القوس","الاسم في كتب البروج"],["الرامي","اسم الصورة"]],
+   el:"نار", tab:"حار يابس", mode:"ذو جسدين", ruler:"المشتري",
+   about:"النار الأخيرة، وبيسافر بفكره قبل رجله. بيدوّر على المعنى، والكلام عنده بيطلع قبل ما يتفلتر.",
+   pros:["متفائل وبيشيل همّ اللي معاه","صريح وبيقول الحق","بيسأل عن المعنى والسبب","حب الحرية والتجربة"],
+   cons:["متهور في كلامه","بيوعد أكتر مما ينفّذ","بيملّ بسرعة","مش دقيق في التفاصيل"] },
+ { n:"الجدي", g:"♑", lat:"Capricorn", rng:"22 ديسمبر – 19 يناير",
+   names:[["الجدي","الاسم في كتب البروج"],["الجدي","اسم الصورة"]],
+   el:"تراب", tab:"بارد يابس", mode:"منقلب", ruler:"زحل",
+   about:"انقلاب الشتاء، وأطول ليل. بيبني بالوقت، ومش مستعجل على النتيجة. الصبر عنده أداة شغل مش فضيلة بس.",
+   pros:["منظّم وبيخطط بعيد","مسؤول وبيشيل كلامه","صبور على الشغل الطويل","بيكمّل لما الكل يبطل"],
+   cons:["جاف في مشاعره","بيحط الشغل قبل الناس","متشائم في التوقعات","بيقسو على نفسه أكتر من اللازم"] },
+ { n:"الدلو", g:"♒", lat:"Aquarius", rng:"20 يناير – 18 فبراير",
+   names:[["الدلو","الاسم في كتب البروج"],["ساكب الماء","اسم الصورة"]],
+   el:"هوا", tab:"حار رطب", mode:"ثابت", ruler:"زحل (والتقليد الحديث بيضيف أورانوس)",
+   about:"الهوا الثابت، وبيبص للمجموع مش للفرد. أفكاره بتيجي من بره السكة، وده اللي بيخليه غريب ومفيد في نفس الوقت.",
+   pros:["أصلي وبيجيب حل من بره الصندوق","عادل مع الناس كلها","بيفكر بعقله مش بكلام الناس","بيحب الناس عمومًا"],
+   cons:["بعيد عاطفيًا","عنيد في رأيه","بيعاند في الغريب لمجرد إنه غريب","مشاعره مش بتبان"] },
+ { n:"الحوت", g:"♓", lat:"Pisces", rng:"19 فبراير – 20 مارس",
+   names:[["الحوت","الاسم في كتب البروج"],["السمكتان","اسم الصورة"]],
+   el:"ماء", tab:"بارد رطب", mode:"ذو جسدين", ruler:"المشتري (والتقليد الحديث بيضيف نبتون)",
+   about:"آخر برج، والماء الأخير. بيحس بالجو قبل ما حد يتكلم، وده بيخليه قريب من الفن وبعيد عن الحساب.",
+   pros:["رحيم وبيغفر بسرعة","خيال واسع","حسّ فني عالي","بيحس باللي حواليه من غير كلام"],
+   cons:["بيهرب من الواقع","حدوده ضعيفة مع الناس","بيتأثر بأي حد قدامه","صعب عليه يقول لأ"] }
+];
+
+/* ---------- الشاشة ---------- */
+var TODAY = (function () {
+  "use strict";
+  var WDAY = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+  var MON = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+  var sel = 0;
+  var picked = false;
+  var LAST = null;
+
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function kv(k, v) { return '<div class="kv"><span class="k">' + A.esc(k) + '</span><span class="v">' + v + "</span></div>"; }
+
+  function moonSVG(k, waxing) {
+    var r = 44, cy = 50;
+    var rx = Math.max(0.5, r * Math.abs(1 - 2 * k));
+    var outer = waxing ? 1 : 0;
+    var term = (waxing === (k > 0.5)) ? 1 : 0;
+    var d = "M50," + (cy - r) + " A" + r + "," + r + " 0 0 " + outer + " 50," + (cy + r) +
+            " A" + rx.toFixed(1) + "," + r + " 0 0 " + term + " 50," + (cy - r) + " Z";
+    return '<svg viewBox="0 0 100 100" width="84" height="84" aria-hidden="true">' +
+      '<defs><radialGradient id="mgrad" cx="0.38" cy="0.32" r="0.8">' +
+      '<stop offset="0" stop-color="#fdf0d3"/><stop offset=".62" stop-color="#e8c584"/><stop offset="1" stop-color="#c99b4f"/>' +
+      "</radialGradient></defs>" +
+      '<circle cx="50" cy="50" r="44" fill="#0b1119" stroke="rgba(232,197,132,.2)" stroke-width="1.4"/>' +
+      '<path d="' + d + '" fill="url(#mgrad)"/>' +
+      "</svg>";
+  }
+
+  function drawDetail() {
+    var d = A.$("#zDetail");
+    if (!d) return;
+    var z = ZLIB[sel];
+    var nm = z.names.map(function (x) {
+      return '<span class="znm"><b>' + A.esc(x[0]) + "</b> <small>" + A.esc(x[1]) + "</small></span>";
+    }).join("") + '<span class="znm"><b>' + A.esc(z.lat) + '</b> <small>لاتيني</small></span>';
+    d.innerHTML = '<div class="zcard">' +
+      '<div class="zhead"><span class="zg">' + z.g + "</span><div><b>" + A.esc(z.n) + "</b><span>" + A.esc(z.rng) + "</span></div></div>" +
+      '<div class="znames">' + nm + "</div>" +
+      kv("العنصر", A.esc(z.el)) + kv("الطبيعة", A.esc(z.tab)) + kv("النوع", A.esc(z.mode)) + kv("الكوكب الحاكم", A.esc(z.ruler)) +
+      '<p style="margin:10px 0 0;font-size:13.5px;line-height:1.85">' + A.esc(z.about) + "</p>" +
+      '<div class="zblock"><b class="plus">مميزات</b><ul class="zc">' +
+      z.pros.map(function (x) { return "<li>" + A.esc(x) + "</li>"; }).join("") + "</ul></div>" +
+      '<div class="zblock"><b class="minus">عيوب</b><ul class="zc">' +
+      z.cons.map(function (x) { return "<li>" + A.esc(x) + "</li>"; }).join("") + "</ul></div>" +
+      '<p class="hint">التواريخ تقريبية: الحد بين برجين بيتحرك يوم فوق أو تحت حسب السنة، لأن الحد مربوط بنقطة الاعتدال. الأسماء والطبائع من التقليد العربي في كتب البروج، والصفات من الوصف المتوارث. ده تراث، مش قياس ومش حكم على حد.</p>' +
+      "</div>";
+  }
+
+  function render() {
+    var box = A.$("#skyBody");
+    if (!box) return;
+    var now = new Date();
+    var s;
+    try { s = SKY.snapshot(now.getTime()); }
+    catch (e) {
+      box.innerHTML = '<div class="card"><p class="hint">الحساب مش متاح على الجهاز ده دلوقتي.</p></div>';
+      return;
+    }
+    LAST = s;
+    if (!picked) sel = s.sun.sign.i;
+    var day = A.$("#skyDay"), when = A.$("#skyWhen");
+    if (day) day.textContent = WDAY[now.getDay()] + " " + now.getDate() + " " + MON[now.getMonth()] + " " + now.getFullYear();
+    if (when) when.textContent = "محسوب الساعة " + pad(now.getHours()) + ":" + pad(now.getMinutes()) + " على جهازك";
+
+    var waxing = s.elong < 180;
+    var pct = Math.round(s.illum * 100);
+    var h = "";
+
+    h += '<div class="card"><h2><span class="dot"></span>القمر <span class="tag cal">حساب</span></h2>' +
+      '<div class="skygrid">' + moonSVG(s.illum, waxing) +
+      '<div class="skymeta"><div class="ph">' + A.esc(s.phase.name) + "</div>" +
+      '<div class="sm">' + pct + "% من وشّه منوّر · عمره " + s.age.toFixed(1) + " يوم</div></div></div>" +
+      '<div class="hr"></div>' +
+      kv("برج القمر", s.moon.sign.glyph + " " + A.esc(s.moon.sign.name) + " · " + Math.round(s.moon.sign.deg) + "°") +
+      kv("بعده عن الأرض", A.num(Math.round(s.moon.dist)) + " كم") +
+      '<p class="hint">الطور محسوب من الزاوية بين القمر والشمس، والبرج من موضع القمر الحقيقي على دايرة البروج. الدرجة مقرّبة لأقرب درجة.</p></div>';
+
+    h += '<div class="card"><h2><span class="dot"></span>الشمس <span class="tag cal">حساب</span></h2>' +
+      kv("برج الشمس", s.sun.sign.glyph + " " + A.esc(s.sun.sign.name) + " · " + Math.round(s.sun.sign.deg) + "°") +
+      kv("نطاقه التقليدي", A.esc(ZLIB[s.sun.sign.i].rng)) +
+      '<p class="hint">ده موضع الشمس النهارده، مش توقع. البرج نفسه تقسيم ٣٠ درجة من دايرة البروج، والشمس بتقطع درجة كل يوم تقريبًا.</p></div>';
+
+    var pr = "";
+    s.planets.forEach(function (p) {
+      pr += '<div class="pl"><div class="pln">' + A.esc(p.name) +
+        (p.retro ? ' <span class="retro">رجعي</span>' : "") +
+        "<span>" + p.sign.glyph + " " + A.esc(p.sign.name) + " " + Math.round(p.sign.deg) + "°</span></div></div>";
+    });
+    h += '<div class="card"><h2><span class="dot"></span>الكواكب النهارده <span class="tag cal">حساب</span></h2>' +
+      '<div class="plist">' + pr + "</div>" +
+      '<p class="hint">كل كوكب في أنهي برج دلوقتي، من موضعه الحقيقي في السماء. «رجعي» معناها إنه بيبان راجع للخلف في السماء، حركة ظاهرية من الأرض، مش حركة حقيقية.</p></div>';
+
+    h += '<div class="card"><h2><span class="dot"></span>مكتبة الأبراج <span class="tag tr">تراث</span></h2>' +
+      '<p style="margin:0 0 4px;font-size:13px;line-height:1.8">الاثنا عشر برج: أسماؤهم كلها، تواريخهم، طبائعهم، وصفاتهم. الجزء ده منقول من التراث، مش حساب ومش قياس لحد.</p>' +
+      '<div class="zgrid" id="zGrid">' +
+      ZLIB.map(function (z, i) {
+        return '<button type="button" class="ztile' + (i === sel ? " on" : "") + '" data-z="' + i + '"><span class="g">' + z.g + "</span>" + A.esc(z.n) + "</button>";
+      }).join("") + "</div>" +
+      '<div id="zDetail"></div></div>';
+
+    box.innerHTML = h;
+    A.$$("#zGrid .ztile").forEach(function (b) {
+      b.addEventListener("click", function () {
+        sel = +b.getAttribute("data-z");
+        picked = true;
+        A.$$("#zGrid .ztile").forEach(function (x) { x.classList.toggle("on", +x.getAttribute("data-z") === sel); });
+        drawDetail();
+      });
+    });
+    drawDetail();
+  }
+
+  return { render: render, ZLIB: ZLIB };
+})();
+A.renderToday = TODAY.render;
+A.ZLIB = ZLIB;
+
+</script>
+
+<script>
 /* ===== عَدّاد الحكاية — app layer 3: refs, navigation, wiring ===== */
 (function () {
   "use strict";
   var $ = A.$, $$ = A.$$, esc = A.esc, num = A.num;
 
-  var VIEWS = ["v-chat", "v-name", "v-age", "v-sky", "v-refs"];
+  var VIEWS = ["v-chat", "v-name", "v-age", "v-today", "v-sky", "v-refs"];
   var current = "v-chat";
   var SUBS = {
     "v-chat": "محادثة تحسب لك اسمك وعمرك",
     "v-name": "حساب الجُمّل خطوة بخطوة",
     "v-age": "العمر بالأيام والبرج",
+    "v-today": "القمر والكواكب النهارده",
     "v-sky": "حقائق فلكية بمصادرها",
     "v-refs": "الجداول والمصادر"
   };
@@ -1547,6 +1993,7 @@ var A = window.A || (window.A = {});
     if (A.persist) A.persist();
     try { history.replaceState({ v: view }, "", "#" + view); } catch (e) {}
     window.scrollTo(0, 0);
+    if (view === "v-today" && A.renderToday) A.renderToday();
   };
 
   /* ---------- references ---------- */
@@ -1650,6 +2097,7 @@ var A = window.A || (window.A = {});
     if (wipe) wipe.addEventListener("click", function () { A.newChat(); A.toast("اتمسحت المحادثة المحفوظة"); });
 
     renderRefs();
+    if (A.renderToday) A.renderToday();
     A.initChat();
     setInterval(tick, 1000);
     tick();
@@ -1709,6 +2157,10 @@ var A = window.A || (window.A = {});
   <button data-view="v-age">
     <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
     العمر
+  </button>
+  <button data-view="v-today">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.2 5.2l1.9 1.9M16.9 16.9l1.9 1.9M18.8 5.2l-1.9 1.9M7.1 16.9l-1.9 1.9"/></svg>
+    النهارده
   </button>
   <button data-view="v-sky">
     <svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/><path d="M17 3v2M21 7h-2M18.5 5.5l1.2-1.2"/></svg>
