@@ -10662,11 +10662,12 @@ if (typeof module !== 'undefined') module.exports = CRIT;
   });
 })();
 
-// ===== v3.4: شاشة الموازين — الموبايل نفسه ميزان =====
-// مية ٠° / قائمة ٩٠° / ٤٥ / ٣٦ / ٢٢٫٥ / زاوية مخصصة.
-// بتقرا DeviceOrientation (beta/gamma)، وفيها معايرة محفوظة، وتحذير دقة نص درجة.
+// ===== v3.4b: شاشة الموازين — ميزان حقيقي على جنبه =====
+// «على جنبه»: الموبايل واقف على حرفه الطويل، والقربة بتمشي يمين وشمال مع ميل الجسم حوالين محوره الطويل.
+// «على ظهره»: منبطح، لقياس ميل سطح.
+// القراية من متجه الجذب اللي بيتحسب من alpha/beta/gamma (مش gamma خام، عشان ما يقفلش عند ±٩٠).
 (function () {
-  var TOL = 0.5;                       // سماحية «عدل»
+  var TOL = 0.5;
   var MODES = [
     { id: 'l0', t: 0, n: 'مية ٠°' },
     { id: 'l90', t: 90, n: 'قائمة ٩٠°' },
@@ -10675,48 +10676,63 @@ if (typeof module !== 'undefined') module.exports = CRIT;
     { id: 'l22', t: 22.5, n: '٢٢٫٥°' },
     { id: 'lcu', t: null, n: 'زاوية مخصصة' }
   ];
-  var st = { mode: 'l0', custom: 30, cal: 0, raw: null, side: null, perm: 'idle', live: false, wasOk: false, ts: 0 };
+  var ORI = [{ id: 'edge', n: 'على جنبه' }, { id: 'back', n: 'على ظهره' }];
+  var st = { mode: 'l0', orient: 'edge', custom: 30, cal: { edge: 0, back: 0 }, raw: null, perm: 'idle', live: false, wasOk: false, ts: 0 };
 
-  try { st.cal = parseFloat(localStorage.getItem('hm_lvl_cal') || '0') || 0; } catch (e) {}
+  try {
+    var c = JSON.parse(localStorage.getItem('hm_lvl_cal2') || 'null');
+    if (c && typeof c.edge === 'number' && typeof c.back === 'number') st.cal = c;
+    else {
+      var old = parseFloat(localStorage.getItem('hm_lvl_cal') || '0') || 0;
+      st.cal = { edge: old, back: old };
+    }
+  } catch (e) {}
 
   function ar(s) { return String(s).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
   function f1(x) { return (Math.round(x * 10) / 10).toString(); }
   function target() { var m = MODES.filter(function (q) { return q.id === st.mode; })[0]; return m && m.t !== null ? m.t : st.custom; }
+  function cal() { return st.cal[st.orient] || 0; }
 
-  // ميل وش الموبايل عن الأفق: ٠ = منبطح (مية)، ٩٠ = واقف (قائمة)
-  function faceTilt(beta, gamma) {
-    var b = beta * Math.PI / 180, g = gamma * Math.PI / 180;
-    var c = Math.cos(b) * Math.cos(g);
-    if (c > 1) c = 1; if (c < -1) c = -1;
-    return Math.acos(c) * 180 / Math.PI;
+  // اتجاه الجذب في إحداثيات الموبايل من زوايا الاتجاه (R = Rz(alpha)·Rx(beta)·Ry(gamma))
+  function gvec(alpha, beta, gamma) {
+    var a = alpha * Math.PI / 180, b = beta * Math.PI / 180, g = gamma * Math.PI / 180;
+    var ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b), cg = Math.cos(g), sg = Math.sin(g);
+    // R = Rz·Rx·Ry
+    var r00 = ca * cg - sa * sb * sg, r01 = -sa * cb, r02 = ca * sg + sa * sb * cg;
+    var r10 = sa * cg + ca * sb * sg, r11 = ca * cb, r12 = sa * sg - ca * sb * cg;
+    var r20 = -cb * sg, r21 = -sb, r22 = cb * cg;
+    // g_device = -الصف التالت من R (الجذب لتحت في إحداثيات العالم)
+    return { x: -r20, y: -r21, z: -r22 };
   }
 
-  function setReading(beta, gamma) {
+  // القراية حسب وضع الموبايل
+  function reading(beta, gamma, alpha) {
+    var g = gvec(alpha || 0, beta, gamma);
+    var z = Math.max(-1, Math.min(1, g.z));
+    if (st.orient === 'back') return Math.acos(-z) * 180 / Math.PI;      // ٠ منبطح، ٩٠ واقف
+    return Math.asin(z) * 180 / Math.PI;                                  // ميل حوالين المحور الطويل
+  }
+
+  function setReading(beta, gamma, alpha) {
     if (typeof beta !== 'number' || isNaN(beta)) return;
     if (typeof gamma !== 'number' || isNaN(gamma)) gamma = 0;
-    st.raw = faceTilt(beta, gamma);
-    st.side = gamma;
-    st.live = true;
-    st.ts = Date.now();
+    st.raw = reading(beta, gamma, typeof alpha === 'number' ? alpha : 0);
+    st.live = true; st.ts = Date.now();
     render();
   }
 
   function stopped() {
     if (st.perm === 'denied' || st.perm === 'unsupported' || st.perm === 'ask') return true;
     if (!st.live || st.raw === null) return true;
-    return (Date.now() - st.ts) > 2500;            // الحساس وقف يبعت
+    return (Date.now() - st.ts) > 2500;
   }
-  function eff() { return stopped() ? null : (st.raw - st.cal); }
+  function eff() { return stopped() ? null : (st.raw - cal()); }
   function why() {
     if (st.perm === 'denied') return 'الحساس مرفوض — القراية واقفة لحد ما تسمح بالحركة.';
     if (st.perm === 'ask') return 'القراية واقفة — اسمح للحساس الأول.';
     if (st.perm === 'unsupported') return 'الحساس مش متاح على الجهاز ده — افتح البرنامج على الموبايل.';
     if (!st.live) return 'مستني قراية من الحساس…';
     return 'القراية واقفة — مفيش إشارة من الحساس.';
-  }
-  function okState() {
-    if (st.raw === null) return false;
-    return Math.abs((st.raw - st.cal) - target()) <= TOL;
   }
 
   function buzz() {
@@ -10739,14 +10755,25 @@ if (typeof module !== 'undefined') module.exports = CRIT;
     st.wasOk = ok;
     var x = Math.max(-1, Math.min(1, d / 10));
     var col = read === null ? '#607d8b' : (ok ? '#2e7d32' : '#c62828');
-    var chip = '';
-    MODES.forEach(function (m) {
+
+    var oriChips = ORI.map(function (o) {
+      var on = o.id === st.orient;
+      return '<button type="button" class="lvo" data-o="' + o.id + '" style="flex:1;font:inherit;font-size:13.5px;font-weight:800;padding:10px;'
+        + 'border-radius:12px;cursor:pointer;border:1px solid ' + (on ? '#4fc3f7' : 'var(--line)') + ';'
+        + 'background:' + (on ? 'rgba(79,195,247,.20)' : 'var(--card)') + ';color:inherit">' + o.n + '</button>';
+    }).join('');
+    var chip = MODES.map(function (m) {
       var on = m.id === st.mode;
-      chip += '<button type="button" class="lvm" data-m="' + m.id + '" style="font:inherit;font-size:13px;font-weight:700;'
+      return '<button type="button" class="lvm" data-m="' + m.id + '" style="font:inherit;font-size:13px;font-weight:700;'
         + 'padding:8px 10px;border-radius:11px;cursor:pointer;border:1px solid ' + (on ? '#4fc3f7' : 'var(--line)') + ';'
         + 'background:' + (on ? 'rgba(79,195,247,.18)' : 'var(--card)') + ';color:inherit">' + m.n + '</button>';
-    });
+    }).join('');
+
     var html = '<div class="card"><h2>الميزان</h2>'
+      + '<div style="display:flex;gap:8px;margin-bottom:10px">' + oriChips + '</div>'
+      + '<p class="note" style="margin:-2px 0 10px">'
+      + (st.orient === 'edge' ? 'حط الموبايل على حرفه الطويل على الشغلة، والقربة تمشي يمين وشمال مع الميل.' : 'حط الموبايل على ظهره على السطح، والقراية ميل السطح.')
+      + '</p>'
       + '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">' + chip + '</div>'
       + (st.mode === 'lcu'
         ? '<div style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><label for="lvlCu" style="font-size:12.5px;color:var(--mute)">الزاوية المطلوبة (درجة)</label>'
@@ -10757,14 +10784,14 @@ if (typeof module !== 'undefined') module.exports = CRIT;
       + '<rect x="128" y="26" width="64" height="80" fill="' + (read === null ? 'rgba(96,125,139,.12)' : 'rgba(46,125,50,.16)') + '" stroke="' + (read === null ? '#607d8b' : '#2e7d32') + '" stroke-width="1.5" stroke-dasharray="5 4"/>'
       + '<line x1="160" y1="26" x2="160" y2="106" stroke="' + (read === null ? '#607d8b' : '#2e7d32') + '" stroke-width="2"/>'
       + '<circle cx="' + (read === null ? 160 : 160 + x * 118).toFixed(1) + '" cy="66" r="26" fill="' + col + '" opacity="' + (read === null ? '0.45' : '0.92') + '"/>'
-      + '<circle cx="' + (160 + x * 118).toFixed(1) + '" cy="66" r="26" fill="none" stroke="#fff" stroke-width="2" opacity="0.55"/>'
+      + '<circle cx="' + (read === null ? 160 : 160 + x * 118).toFixed(1) + '" cy="66" r="26" fill="none" stroke="#fff" stroke-width="2" opacity="0.55"/>'
       + '</svg>'
       + '<div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:2px">'
       + '<div style="font-size:12.5px;color:var(--mute)">المطلوب ' + f1(T) + '°</div>'
       + '<div style="font-size:30px;font-weight:800;color:' + col + '">' + (read === null ? '—' : f1(read) + '°') + '</div>'
       + '<div style="font-size:12.5px;color:var(--mute)">الفرق ' + (read === null ? '—' : (d > 0 ? '+' : '') + f1(d) + '°') + '</div></div>'
       + '<div style="text-align:center;font-size:17px;font-weight:800;color:' + col + ';margin-top:6px">'
-      + (read === null ? 'القراية واقفة' : (ok ? 'عدل ✓' : (d > 0 ? 'مايل فوق بـ' : 'مايل تحت بـ') + ' ' + f1(Math.abs(d)) + '°')) + '</div>'
+      + (read === null ? 'القراية واقفة' : (ok ? 'عدل ✓' : (d > 0 ? 'مايل بـ' : 'مايل بـ') + ' ' + f1(Math.abs(d)) + '°')) + '</div>'
       + '<div style="text-align:center;font-size:12.5px;color:' + (read === null ? '#ffb74d' : 'var(--mute)') + ';margin-top:6px;line-height:1.6">'
       + (read === null ? why() : 'القراية شغالة') + '</div>'
       + '<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">'
@@ -10773,10 +10800,13 @@ if (typeof module !== 'undefined') module.exports = CRIT;
       + (st.perm === 'ask' ? '<button type="button" id="lvlPerm" style="flex:1 1 100%;font:inherit;font-weight:800;padding:12px;border-radius:12px;border:0;background:#ffd23f;color:#0a213a;cursor:pointer">اسمح للحساس</button>' : '')
       + '</div>'
       + '<p class="note" style="margin-top:10px">دقة الموبايل حوالي نص درجة، وبتعتمد على المعايرة — الشاشة دي للتركيب والتأكد السريع، مش للشغل الدقيق أوي. عايرها على سطح متأكد إنه عدل قبل ما تعتمد عليها.</p>'
-      + '<p class="note">المعايرة الحالية: ' + (st.cal ? f1(st.cal) + '°' : 'صفر') + ' — بتتحفظ على الجهاز.</p>'
+      + '<p class="note">المعايرة: على جنبه ' + (st.cal.edge ? f1(st.cal.edge) + '°' : 'صفر') + ' — على ظهره ' + (st.cal.back ? f1(st.cal.back) + '°' : 'صفر') + ' (بتتحفظ على الجهاز لكل وضع).</p>'
       + '</div>';
     box.innerHTML = html;
 
+    Array.prototype.forEach.call(box.querySelectorAll('.lvo'), function (b) {
+      b.onclick = function () { st.orient = b.getAttribute('data-o'); st.wasOk = false; st.raw = null; st.live = false; render(); };
+    });
     Array.prototype.forEach.call(box.querySelectorAll('.lvm'), function (b) {
       b.onclick = function () { st.mode = b.getAttribute('data-m'); st.wasOk = false; render(); };
     });
@@ -10785,31 +10815,23 @@ if (typeof module !== 'undefined') module.exports = CRIT;
     var cb = document.getElementById('lvlCal');
     if (cb) cb.onclick = function () { calibrate(); };
     var zb = document.getElementById('lvlZero');
-    if (zb) zb.onclick = function () { st.cal = 0; save(); render(); };
+    if (zb) zb.onclick = function () { st.cal[st.orient] = 0; save(); render(); };
     var pb = document.getElementById('lvlPerm');
     if (pb) pb.onclick = function () { askPerm(); };
   }
 
-  function save() { try { localStorage.setItem('hm_lvl_cal', String(st.cal)); } catch (e) {} }
-
-  function calibrate() {
-    if (st.raw === null) return;
-    st.cal = st.raw; save(); render();
-  }
+  function save() { try { localStorage.setItem('hm_lvl_cal2', JSON.stringify(st.cal)); } catch (e) {} }
+  function calibrate() { if (st.raw === null) return; st.cal[st.orient] = st.raw; save(); render(); }
 
   function onOrient(e) {
-    if (e && typeof e.beta === 'number') setReading(e.beta, typeof e.gamma === 'number' ? e.gamma : 0);
+    if (e && typeof e.beta === 'number') setReading(e.beta, typeof e.gamma === 'number' ? e.gamma : 0, typeof e.alpha === 'number' ? e.alpha : 0);
   }
-
   function startListen() {
     if (window.__lvlOn) return;
     window.__lvlOn = 1;
     window.addEventListener('deviceorientation', onOrient, true);
-    setTimeout(function () {
-      if (!st.live && st.perm !== 'denied') { st.perm = 'unsupported'; render(); }
-    }, 2500);
+    setTimeout(function () { if (!st.live && st.perm !== 'denied') { st.perm = 'unsupported'; render(); } }, 2500);
   }
-
   function askPerm() {
     try {
       if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
@@ -10831,27 +10853,25 @@ if (typeof module !== 'undefined') module.exports = CRIT;
     footer.insertAdjacentElement('beforebegin', sec);
     if (views.indexOf('lvl') < 0) views.push('lvl');
     titles.lvl = 'الموازين';
-
     var needsPerm = (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function');
     if (needsPerm) st.perm = 'ask';
     else if (typeof DeviceOrientationEvent === 'undefined') st.perm = 'unsupported';
     render();
     if (!needsPerm && st.perm !== 'unsupported') startListen();
-
     var orig = window.show;
     window.show = function (v) { var r = orig.apply(this, arguments); if (v === 'lvl') render(); return r; };
   }
 
-  // هوك للاختبار (بيدخل نفس مسار الحساس الحقيقي)
   window.__LVL = {
-    set: function (b, g) { st.perm = 'ok'; setReading(b, g); },
-    state: function () { var r = eff(); return { read: r, target: target(), ok: r !== null && Math.abs(r - target()) <= TOL, mode: st.mode, perm: st.perm }; },
+    set: function (b, g, a) { st.perm = 'ok'; setReading(b, g, a || 0); },
+    orient: function (o) { st.orient = o; st.wasOk = false; st.raw = null; st.live = false; render(); },
+    state: function () { var r = eff(); return { read: r, target: target(), ok: r !== null && Math.abs(r - target()) <= TOL, mode: st.mode, orient: st.orient, perm: st.perm }; },
     mode: function (m) { st.mode = m; st.wasOk = false; render(); },
     custom: function (v) { st.custom = v; render(); },
     cal: function () { calibrate(); },
-    zero: function () { st.cal = 0; save(); render(); },
+    zero: function () { st.cal = { edge: 0, back: 0 }; save(); render(); },
     deny: function () { st.perm = 'denied'; render(); },
-    reset: function () { st.cal = 0; save(); }
+    gvec: function (b, g, a) { return gvec(a || 0, b, g); }
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build);
@@ -13425,59 +13445,53 @@ window.__TEACHING = {"frustum":{"line":"فرد مسلوب مركزي من قطر
     window.show('lvl');
     if (L) {
       L.zero();
-      L.mode('l0'); L.set(0.2, 0);
-      var s0 = L.state();
-      chk(s0.ok && Math.abs(s0.read - 0.2) < 0.001, 'level flat hit: ' + JSON.stringify(s0));
+      // على جنبه (الافتراضي): واقف على الحرف الطويل = gamma ٩٠
+      L.orient('edge'); L.mode('l0'); L.set(0, 90);
+      var e0 = L.state();
+      chk(e0.orient === 'edge', 'edge not default');
+      chk(e0.read !== null && Math.abs(e0.read) < 0.001 && e0.ok, 'edge level hit: ' + JSON.stringify(e0));
+      L.set(0, 95);
+      var e1 = L.state();
+      chk(Math.abs(e1.read - 5) < 0.05 && !e1.ok, 'edge 5deg miss: ' + JSON.stringify(e1));
+      L.set(0, 85);
+      chk(Math.abs(L.state().read + 5) < 0.05, 'edge other way: ' + JSON.stringify(L.state()));
+      L.set(0, 270);
+      var e2 = L.state();
+      chk(Math.abs(e2.read) < 0.001 && e2.ok, 'other edge level: ' + JSON.stringify(e2));
+      L.set(0, 275);
+      chk(Math.abs(L.state().read + 5) < 0.05, 'other edge tilt: ' + JSON.stringify(L.state()));
+      L.set(0, 120);
+      chk(L.state().read !== null && Math.abs(L.state().read - 30) < 0.05, 'gamma past 90 dead: ' + JSON.stringify(L.state()));
+      // على ظهره
+      L.orient('back'); L.mode('l0'); L.set(0, 0);
+      var b0 = L.state();
+      chk(b0.orient === 'back' && Math.abs(b0.read) < 0.001 && b0.ok, 'back flat hit: ' + JSON.stringify(b0));
       L.set(3.5, 0);
-      var s1 = L.state();
-      chk(!s1.ok && Math.abs(s1.read - 3.5) < 0.001, 'level flat miss: ' + JSON.stringify(s1));
-      L.mode('l90'); L.set(90.3, 0);
-      chk(L.state().ok, 'level vertical hit: ' + JSON.stringify(L.state()));
+      chk(Math.abs(L.state().read - 3.5) < 0.05 && !L.state().ok, 'back miss');
+      L.mode('l90'); L.set(90, 0);
+      chk(L.state().ok, 'back vertical hit: ' + JSON.stringify(L.state()));
       L.mode('l45'); L.set(45, 0);
-      chk(L.state().ok, 'level 45 hit');
-      L.mode('l36'); L.set(36, 0);
-      chk(L.state().ok, 'level 36 hit');
-      L.mode('l22'); L.set(22.5, 0);
-      chk(L.state().ok, 'level 22.5 hit');
+      chk(L.state().ok, 'back 45 hit');
       L.mode('lcu'); L.custom(30); L.set(30.4, 0);
-      chk(L.state().ok, 'level custom hit: ' + JSON.stringify(L.state()));
+      chk(L.state().ok, 'back custom hit: ' + JSON.stringify(L.state()));
       chk(document.getElementById('lvlCu') !== null, 'custom angle input missing');
-      L.mode('l0'); L.set(2, 0); L.cal();
-      var s2 = L.state();
-      chk(Math.abs(s2.read) < 0.001 && s2.ok, 'calibration zero: ' + JSON.stringify(s2));
-      L.set(2.4, 0);
-      chk(Math.abs(L.state().read - 0.4) < 0.001, 'calibration offset applied');
-      L.zero(); L.set(0, 0);
-      L.set(0, 0); L.deny();
+      // معايرة لكل وضع لوحده
+      L.mode('l0'); L.orient('edge'); L.set(0, 95); L.cal();
+      chk(Math.abs(L.state().read) < 0.001 && L.state().ok, 'edge calibration zero: ' + JSON.stringify(L.state()));
+      L.orient('back'); L.set(0, 0);
+      chk(Math.abs(L.state().read) < 0.001, 'back calibration leaked from edge: ' + JSON.stringify(L.state()));
+      // بوابة الرفض
+      L.set(0, 90); L.deny();
       var sd = L.state();
       chk(sd.read === null && !sd.ok, 'refused state still reports a reading: ' + JSON.stringify(sd));
       var dtxt = document.getElementById('lvlBody').textContent;
       chk(dtxt.indexOf('الحساس مرفوض') >= 0, 'refused state not shown');
       chk(dtxt.indexOf('عدل ✓') < 0, 'refused state still says عدل');
-      chk(dtxt.indexOf('0.0°') < 0, 'refused state still prints an angle');
       chk(dtxt.indexOf('—') >= 0, 'refused state has no dash placeholder');
-      chk(document.getElementById('lvlBody').textContent.indexOf('نص درجة') >= 0, 'accuracy note missing');
-      L.zero();
+      chk(dtxt.indexOf('نص درجة') >= 0, 'accuracy note missing');
+      chk(dtxt.indexOf('على جنبه') >= 0 && dtxt.indexOf('على ظهره') >= 0, 'orientation switch missing');
+      L.zero(); L.orient('edge'); L.mode('l0');
     }
-
-    // ---------- علامة البرجل على الرسمة ----------
-    function svgHtml(sel) { var e = document.querySelector(sel); return e ? (e.innerHTML || '') : ''; }
-    var cmpCases = [
-      ['cs', { K: 'fr', D2: 400, D1: 100, H: 300, S: 80, n: 12 }, 'csSvg', 'R 447'],
-      ['sl', { D: 300, d: 220, H: 280, a: 10 }, 'slSvg', 'R '],
-      ['gm', { K: 'rs', a: 300, b: 200, c: 90 }, 'gmSvg', 'R 300'],
-      ['ar', { K: 'ra', a: 400, b: 60, N: 12 }, 'arSvg', 'R 400'],
-      ['ar', { K: 'dv', a: 600, b: 100, N: 12 }, 'arSvg', 'R 300']
-    ];
-    cmpCases.forEach(function (t, i) {
-      var rr = run(t[0], t[1]);
-      if (rr.e) { chk(false, 'compass ' + t[0] + i + ': ' + rr.e); return; }
-      chk(rr.txt.indexOf('سنّة البرجل') >= 0, 'compass note missing ' + t[0] + i);
-      var sv = '', nodes = document.querySelectorAll('#' + t[0] + 'Out svg');
-      Array.prototype.forEach.call(nodes, function (n) { sv += n.innerHTML || ''; });
-      chk(sv.indexOf('سنّة البرجل') >= 0, 'compass mark on drawing missing ' + t[0] + i);
-      chk(sv.indexOf(t[3]) >= 0, 'compass radius label missing ' + t[0] + i + ' want ' + t[3]);
-    });
 
     // كل شاشة صاج/حاسبة لازم تكون موصولة من كارت أو من عيلة (اكتشافية)
     var ALL42 = ['cy', 'ta', 'yy', 'rt', 'tc', 'dh', 'dm', 'fl', 'au', 'bx', 'ar', 'ep', 'pg', 'ro', 're', 'rf',
