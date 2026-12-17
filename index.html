@@ -146,12 +146,12 @@ ol{padding-inline-start:22px;margin:6px 0}
     <h2>نوع المعدن</h2>
     <select id="mat">
       <option value="7850" selected>حديد صلب (كربون) 7850</option>
-      <option value="7930">ستانلس 304 = 7930</option>
-      <option value="7980">ستانلس 316 = 7980</option>
+      <option value="7900">ستانلس 304 = 7900</option>
+      <option value="8000">ستانلس 316 = 8000</option>
       <option value="2700">ألومنيوم 2700</option>
       <option value="7200">زهر (حديد زهر) 7200</option>
       <option value="8960">نحاس أحمر 8960</option>
-      <option value="8500">نحاس أصفر (برونز/براص) 8500</option>
+      <option value="8500">نحاس أصفر (براص) 8500 — تقريبي</option>
     </select>
     <p class="note" id="matNote"></p>
     <label for="qty" style="margin-top:8px">العدد (قطع)</label><input id="qty" inputmode="decimal" value="1">
@@ -994,7 +994,11 @@ function printSvg(id) {
 function tools() {
   var rho = parseFloat($('mat').value), k = metalKgPerMm3(rho), q = num('qty'); if (!(q > 0)) q = 1;
   var nm = $('mat').options[$('mat').selectedIndex].text;
-  $('matNote').textContent = 'الكثافة المستخدمة: ' + rho + ' كجم/م³';
+  $('matNote').textContent = 'الكثافة المستخدمة: ' + rho + ' كجم/م³ — '
+    + (rho === 7850 ? 'الحديد ٧٨٥٠ (EN 1993-1-1).'
+      : (rho === 7900 || rho === 8000) ? 'الستانلس ٧٩٠٠/٨٠٠٠ (EN 10088-1).'
+      : rho === 8500 ? 'النحاس الأصفر ٨٥٠٠ رقم تقريبي، مش من مواصفة — لو عندك وزن من المورد استعمله.'
+      : 'من جدول كثافات المعادن المنشور (engineeringbible.com، وengineeringtoolbox.com).');
   var L = num('wL'), W = num('wW'), T = num('wT');
   if (L > 0 && W > 0 && T > 0) { var w = L * W * T * k; $('wOut').textContent = f2(w); $('wTot').textContent = f2(w * q); } else { $('wOut').textContent = '-'; $('wTot').textContent = '-'; }
   var d = num('bD'), l = num('bL');
@@ -2341,13 +2345,15 @@ if (typeof module !== 'undefined') module.exports = S6;
         if (b >= 360) { bad(out, 'الزاوية أقل من ٣٦٠.'); return; }
         var s = S3.sectorFromRA(a, b), t2 = b * Math.PI / 180, pp = U.arcPts(0, 0, a, 0, t2, 60); pp.push([0, 0]);
         h += res([['طول القوس', f1(s.arc), 'مم', true], ['الوتر', f1(s.chord), 'مم', true], ['السهم', f1(s.rise), 'مم'], ['مساحة القطاع', f1(s.areaSector / 100), 'سم²'], ['مساحة القطعة', f1(s.areaSeg / 100), 'سم²']]);
-        var d2 = drawItems([{ t: 'p', pts: pp, closed: true, fill: '#eef2f4' }], 'arSvg');
-        h += card('القطاع (بأبعاده)', d2.svg + btns(p));
+        var aRad = [{ r: a, label: 'نصف القطر' }];
+        var d2 = drawItems(window.__CMP ? window.__CMP.mark([{ t: 'p', pts: pp, closed: true, fill: '#eef2f4' }], 0, 0, aRad, { mid: t2 / 2 }) : [{ t: 'p', pts: pp, closed: true, fill: '#eef2f4' }], 'arSvg');
+        h += card('القطاع (بأبعاده)', d2.svg + (window.__CMP ? '<p class="note">' + window.__CMP.note(aRad) + '</p>' : '') + btns(p));
         finish(p, out, h, 'arSvg', 'قطاع\nR=' + f1(a) + ' زاوية=' + f1(b) + '\nقوس=' + f1(s.arc) + ' وتر=' + f1(s.chord));
       } else {
         if (N < 3 || N > 120) { bad(out, 'عدد الأجزاء من ٣ لـ ١٢٠.'); return; }
         var dv = S3.divideCircle(a, N), items = [{ t: 'c', cx: a / 2, cy: a / 2, r: a / 2, fill: '#eef2f4' }];
         dv.pts.forEach(function (q, i) { items.push({ t: 'c', cx: a / 2 + q.x, cy: a / 2 - q.y, r: a / 90, fill: '#e8590c' }); items.push({ t: 'x', x: a / 2 + q.x * 1.08, y: a / 2 - q.y * 1.08, s: String(i + 1), k: 0.8 }); });
+        if (window.__CMP) window.__CMP.mark(items, a / 2, a / 2, [{ r: a / 2, label: 'نصف القطر' }], { mid: -Math.PI / 2 });
         var d3_ = drawItems(items, 'arSvg');
         h += res([['ضلع المضلع (الوتر)', f2(dv.side), 'مم', true], ['طول القوس', f2(dv.arc), 'مم'], ['الزاوية', f2(360 / N), 'درجة']]);
         h += card('الرسم (بأبعاده)', d3_.svg + btns(p));
@@ -2480,8 +2486,9 @@ if (typeof module !== 'undefined') module.exports = S6;
       var c = S3.coneSector(D1, D2, H), th = c.thDeg * Math.PI / 180, o = U.arcPts(0, 0, c.Ro, 0, th, 80), i = c.Ri > 0 ? U.arcPts(0, 0, c.Ri, 0, th, 80).reverse() : [[0, 0]];
       var area = c.area; if (k === 'fn') area += Math.PI * D1 * S;
       var h = res([['نصف قطر الفرد الكبير', f1(c.Ro), 'مم', true], ['نصف قطر الفرد الصغير', f1(c.Ri), 'مم', true], ['زاوية القطاع', f1(c.thDeg), 'درجة'], ['الوتر الخارجي', f1(c.chordO), 'مم'], ['السهم', f1(c.rise), 'مم'], ['الخط المائل', f1(c.slant), 'مم'], ['الوزن', f2(steelWeightKg(area, t)), 'كجم']]);
-      var d = drawItems([{ t: 'p', pts: o.concat(i), closed: true, fill: '#eef2f4' }], 'csSvg');
-      h += card('فرد المخروط (بأبعاده)', d.svg + '<p class="note">الأبعاد ' + f1(d.W) + ' × ' + f1(d.H) + ' مم. لو كبير على الورقة ارسمه على الأرض ببيكار.</p>' + btns(p));
+      var cRad = [{ r: c.Ro, label: 'نصف القطر الكبير' }].concat(c.Ri > 0 ? [{ r: c.Ri, label: 'الصغير' }] : []);
+      var d = drawItems(window.__CMP ? window.__CMP.mark([{ t: 'p', pts: o.concat(i), closed: true, fill: '#eef2f4' }], 0, 0, cRad, { mid: th / 2 }) : [{ t: 'p', pts: o.concat(i), closed: true, fill: '#eef2f4' }], 'csSvg');
+      h += card('فرد المخروط (بأبعاده)', d.svg + '<p class="note">' + (window.__CMP ? window.__CMP.note(cRad) + ' ' : '') + 'الأبعاد ' + f1(d.W) + ' × ' + f1(d.H) + ' مم. لو كبير على الورقة ارسمه على الأرض ببيكار.</p>' + btns(p));
       if (k === 'fn') h += card('رقبة القمع', '<p class="note">مستطيل ' + f1(Math.PI * D1) + ' × ' + f1(S) + ' مم (محيط الرقبة × الطول).</p>');
       finish(p, out, h, 'csSvg', 'مخروط\nD2=' + f1(D2) + ' D1=' + f1(D1) + ' H=' + f1(H) + '\nنصف قطر الفرد ' + f1(c.Ro) + '/' + f1(c.Ri) + ' زاوية ' + f1(c.thDeg) + '°');
     } });
@@ -2724,9 +2731,11 @@ if (typeof module !== 'undefined') module.exports = S6;
         show(out, res([['العرض بين الأوجه', f2(q.across), 'مم', true], ['العرض بين الأركان', f2(q.acrossCorners), 'مم', true], ['نصف القطر المحيط', f2(q.R), 'مم'], ['الزاوية الداخلية', f2(q.interior), 'درجة'], ['المحيط', f2(q.per), 'مم'], ['المساحة', f1(q.area / 100), 'سم²']]));
       } else if (k === 'rs') {
         var r = S4.ringSector(a, b, c); if (!r.ok) { bad(out, 'الكبير أكبر من الصغير والزاوية بين ١ و ٣٦٠.'); return; }
-        var t = c * Math.PI / 180, pts = U.arcPts(0, 0, a, 0, t, 60).concat(b > 0 ? U.arcPts(0, 0, b, 0, t, 60).reverse() : [[0, 0]]), d = drawItems([{ t: 'p', pts: pts, closed: true, fill: '#eef2f4' }], 'gmSvg');
+        var t = c * Math.PI / 180, pts = U.arcPts(0, 0, a, 0, t, 60).concat(b > 0 ? U.arcPts(0, 0, b, 0, t, 60).reverse() : [[0, 0]]);
+        var gRad = [{ r: a, label: 'نصف القطر الكبير' }].concat(b > 0 ? [{ r: b, label: 'الصغير' }] : []);
+        var d = drawItems(window.__CMP ? window.__CMP.mark([{ t: 'p', pts: pts, closed: true, fill: '#eef2f4' }], 0, 0, gRad, { mid: t / 2 }) : [{ t: 'p', pts: pts, closed: true, fill: '#eef2f4' }], 'gmSvg');
         h = res([['المساحة', f1(r.area / 100), 'سم²', true], ['قوس خارجي', f1(r.arcO), 'مم', true], ['قوس داخلي', f1(r.arcI), 'مم'], ['وتر خارجي', f1(r.chordO), 'مم'], ['وتر داخلي', f1(r.chordI), 'مم'], ['العرض', f1(r.width), 'مم']]);
-        h += card('الشكل (بأبعاده)', d.svg + btns(p));
+        h += card('الشكل (بأبعاده)', d.svg + (window.__CMP ? '<p class="note">' + window.__CMP.note(gRad) + '</p>' : '') + btns(p));
         finish(p, out, h, 'gmSvg', 'قطاع حلقة\nR=' + f1(a) + ' r=' + f1(b) + ' زاوية ' + f1(c) + '\nقوس ' + f1(r.arcO) + '/' + f1(r.arcI));
       } else if (k === 'tz') {
         var z = S4.trapezoid(a, b, c); if (!z.ok) { bad(out, 'راجع الأرقام.'); return; }
@@ -3211,12 +3220,15 @@ var CATALOG = [
       var D = V(p, 'D'), d = V(p, 'd'), H = V(p, 'H'), a = V(p, 'a'), t = V(p, 'T');
       if (!(D > d && d > 0 && H > 0 && a >= 0 && t >= 0)) { bad(out, 'قطر الفوهة أكبر من قطر القاع وكل الأرقام أكبر من صفر.'); return; }
       var c = S3.coneSector(d, D, H), th = c.thDeg * Math.PI / 180, disc = d + 2 * a, vol = S5.coneVol(d, D, H) / 1e6;
-      var d1 = drawItems([{ t: 'p', pts: U.arcPts(0, 0, c.Ro, 0, th, 80).concat(U.arcPts(0, 0, c.Ri, 0, th, 80).reverse()), closed: true, fill: '#eef2f4' }], 'slSvg');
-      var d2 = drawItems([{ t: 'c', cx: disc / 2, cy: disc / 2, r: disc / 2, fill: '#eef2f4' }, { t: 'c', cx: disc / 2, cy: disc / 2, r: d / 2, stroke: '#e8590c', dash: 1, sw: 1 }], 'sl2Svg');
+      var sRad = [{ r: c.Ro, label: 'نصف القطر الخارج' }, { r: c.Ri, label: 'الداخل' }];
+      var d1 = drawItems(window.__CMP ? window.__CMP.mark([{ t: 'p', pts: U.arcPts(0, 0, c.Ro, 0, th, 80).concat(U.arcPts(0, 0, c.Ri, 0, th, 80).reverse()), closed: true, fill: '#eef2f4' }], 0, 0, sRad, { mid: th / 2 }) : [{ t: 'p', pts: U.arcPts(0, 0, c.Ro, 0, th, 80).concat(U.arcPts(0, 0, c.Ri, 0, th, 80).reverse()), closed: true, fill: '#eef2f4' }], 'slSvg');
+      var d2items = [{ t: 'c', cx: disc / 2, cy: disc / 2, r: disc / 2, fill: '#eef2f4' }, { t: 'c', cx: disc / 2, cy: disc / 2, r: d / 2, stroke: '#e8590c', dash: 1, sw: 1 }];
+      if (window.__CMP) window.__CMP.mark(d2items, disc / 2, disc / 2, [{ r: disc / 2, label: 'قرص القاع' }], { mid: -Math.PI / 2 });
+      var d2 = drawItems(d2items, 'sl2Svg');
       var w = steelWeightKg(c.area, t) + steelWeightKg(Math.PI * disc * disc / 4, t);
       var h = res([['نصف قطر الفرد الخارج', f1(c.Ro), 'مم', true], ['نصف قطر الفرد الداخل', f1(c.Ri), 'مم', true], ['زاوية القطاع', f1(c.thDeg), 'درجة', true], ['قرص القاع', f1(disc), 'مم', true], ['السعة', f1(vol), 'لتر'], ['وزن الصاج', f2(w), 'كجم']]);
-      h += card('جسم السطل (بأبعاده)', d1.svg + '<p class="note">قطاع حلقة. الخط المنقط في القاع = حد الجسم. الأبعاد ' + f1(d1.W) + ' × ' + f1(d1.H) + ' مم.</p>' + btns(p));
-      h += card('قرص القاع (بأبعاده)', d2.svg + '<p class="note">القطر ' + f1(disc) + ' مم، منه ' + f1(d) + ' للقاع و ' + f1(a) + ' مم إضافة من كل ناحية.</p>');
+      h += card('جسم السطل (بأبعاده)', d1.svg + '<p class="note">' + (window.__CMP ? window.__CMP.note(sRad) + ' ' : '') + 'قطاع حلقة. الخط المنقط في القاع = حد الجسم. الأبعاد ' + f1(d1.W) + ' × ' + f1(d1.H) + ' مم.</p>' + btns(p));
+      h += card('قرص القاع (بأبعاده)', d2.svg + '<p class="note">' + (window.__CMP ? window.__CMP.note([{ r: disc / 2, label: 'نصف قطر القرص' }]) + ' ' : '') + 'القطر ' + f1(disc) + ' مم، منه ' + f1(d) + ' للقاع و ' + f1(a) + ' مم إضافة من كل ناحية.</p>');
       finish(p, out, h, 'slSvg', 'سطل\nD=' + f1(D) + ' d=' + f1(d) + ' H=' + f1(H) + '\nفرد: ' + f1(c.Ro) + '/' + f1(c.Ri) + ' زاوية ' + f1(c.thDeg) + '\nقاع ' + f1(disc));
     } });
 })();
@@ -9055,12 +9067,12 @@ if (typeof module !== 'undefined') module.exports = CRIT;
   // o: {pts:[[x,y]...] (مم), labels:[{p:[x,y],t}], bends:[{a:[x,y],b:[x,y],t}], caption, notes:[..]}
   function dev(o) {
     var pts = o.pts, minx = 1e9, miny = 1e9, maxx = -1e9, maxy = -1e9;
-    pts.forEach(function (q) {
+    pts.concat(o.bbox || []).forEach(function (q) {
       if (q[0] < minx) minx = q[0]; if (q[0] > maxx) maxx = q[0];
       if (q[1] < miny) miny = q[1]; if (q[1] > maxy) maxy = q[1];
     });
     var w = Math.max(1, maxx - minx), h = Math.max(1, maxy - miny);
-    var sc = Math.min(1, 520 / Math.max(w, h));
+    var sc = Math.min(1, (o.maxW || 520) / Math.max(w, h));
     var W = w * sc, H = h * sc, fs = Math.max(16, Math.round(Math.max(W, H) / 28));
     function px(q) { return [r0((q[0] - minx) * sc), r0((q[1] - miny) * sc)]; }
     var body = '<path d="M' + pts.map(function (q) { var t = px(q); return t[0] + ' ' + t[1]; }).join(' L') + ' Z" fill="#c07a00" fill-opacity="0.10" stroke="#e8590c" stroke-width="3.5"/>';
@@ -9073,7 +9085,7 @@ if (typeof module !== 'undefined') module.exports = CRIT;
       var P = px(L.p);
       body += '<text x="' + P[0] + '" y="' + P[1] + '" text-anchor="middle" font-size="' + Math.round(fs * 0.6) + '" font-weight="700" fill="#ffd27f">' + L.t + '</text>';
     });
-    var out = svg({ w: W, h: H, padT: 70, padR: 190, padB: 120, padL: 110, body: body, dims: o.dims, caption: o.caption });
+    var out = svg({ w: W, h: H, padT: (o.padT || 70), padR: (o.padR || 190), padB: (o.padB || 120), padL: (o.padL || 110), body: body, dims: o.dims, caption: o.caption });
     if (o.notes && o.notes.length) out += '<ul class="note" style="margin:6px 0 0;padding-inline-start:18px;line-height:1.85">' + o.notes.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>';
     return out;
   }
@@ -9275,17 +9287,25 @@ if (typeof module !== 'undefined') module.exports = CRIT;
       'محيط الدايرة الصغيرة ' + D.r0(arcI) + ' مم = طول القوس الداخلي.',
       'الجنبين (خط اللحام) كل واحد ' + D.r0(c.slant) + ' مم.',
       'مساحة الصاج ' + D.f1(c.area / 1e6) + ' م² قبل الهدر.',
-      'ترتيب الشغل: ١) قص القطاع ٢) لفّه على بكرة أو ماسورة ٣) لحام الجنب ٤) عدّل الدايرتين.'
+      'ترتيب الشغل: ١) قص القطاع ٢) لفّه على بكرة أو ماسورة ٣) لحام الجنب ٤) عدّل الدايرتين.',
+      'سنّة البرجل: حطها في نقطة التقاء الجنبين (السنتر المتعلم بالصليب)، وافتح البرجل على ' + D.r0(c.Ro) + ' مم للقوس الخارجي' + (c.Ri > 0 ? ' و ' + D.r0(c.Ri) + ' مم للداخلي' : '') + ' — من غير ما تعيد القياس.'
     ];
+    var nid = Math.max(c.Ro * 0.05, 6);
     var svg = D.dev({
       pts: pts,
+      bbox: [[0, 0], [-nid, 0], [nid, 0], [0, -nid], [0, nid]],
+      maxW: 760, padR: 120, padL: 90, padB: 90,
       labels: [
         { p: at(c.Ro * 0.90, 0.36), t: 'قوس خارجي ' + D.r0(arcO) },
-        { p: at(Math.max(c.Ri * 1.35, c.Ro * 0.30), 0.66), t: 'قوس داخلي ' + D.r0(arcI) }
+        { p: at(Math.max(c.Ri * 1.35, c.Ro * 0.30), 0.66), t: 'قوس داخلي ' + D.r0(arcI) },
+        { p: [c.Ro * 0.12, -c.Ro * 0.018], t: 'سنّة البرجل' }
       ],
       bends: [
         { a: [0, 0], b: at(c.Ro, 0), t: 'لحام ' + D.r0(c.slant) },
-        { a: [0, 0], b: at(c.Ro, 1), t: 'لحام ' + D.r0(c.slant) }
+        { a: [0, 0], b: at(c.Ro, 1), t: 'لحام ' + D.r0(c.slant) },
+        { a: [0, 0], b: at(c.Ro, 0.5), t: 'R ' + D.r0(c.Ro) },
+        { a: [-nid, 0], b: [nid, 0] },
+        { a: [0, -nid], b: [0, nid] }
       ],
       caption: 'رسمة القطاع بأبعاده — مش قالب قص، القص من الأرقام المكتوبة',
       notes: notes
@@ -10642,6 +10662,339 @@ if (typeof module !== 'undefined') module.exports = CRIT;
   });
 })();
 
+// ===== v3.4: شاشة الموازين — الموبايل نفسه ميزان =====
+// مية ٠° / قائمة ٩٠° / ٤٥ / ٣٦ / ٢٢٫٥ / زاوية مخصصة.
+// بتقرا DeviceOrientation (beta/gamma)، وفيها معايرة محفوظة، وتحذير دقة نص درجة.
+(function () {
+  var TOL = 0.5;                       // سماحية «عدل»
+  var MODES = [
+    { id: 'l0', t: 0, n: 'مية ٠°' },
+    { id: 'l90', t: 90, n: 'قائمة ٩٠°' },
+    { id: 'l45', t: 45, n: '٤٥°' },
+    { id: 'l36', t: 36, n: '٣٦°' },
+    { id: 'l22', t: 22.5, n: '٢٢٫٥°' },
+    { id: 'lcu', t: null, n: 'زاوية مخصصة' }
+  ];
+  var st = { mode: 'l0', custom: 30, cal: 0, raw: null, side: null, perm: 'idle', live: false, wasOk: false, ts: 0 };
+
+  try { st.cal = parseFloat(localStorage.getItem('hm_lvl_cal') || '0') || 0; } catch (e) {}
+
+  function ar(s) { return String(s).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+  function f1(x) { return (Math.round(x * 10) / 10).toString(); }
+  function target() { var m = MODES.filter(function (q) { return q.id === st.mode; })[0]; return m && m.t !== null ? m.t : st.custom; }
+
+  // ميل وش الموبايل عن الأفق: ٠ = منبطح (مية)، ٩٠ = واقف (قائمة)
+  function faceTilt(beta, gamma) {
+    var b = beta * Math.PI / 180, g = gamma * Math.PI / 180;
+    var c = Math.cos(b) * Math.cos(g);
+    if (c > 1) c = 1; if (c < -1) c = -1;
+    return Math.acos(c) * 180 / Math.PI;
+  }
+
+  function setReading(beta, gamma) {
+    if (typeof beta !== 'number' || isNaN(beta)) return;
+    if (typeof gamma !== 'number' || isNaN(gamma)) gamma = 0;
+    st.raw = faceTilt(beta, gamma);
+    st.side = gamma;
+    st.live = true;
+    st.ts = Date.now();
+    render();
+  }
+
+  function stopped() {
+    if (st.perm === 'denied' || st.perm === 'unsupported' || st.perm === 'ask') return true;
+    if (!st.live || st.raw === null) return true;
+    return (Date.now() - st.ts) > 2500;            // الحساس وقف يبعت
+  }
+  function eff() { return stopped() ? null : (st.raw - st.cal); }
+  function why() {
+    if (st.perm === 'denied') return 'الحساس مرفوض — القراية واقفة لحد ما تسمح بالحركة.';
+    if (st.perm === 'ask') return 'القراية واقفة — اسمح للحساس الأول.';
+    if (st.perm === 'unsupported') return 'الحساس مش متاح على الجهاز ده — افتح البرنامج على الموبايل.';
+    if (!st.live) return 'مستني قراية من الحساس…';
+    return 'القراية واقفة — مفيش إشارة من الحساس.';
+  }
+  function okState() {
+    if (st.raw === null) return false;
+    return Math.abs((st.raw - st.cal) - target()) <= TOL;
+  }
+
+  function buzz() {
+    try { if (navigator.vibrate) navigator.vibrate([45, 60, 45]); } catch (e) {}
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      var ac = window.__lvlAC || (window.__lvlAC = new AC());
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.frequency.value = 880; o.type = 'sine'; g.gain.value = 0.05;
+      o.connect(g); g.connect(ac.destination); o.start();
+      o.stop(ac.currentTime + 0.12);
+    } catch (e) {}
+  }
+
+  function render() {
+    var box = document.getElementById('lvlBody'); if (!box) return;
+    var T = target(), read = eff(), ok = read !== null && Math.abs(read - T) <= TOL;
+    var d = read === null ? 0 : read - T;
+    if (ok && !st.wasOk) buzz();
+    st.wasOk = ok;
+    var x = Math.max(-1, Math.min(1, d / 10));
+    var col = read === null ? '#607d8b' : (ok ? '#2e7d32' : '#c62828');
+    var chip = '';
+    MODES.forEach(function (m) {
+      var on = m.id === st.mode;
+      chip += '<button type="button" class="lvm" data-m="' + m.id + '" style="font:inherit;font-size:13px;font-weight:700;'
+        + 'padding:8px 10px;border-radius:11px;cursor:pointer;border:1px solid ' + (on ? '#4fc3f7' : 'var(--line)') + ';'
+        + 'background:' + (on ? 'rgba(79,195,247,.18)' : 'var(--card)') + ';color:inherit">' + m.n + '</button>';
+    });
+    var html = '<div class="card"><h2>الميزان</h2>'
+      + '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">' + chip + '</div>'
+      + (st.mode === 'lcu'
+        ? '<div style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><label for="lvlCu" style="font-size:12.5px;color:var(--mute)">الزاوية المطلوبة (درجة)</label>'
+          + '<input id="lvlCu" inputmode="decimal" value="' + f1(st.custom) + '" style="width:92px;font:inherit;font-size:15px;font-weight:700;text-align:center;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:inherit"></div>'
+        : '')
+      + '<svg viewBox="0 0 320 132" width="100%" height="132" style="display:block;margin:4px 0 6px">'
+      + '<rect x="6" y="26" width="308" height="80" rx="40" fill="#0f2233" stroke="#2a4a66" stroke-width="2"/>'
+      + '<rect x="128" y="26" width="64" height="80" fill="' + (read === null ? 'rgba(96,125,139,.12)' : 'rgba(46,125,50,.16)') + '" stroke="' + (read === null ? '#607d8b' : '#2e7d32') + '" stroke-width="1.5" stroke-dasharray="5 4"/>'
+      + '<line x1="160" y1="26" x2="160" y2="106" stroke="' + (read === null ? '#607d8b' : '#2e7d32') + '" stroke-width="2"/>'
+      + '<circle cx="' + (read === null ? 160 : 160 + x * 118).toFixed(1) + '" cy="66" r="26" fill="' + col + '" opacity="' + (read === null ? '0.45' : '0.92') + '"/>'
+      + '<circle cx="' + (160 + x * 118).toFixed(1) + '" cy="66" r="26" fill="none" stroke="#fff" stroke-width="2" opacity="0.55"/>'
+      + '</svg>'
+      + '<div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:2px">'
+      + '<div style="font-size:12.5px;color:var(--mute)">المطلوب ' + f1(T) + '°</div>'
+      + '<div style="font-size:30px;font-weight:800;color:' + col + '">' + (read === null ? '—' : f1(read) + '°') + '</div>'
+      + '<div style="font-size:12.5px;color:var(--mute)">الفرق ' + (read === null ? '—' : (d > 0 ? '+' : '') + f1(d) + '°') + '</div></div>'
+      + '<div style="text-align:center;font-size:17px;font-weight:800;color:' + col + ';margin-top:6px">'
+      + (read === null ? 'القراية واقفة' : (ok ? 'عدل ✓' : (d > 0 ? 'مايل فوق بـ' : 'مايل تحت بـ') + ' ' + f1(Math.abs(d)) + '°')) + '</div>'
+      + '<div style="text-align:center;font-size:12.5px;color:' + (read === null ? '#ffb74d' : 'var(--mute)') + ';margin-top:6px;line-height:1.6">'
+      + (read === null ? why() : 'القراية شغالة') + '</div>'
+      + '<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">'
+      + '<button type="button" id="lvlCal" style="flex:1 1 46%;font:inherit;font-weight:800;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:inherit;cursor:pointer">معايرة على سطح عدل</button>'
+      + '<button type="button" id="lvlZero" style="flex:1 1 46%;font:inherit;font-weight:700;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:inherit;cursor:pointer">تصفير المعايرة</button>'
+      + (st.perm === 'ask' ? '<button type="button" id="lvlPerm" style="flex:1 1 100%;font:inherit;font-weight:800;padding:12px;border-radius:12px;border:0;background:#ffd23f;color:#0a213a;cursor:pointer">اسمح للحساس</button>' : '')
+      + '</div>'
+      + '<p class="note" style="margin-top:10px">دقة الموبايل حوالي نص درجة، وبتعتمد على المعايرة — الشاشة دي للتركيب والتأكد السريع، مش للشغل الدقيق أوي. عايرها على سطح متأكد إنه عدل قبل ما تعتمد عليها.</p>'
+      + '<p class="note">المعايرة الحالية: ' + (st.cal ? f1(st.cal) + '°' : 'صفر') + ' — بتتحفظ على الجهاز.</p>'
+      + '</div>';
+    box.innerHTML = html;
+
+    Array.prototype.forEach.call(box.querySelectorAll('.lvm'), function (b) {
+      b.onclick = function () { st.mode = b.getAttribute('data-m'); st.wasOk = false; render(); };
+    });
+    var cu = document.getElementById('lvlCu');
+    if (cu) cu.onchange = function () { var v = parseFloat(cu.value); if (!isNaN(v)) { st.custom = v; render(); } };
+    var cb = document.getElementById('lvlCal');
+    if (cb) cb.onclick = function () { calibrate(); };
+    var zb = document.getElementById('lvlZero');
+    if (zb) zb.onclick = function () { st.cal = 0; save(); render(); };
+    var pb = document.getElementById('lvlPerm');
+    if (pb) pb.onclick = function () { askPerm(); };
+  }
+
+  function save() { try { localStorage.setItem('hm_lvl_cal', String(st.cal)); } catch (e) {} }
+
+  function calibrate() {
+    if (st.raw === null) return;
+    st.cal = st.raw; save(); render();
+  }
+
+  function onOrient(e) {
+    if (e && typeof e.beta === 'number') setReading(e.beta, typeof e.gamma === 'number' ? e.gamma : 0);
+  }
+
+  function startListen() {
+    if (window.__lvlOn) return;
+    window.__lvlOn = 1;
+    window.addEventListener('deviceorientation', onOrient, true);
+    setTimeout(function () {
+      if (!st.live && st.perm !== 'denied') { st.perm = 'unsupported'; render(); }
+    }, 2500);
+  }
+
+  function askPerm() {
+    try {
+      if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+        DeviceOrientationEvent.requestPermission().then(function (r) {
+          if (r === 'granted') { st.perm = 'ok'; startListen(); } else { st.perm = 'denied'; render(); }
+        }).catch(function () { st.perm = 'denied'; render(); });
+      } else { st.perm = 'ok'; startListen(); }
+    } catch (e) { st.perm = 'denied'; render(); }
+  }
+
+  function build() {
+    if (document.getElementById('v-lvl')) return;
+    var footer = document.querySelector('footer');
+    if (!footer || !window.views || !window.titles) return;
+    var sec = document.createElement('section');
+    sec.id = 'v-lvl';
+    sec.className = 'hide';
+    sec.innerHTML = '<div id="lvlBody"></div>';
+    footer.insertAdjacentElement('beforebegin', sec);
+    if (views.indexOf('lvl') < 0) views.push('lvl');
+    titles.lvl = 'الموازين';
+
+    var needsPerm = (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function');
+    if (needsPerm) st.perm = 'ask';
+    else if (typeof DeviceOrientationEvent === 'undefined') st.perm = 'unsupported';
+    render();
+    if (!needsPerm && st.perm !== 'unsupported') startListen();
+
+    var orig = window.show;
+    window.show = function (v) { var r = orig.apply(this, arguments); if (v === 'lvl') render(); return r; };
+  }
+
+  // هوك للاختبار (بيدخل نفس مسار الحساس الحقيقي)
+  window.__LVL = {
+    set: function (b, g) { st.perm = 'ok'; setReading(b, g); },
+    state: function () { var r = eff(); return { read: r, target: target(), ok: r !== null && Math.abs(r - target()) <= TOL, mode: st.mode, perm: st.perm }; },
+    mode: function (m) { st.mode = m; st.wasOk = false; render(); },
+    custom: function (v) { st.custom = v; render(); },
+    cal: function () { calibrate(); },
+    zero: function () { st.cal = 0; save(); render(); },
+    deny: function () { st.perm = 'denied'; render(); },
+    reset: function () { st.cal = 0; save(); }
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build);
+  else build();
+  setTimeout(build, 60);
+})();
+
+// ===== v3.4: حاسبة الفلوس — وزن وقيمة الصاج والكمرة =====
+// الكثافات من مراجع منشورة (EN 1993-1-1 للحديد ٧٨٥٠، EN 10088-1 للستانلس ٧٩٠٠/٨٠٠٠، ألومنيوم ٢٧٠٠).
+// مفيش جدول أوزان مقاطع هنا: الكمرة بتدخل وزن المتر بإيدك.
+(function () {
+  var MATS = [
+    { id: 'st', n: 'حديد', rho: 7850 },
+    { id: 'ss304', n: 'ستانلس ٣٠٤', rho: 7900 },
+    { id: 'ss316', n: 'ستانلس ٣١٦', rho: 8000 },
+    { id: 'al', n: 'ألومنيوم', rho: 2700 },
+    { id: 'cu', n: 'نحاس', rho: 8960 },
+    { id: 'br', n: 'نحاس أصفر (تقريبي)', rho: 8500 },
+    { id: 'ci', n: 'زهر', rho: 7200 },
+    { id: 'other', n: 'خامة تانية', rho: 7850 }
+  ];
+  var S = { mat: 'st', rho: 7850, price: 0, mode: 'sheet', W: 1000, L: 2000, t: 3, n: 1, kgWant: 0, kgm: 0, mtr: 6, pcs: 1 };
+
+  function ar(s) { return String(s).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+  function n2(x) { return (Math.round(x * 100) / 100).toLocaleString('en-US'); }
+  function n1(x) { return (Math.round(x * 10) / 10).toString(); }
+
+  function sheetKg() { return S.W * S.L * S.t * S.rho / 1e9; }      // مم³ → م³ ثم × كثافة
+  function calc() {
+    var per = sheetKg(), kg = 0, money = 0, pieces = 0, extra = '';
+    if (S.mode === 'sheet') {
+      if (S.n > 0) { pieces = S.n; kg = per * S.n; }
+      else { pieces = 0; kg = 0; }
+      if (S.kgWant > 0) {
+        var need = per > 0 ? S.kgWant / per : 0;
+        extra = 'عايز ' + n2(S.kgWant) + ' كجم = ' + n2(need) + ' لوح (اطلب ' + Math.ceil(need) + ')';
+      }
+    } else {
+      kg = S.kgm * S.mtr * S.pcs;
+      pieces = S.pcs;
+    }
+    money = kg * S.price;
+    return { per: per, kg: kg, money: money, pieces: pieces, extra: extra, perPiece: pieces > 0 ? money / pieces : 0 };
+  }
+
+  function render() {
+    var box = document.getElementById('costBody'); if (!box) return;
+    var c = calc();
+    var chips = MATS.map(function (m) {
+      var on = m.id === S.mat;
+      return '<button type="button" class="cmat" data-m="' + m.id + '" style="font:inherit;font-size:12.5px;font-weight:700;padding:7px 9px;'
+        + 'border-radius:10px;cursor:pointer;border:1px solid ' + (on ? '#4fc3f7' : 'var(--line)') + ';'
+        + 'background:' + (on ? 'rgba(79,195,247,.18)' : 'var(--card)') + ';color:inherit">' + m.n + '</button>';
+    }).join('');
+    function inp(id, lab, val, step) {
+      return '<div style="flex:1 1 44%;min-width:0"><label for="' + id + '" style="display:block;font-size:12px;color:var(--mute);margin-bottom:4px">' + lab + '</label>'
+        + '<input id="' + id + '" inputmode="decimal" value="' + val + '" style="width:100%;box-sizing:border-box;font:inherit;font-size:15px;font-weight:700;'
+        + 'text-align:center;padding:9px 6px;border-radius:11px;border:1px solid var(--line);background:var(--card);color:inherit"></div>';
+    }
+    var h = '<div class="card"><h2>حاسبة الفلوس</h2>'
+      + '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">' + chips + '</div>'
+      + '<div style="display:flex;gap:8px;margin-bottom:10px">'
+      + inp('costRho', 'كثافة الخامة (كجم/م³)', S.rho)
+      + inp('costPrice', 'سعر الكيلو', S.price)
+      + '</div>'
+      + '<div style="display:flex;gap:6px;margin-bottom:10px">'
+      + '<button type="button" id="costM1" style="flex:1;font:inherit;font-weight:800;padding:10px;border-radius:11px;cursor:pointer;border:1px solid ' + (S.mode === 'sheet' ? '#4fc3f7' : 'var(--line)') + ';background:' + (S.mode === 'sheet' ? 'rgba(79,195,247,.18)' : 'var(--card)') + ';color:inherit">صاج (ألواح)</button>'
+      + '<button type="button" id="costM2" style="flex:1;font:inherit;font-weight:800;padding:10px;border-radius:11px;cursor:pointer;border:1px solid ' + (S.mode === 'beam' ? '#4fc3f7' : 'var(--line)') + ';background:' + (S.mode === 'beam' ? 'rgba(79,195,247,.18)' : 'var(--card)') + ';color:inherit">كمرة (وزن/متر)</button>'
+      + '</div>';
+    if (S.mode === 'sheet') {
+      h += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">'
+        + inp('costW', 'عرض اللوح (مم)', S.W) + inp('costL', 'طول اللوح (مم)', S.L)
+        + inp('costT', 'السمك (مم)', S.t) + inp('costN', 'عدد الألواح', S.n)
+        + '</div>'
+        + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px">'
+        + inp('costKgWant', 'أو الوزن المطلوب (كجم)', S.kgWant)
+        + '</div>';
+    } else {
+      h += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">'
+        + inp('costKgm', 'وزن المتر (كجم/م)', S.kgm) + inp('costMtr', 'الطول (متر)', S.mtr)
+        + inp('costPcs', 'عدد القطع', S.pcs)
+        + '</div>';
+    }
+    h += '<div class="res" style="margin-top:6px">'
+      + (S.mode === 'sheet' ? '<div class="cell"><span>وزن اللوح الواحد</span><b>' + n2(c.per) + ' كجم</b></div>' : '')
+      + '<div class="cell"><span>الوزن الكلي</span><b>' + n2(c.kg) + ' كجم</b></div>'
+      + '<div class="cell"><span>عدد القطع</span><b>' + n2(c.pieces) + '</b></div>'
+      + '<div class="cell hi"><span>الفلوس</span><b>' + n2(c.money) + '</b></div>'
+      + (c.pieces > 0 ? '<div class="cell"><span>تكلفة القطعة</span><b>' + n2(c.perPiece) + '</b></div>' : '')
+      + '</div>'
+      + (c.extra ? '<p class="note">' + c.extra + '</p>' : '')
+      + '<p class="note">الوزن = العرض × الطول × السمك × الكثافة. الكثافات من مراجع منشورة: الحديد ٧٨٥٠ (EN 1993-1-1)، ستانلس ٣٠٤ ٧٩٠٠ و٣١٦ ٨٠٠٠ (EN 10088-1)، ألومنيوم ٢٧٠٠، نحاس ٨٩٦٠، زهر ٧٢٠٠ — من جدول كثافات المعادن في engineeringbible.com (نفس الأرقام في engineeringtoolbox.com). نحاس أصفر ٨٥٠٠ رقم تقريبي مش من مواصفة. لو خامك مختلف عدّل الكثافة. السعر انت اللي بتكتبه، والفلوس بتتحرك معاه.</p>'
+      + '<p class="note">الكمرة بوزن المتر اللي انت بتدخله — مفيش جدول مقاطع هنا. لو عندك مقاس المقطع استعمل شاشة «وزن الزاوية والمجرى والعارضة» وهي تطلع الوزن/متر من الأبعاد.</p>'
+      + '</div>';
+    box.innerHTML = h;
+
+    Array.prototype.forEach.call(box.querySelectorAll('.cmat'), function (b) {
+      b.onclick = function () {
+        var id = b.getAttribute('data-m');
+        S.mat = id;
+        var m = MATS.filter(function (q) { return q.id === id; })[0];
+        if (m) S.rho = m.rho;
+        render();
+      };
+    });
+    function bind(id, key) {
+      var e = document.getElementById(id); if (!e) return;
+      e.oninput = function () { var v = parseFloat(e.value); S[key] = isNaN(v) ? 0 : v; render(); };
+    }
+    bind('costRho', 'rho'); bind('costPrice', 'price');
+    bind('costW', 'W'); bind('costL', 'L'); bind('costT', 't'); bind('costN', 'n'); bind('costKgWant', 'kgWant');
+    bind('costKgm', 'kgm'); bind('costMtr', 'mtr'); bind('costPcs', 'pcs');
+    var m1 = document.getElementById('costM1'); if (m1) m1.onclick = function () { S.mode = 'sheet'; render(); };
+    var m2 = document.getElementById('costM2'); if (m2) m2.onclick = function () { S.mode = 'beam'; render(); };
+  }
+
+  function build() {
+    if (document.getElementById('v-cost')) return;
+    var footer = document.querySelector('footer');
+    if (!footer || !window.views || !window.titles) return;
+    var sec = document.createElement('section');
+    sec.id = 'v-cost';
+    sec.className = 'hide';
+    sec.innerHTML = '<div id="costBody"></div>';
+    footer.insertAdjacentElement('beforebegin', sec);
+    if (views.indexOf('cost') < 0) views.push('cost');
+    titles.cost = 'حاسبة الفلوس';
+    render();
+    var orig = window.show;
+    window.show = function (v) { var r = orig.apply(this, arguments); if (v === 'cost') render(); return r; };
+  }
+
+  window.__COST = {
+    set: function (o) { Object.keys(o).forEach(function (k) { S[k] = o[k]; }); render(); },
+    calc: function () { var c = calc(); return { per: c.per, kg: c.kg, money: c.money, pieces: c.pieces, perPiece: c.perPiece, extra: c.extra }; },
+    mode: function (m) { S.mode = m; render(); }
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build);
+  else build();
+  setTimeout(build, 60);
+})();
+
 // ===== v3.3: عائلات الحسابات (هاب) + بادج مرجع/حاسبة =====
 // مفيش أي شاشة اتشالت ولا اتغير مسارها: الهب بيفتح نفس الشاشات زي ما هي.
 (function () {
@@ -10659,7 +11012,11 @@ if (typeof module !== 'undefined') module.exports = CRIT;
     { name: 'حاسبات الورشة', sub: 'ثني الصاج والسيخ، الأوزان، هندسة مسطحة، قطع الزاوية والإطار، ثني على قوس وتورس، سقف وميزاب وصاج مموج',
       ids: ['bn', 'wt', 'gm', 'fm', 'bd', 'rm'] },
     { name: 'سلالم', sub: 'سلم مستقيم، سلم لولبي، سلم دوران بدرجات مروحية',
-      ids: ['st', 'wn'] }
+      ids: ['st', 'wn'] },
+    { name: 'الموازين', sub: 'الموبايل نفسه ميزان: مية، قائمة، ٤٥، ٣٦، ٢٢٫٥، أو زاوية تكتبها',
+      ids: ['lvl'] },
+    { name: 'حساب الفلوس', sub: 'وزن الصاج والكمرة وسعر الكيلو لحد الفلوس',
+      ids: ['cost'] }
   ];
 
   // مرجع = جداول من كتالوج مصنع، مش حاسبة. حاسبة = بتدخل أرقامك وتطلع نتيجة.
@@ -10766,6 +11123,155 @@ if (typeof module !== 'undefined') module.exports = CRIT;
   setTimeout(later, 60);
   setTimeout(function () { try { build(); } catch (e) {} badges(); }, 800);
   setTimeout(function () { try { build(); } catch (e) {} badges(); }, 2200);
+})();
+
+// ===== v3.4: قسمين واضحين — الأشكال الهندسية / أشكال التنفيذ =====
+// الهب بيعرض قسمين بس، وكل قسم بيوصّل لنفس الشاشات زي ما هي. مفيش شاشة اتشالت.
+(function () {
+  var GEO = [
+    ['s1', 'فرد الصاج والأشكال', 'تفريد، مخاريط، أكواع، تيات، تحويلات، دكت'],
+    ['s2', 'الأوزان', 'وزن الحديد والصاج وقطاعاته'],
+    ['s3', 'قص وزوايا', 'قص بزاوية وثني الصاج والسيخ'],
+    ['s4', 'سلالم', 'سلم مستقيم ولولبي ودوران'],
+    ['s9', 'سلك اللحام', 'أنواع الأسلاك والأمبير — مرجع من كتالوجات'],
+    ['lvl', 'الموازين', 'الموبايل نفسه ميزان: مية، قائمة، ٤٥، ٣٦، ٢٢٫٥'],
+    ['cost', 'حاسبة الفلوس', 'وزن الصاج والكمرة وسعر الكيلو لحد الفلوس'],
+    ['fam', 'عائلات الحسابات', 'نفس شاشات الهندسة مرتبة بالطريقة اللي بتتحل بيها'],
+    ['ix', 'الفهرس الكامل', 'كل الأشكال والتصنيفات في مكان واحد']
+  ];
+  var FAB = [
+    ['s5', 'أبواب', 'درفة ودرفتين، كريتال، بوابة صاج'],
+    ['s6', 'شبابيك', 'قضبان، معينات، سكرول، لوحة، شراعة، سحاب'],
+    ['s7', 'أثاث حديد', 'كراسي وكنب وترابيزات وأرفف'],
+    ['s8', 'عربيات ومعدات', 'تربيعة نقل ومعدات الورشة'],
+    ['s10', 'مظلات عربيات', 'سقف منحني ببروز من ناحية — رسمة شكل']
+  ];
+  // كل شكل تنفيذ لوحده كمان، مش بس مجموعات
+  var ITEMS = [
+    ['fsw', 'مرجيحة حديقة', 'إطار معدني وقص المعدن'],
+    ['fsl', 'شيزلونج على قوائم مقوسة', 'قوائم مقوسة وظهر مايل'],
+    ['fsf', 'كنبة مينيمال', 'هيكل صندوق وفتحة مربعة'],
+    ['flb', 'لانج بنش', 'أرجل مقوسة وظهر منحني'],
+    ['fch', 'كرسي كابولي', 'ومنه بنش مقعدين'],
+    ['flr', 'كرسي دائري', 'حلقة قاعدة وأضلاع منحنية'],
+    ['frk', 'كرسي هزاز', 'قوائم مقوسة'],
+    ['fmb', 'بنش مودرن', 'رجل X ومسند يد'],
+    ['ftr', 'تربيعة (عربة)', 'نقل ومعدات']
+  ];
+
+  function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+
+  function mk(id, title, rows, sub) {
+    if (document.getElementById('v-' + id)) return;
+    var footer = document.querySelector('footer');
+    if (!footer || !window.views || !window.titles) return;
+    var sec = document.createElement('section');
+    sec.id = 'v-' + id;
+    sec.className = 'hide';
+    var html = '<div class="card"><h2>' + title + '</h2><p class="note">' + sub + '</p>';
+    rows.forEach(function (r) {
+      var t = (window.titles || {})[r[0]] || r[1];
+      html += '<button type="button" class="partrow" data-go="' + r[0] + '" style="display:block;width:100%;text-align:start;font:inherit;'
+        + 'background:var(--card);color:inherit;border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin-top:8px;cursor:pointer">'
+        + '<b style="display:block;font-size:15.5px;font-weight:800">' + t + '</b>'
+        + '<small style="display:block;color:var(--mute);font-size:11.5px;line-height:1.5;margin-top:3px">' + r[2] + '</small></button>';
+    });
+    html += '</div>';
+    sec.innerHTML = html;
+    footer.insertAdjacentElement('beforebegin', sec);
+    if (views.indexOf(id) < 0) views.push(id);
+    titles[id] = title;
+    Array.prototype.forEach.call(sec.querySelectorAll('.partrow'), function (b) {
+      b.onclick = function () { show(b.getAttribute('data-go')); };
+    });
+  }
+
+  function build() {
+    mk('geo', 'الأشكال الهندسية', GEO, 'التفريد والأقطار والزوايا والحسابات اللي بتترسم وتتقص.');
+    mk('fab', 'أشكال التنفيذ', FAB.concat(ITEMS), 'أبواب وشبابيك وأثاث ومراجيح وعربيات ومظلات — كل شكل لوحده بمقاساته ورسماته.');
+
+    var wrap = document.querySelector('#v-home .sectWrap');
+    if (wrap && !document.getElementById('partsHome')) {
+      wrap.style.display = 'none';                 // القايمة المخلوطة تتشال من الرئيسية (القسمين نفسهم شغالين زي ما هم)
+      var box = document.createElement('div');
+      box.id = 'partsHome';
+      box.style.cssText = 'display:flex;flex-direction:column;gap:9px;margin-top:4px';
+      box.innerHTML =
+        '<button type="button" id="goGeo" class="sect" style="display:flex;align-items:center;gap:10px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;cursor:pointer;font:inherit;color:inherit;text-align:start">'
+        + '<span style="flex:1 1 auto;min-width:0"><b style="display:block;font-size:17px;font-weight:800">الأشكال الهندسية</b>'
+        + '<small style="display:block;color:var(--mute);font-size:11.5px;line-height:1.5;margin-top:3px">التفريد والأقطار والزوايا والحسابات — ' + ar(GEO.length) + ' أقسام</small></span>'
+        + '<span style="flex:0 0 auto;color:var(--mute);font-size:20px">‹</span></button>'
+        + '<button type="button" id="goFab" class="sect" style="display:flex;align-items:center;gap:10px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;cursor:pointer;font:inherit;color:inherit;text-align:start">'
+        + '<span style="flex:1 1 auto;min-width:0"><b style="display:block;font-size:17px;font-weight:800">أشكال التنفيذ</b>'
+        + '<small style="display:block;color:var(--mute);font-size:11.5px;line-height:1.5;margin-top:3px">أبواب وشبابيك وأثاث ومراجيح وعربيات ومظلات — ' + ar(FAB.length + ITEMS.length) + ' مدخل</small></span>'
+        + '<span style="flex:0 0 auto;color:var(--mute);font-size:20px">‹</span></button>';
+      wrap.parentNode.insertBefore(box, wrap);
+      document.getElementById('goGeo').onclick = function () { show('geo'); };
+      document.getElementById('goFab').onclick = function () { show('fab'); };
+      // صف الفهرس القديم يتشال من الرئيسية (بقى جوّه قسم الأشكال الهندسية)
+      Array.prototype.forEach.call(document.querySelectorAll('#v-home .idxrow'), function (r) { r.style.display = 'none'; });
+      // البحث يتحط تحت القسمين بدل ما يبقى بلوك تالت فوقهم
+      var srch = document.getElementById('srch');
+      var scard = srch ? srch.closest('.card') : null;
+      if (scard && scard.parentNode === box.parentNode) box.parentNode.insertBefore(scard, box.nextSibling);
+      if (srch) srch.placeholder = 'ابحث عن شكل';
+    }
+    var h2 = document.querySelector('#v-home h2');
+    if (h2 && h2.textContent.indexOf('الأشكال') < 0) h2.textContent = 'البرنامج';
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build);
+  else build();
+  setTimeout(build, 80);
+  setTimeout(build, 900);
+})();
+
+// ===== v3.4: علامة البرجل على رسمة الفرد =====
+// بيحط سنّة البرجل (نقطة السنتر) على الرسمة نفسها + خط نصف القطر والرقم جنبه،
+// عشان الورشة ترسم القوس من غير ما تعيد القياس.
+(function () {
+  var D = window.DWG; if (!D) return;
+
+  function mark(items, cx, cy, radii, opt) {
+    opt = opt || {};
+    var mid = (opt.mid === undefined) ? 0 : opt.mid;
+    var list = (radii || []).filter(function (o) { return o && o.r > 0; });
+    if (!list.length) return items;
+    var maxR = 0;
+    list.forEach(function (o) { if (o.r > maxR) maxR = o.r; });
+    var h = maxR * 0.045;
+
+    // صليب السنّة (نقطة ثابتة في الأرض أو على الصاج)
+    items.push({ t: 'l', x1: cx - h, y1: cy, x2: cx + h, y2: cy, stroke: '#c62828', sw: 2 });
+    items.push({ t: 'l', x1: cx, y1: cy - h, x2: cx, y2: cy + h, stroke: '#c62828', sw: 2 });
+    items.push({ t: 'c', cx: cx, cy: cy, r: h * 0.2, fill: '#c62828', stroke: '#c62828', sw: 1 });
+    items.push({ t: 'x', x: cx + h * 2.6, y: cy - h * 1.1, s: 'سنّة البرجل', k: 0.8 });
+
+    // خط نصف القطر + الرقم
+    list.forEach(function (o, k) {
+      var ang = mid + k * 0.05;
+      var ex = cx + o.r * Math.cos(ang), ey = cy + o.r * Math.sin(ang);
+      items.push({ t: 'l', x1: cx, y1: cy, x2: ex, y2: ey, stroke: '#c62828', dash: 1, sw: 1.5 });
+      items.push({ t: 'c', cx: ex, cy: ey, r: h * 0.18, fill: '#c62828', stroke: '#c62828', sw: 1 });
+      var tx = cx + o.r * 0.60 * Math.cos(ang) - h * 1.5 * Math.sin(ang);
+      var ty = cy + o.r * 0.60 * Math.sin(ang) + h * 1.5 * Math.cos(ang);
+      items.push({ t: 'x', x: tx, y: ty, s: 'R ' + Math.round(o.r), k: 1.25 });
+    });
+    return items;
+  }
+
+  // نص الشرح اللي بيتحط تحت الرسمة
+  function note(radii, extra) {
+    var list = (radii || []).filter(function (o) { return o && o.r > 0; });
+    if (!list.length) return '';
+    var txt = 'الدائرة والخط الأحمر = سنّة البرجل (السنتر) ونصف القطر: ';
+    txt += list.map(function (o) { return (o.label || 'R') + ' ' + Math.round(o.r) + ' مم'; }).join('، ');
+    txt += '. حط السنّة في النقطة دي وارسم القوس بالمسافة دي — مش محتاج تعيد القياس.';
+    return txt + (extra ? ' ' + extra : '');
+  }
+
+  window.__CMP = { mark: mark, note: note };
+  if (D) { D.compass = mark; D.compassNote = note; }
 })();
 
 // ===== index screen =====
@@ -11222,7 +11728,7 @@ drawEccDiag = function () {
 
 // ===== v14b: 3D morphing welcome icon (approved by Ahmed) + splash + version chip =====
 (function () {
-  var VER = '1.4', VERAR = '٣٫٣';
+  var VER = '1.4', VERAR = '٣٫٤';
   var INNER = '<defs><linearGradient id="mxFace" x1="0.12" y1="0" x2="0.78" y2="1"><stop offset="0" stop-color="#fff6c9"/><stop offset="0.2" stop-color="#ffe27a"/><stop offset="0.52" stop-color="#f7c333"/><stop offset="0.8" stop-color="#d8930f"/><stop offset="1" stop-color="#b26c07"/></linearGradient><linearGradient id="mxSide" x1="0" y1="0" x2="0.55" y2="1"><stop offset="0" stop-color="#a5600a"/><stop offset="0.5" stop-color="#7a4205"/><stop offset="1" stop-color="#452103"/></linearGradient><linearGradient id="mxBevel" x1="0.1" y1="0" x2="0.9" y2="1"><stop offset="0" stop-color="#fffdf2"/><stop offset="0.32" stop-color="#ffeaa8"/><stop offset="0.6" stop-color="#dfa22a"/><stop offset="1" stop-color="#7f4a05"/></linearGradient><linearGradient id="mxSheen" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.42" stop-color="#fff" stop-opacity=".6"/><stop offset="0.58" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><filter id="mxBlur" x="-45%" y="-45%" width="190%" height="190%"><feGaussianBlur stdDeviation="7"/></filter><filter id="mxAo" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.6"/></filter><clipPath id="mxClip"><polygon points="34.0,100.0 121.7,21.0 138.2,44.6 148.5,71.5 152.0,100.0 148.5,128.5 138.2,155.4 121.7,179.0"><animate attributeName="points" dur="10s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.22;.30;.46;.54;.70;.78;1" keySplines=".42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1" values="34.0,100.0 121.7,21.0 138.2,44.6 148.5,71.5 152.0,100.0 148.5,128.5 138.2,155.4 121.7,179.0;34.0,100.0 121.7,21.0 138.2,44.6 148.5,71.5 152.0,100.0 148.5,128.5 138.2,155.4 121.7,179.0;36.0,36.0 150.0,36.0 150.0,64.0 150.0,92.0 92.0,92.0 92.0,123.0 92.0,154.0 36.0,154.0;36.0,36.0 150.0,36.0 150.0,64.0 150.0,92.0 92.0,92.0 92.0,123.0 92.0,154.0 36.0,154.0;152.0,152.0 138.0,100.0 100.0,62.0 48.0,48.0 48.0,100.0 74.0,107.0 93.0,126.0 100.0,152.0;152.0,152.0 138.0,100.0 100.0,62.0 48.0,48.0 48.0,100.0 74.0,107.0 93.0,126.0 100.0,152.0;34.0,100.0 121.7,21.0 138.2,44.6 148.5,71.5 152.0,100.0 148.5,128.5 138.2,155.4 121.7,179.0;34.0,100.0 121.7,21.0 138.2,44.6 148.5,71.5 152.0,100.0 148.5,128.5 138.2,155.4 121.7,179.0"/></polygon></clipPath></defs><g><animateTransform attributeName="transform" type="rotate" dur="10s" repeatCount="indefinite" values="0 100 100;0 100 100;-6 100 100;0 100 100;0 100 100;6 100 100;0 100 100;0 100 100;-6 100 100;0 100 100;0 100 100" keyTimes="0;.22;.26;.30;.46;.50;.54;.70;.74;.78;1" calcMode="spline" keySplines=".4 0 .2 1;.4 0 .2 1;.4 0 .2 1;.4 0 .2 1;.4 0 .2 1;.4 0 .2 1;.4 0 .2 1;.4 0 .2 1;.4 0 .2 1;.4 0 .2 1"/><polygon points="46.0,130.0 133.7,51.0 150.2,74.6 160.5,101.5 164.0,130.0 160.5,158.5 150.2,185.4 133.7,209.0" fill="#000" opacity="0.4" filter="url(#mxBlur)"><animate attributeName="points" dur="10s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.22;.30;.46;.54;.70;.78;1" keySplines=".42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1" values="46.0,130.0 133.7,51.0 150.2,74.6 160.5,101.5 164.0,130.0 160.5,158.5 150.2,185.4 133.7,209.0;46.0,130.0 133.7,51.0 150.2,74.6 160.5,101.5 164.0,130.0 160.5,158.5 150.2,185.4 133.7,209.0;48.0,66.0 162.0,66.0 162.0,94.0 162.0,122.0 104.0,122.0 104.0,153.0 104.0,184.0 48.0,184.0;48.0,66.0 162.0,66.0 162.0,94.0 162.0,122.0 104.0,122.0 104.0,153.0 104.0,184.0 48.0,184.0;164.0,182.0 150.0,130.0 112.0,92.0 60.0,78.0 60.0,130.0 86.0,137.0 105.0,156.0 112.0,182.0;164.0,182.0 150.0,130.0 112.0,92.0 60.0,78.0 60.0,130.0 86.0,137.0 105.0,156.0 112.0,182.0;46.0,130.0 133.7,51.0 150.2,74.6 160.5,101.5 164.0,130.0 160.5,158.5 150.2,185.4 133.7,209.0;46.0,130.0 133.7,51.0 150.2,74.6 160.5,101.5 164.0,130.0 160.5,158.5 150.2,185.4 133.7,209.0"/></polygon><polygon points="41.0,109.5 128.7,30.5 145.2,54.1 155.5,81.0 159.0,109.5 155.5,138.0 145.2,164.9 128.7,188.5" fill="url(#mxSide)" opacity="0.99"><animate attributeName="points" dur="10s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.22;.30;.46;.54;.70;.78;1" keySplines=".42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1" values="41.0,109.5 128.7,30.5 145.2,54.1 155.5,81.0 159.0,109.5 155.5,138.0 145.2,164.9 128.7,188.5;41.0,109.5 128.7,30.5 145.2,54.1 155.5,81.0 159.0,109.5 155.5,138.0 145.2,164.9 128.7,188.5;45.5,41.5 159.5,41.5 159.5,69.5 159.5,97.5 101.5,97.5 101.5,128.5 101.5,159.5 45.5,159.5;45.5,41.5 159.5,41.5 159.5,69.5 159.5,97.5 101.5,97.5 101.5,128.5 101.5,159.5 45.5,159.5;159.0,161.5 145.0,109.5 107.0,71.5 55.0,57.5 55.0,109.5 81.0,116.5 100.0,135.5 107.0,161.5;159.0,161.5 145.0,109.5 107.0,71.5 55.0,57.5 55.0,109.5 81.0,116.5 100.0,135.5 107.0,161.5;41.0,109.5 128.7,30.5 145.2,54.1 155.5,81.0 159.0,109.5 155.5,138.0 145.2,164.9 128.7,188.5;41.0,109.5 128.7,30.5 145.2,54.1 155.5,81.0 159.0,109.5 155.5,138.0 145.2,164.9 128.7,188.5"/></polygon><polygon points="39.6,107.6 127.3,28.6 143.8,52.2 154.1,79.1 157.6,107.6 154.1,136.1 143.8,163.0 127.3,186.6" fill="url(#mxSide)" opacity="0.99"><animate attributeName="points" dur="10s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.22;.30;.46;.54;.70;.78;1" keySplines=".42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1" values="39.6,107.6 127.3,28.6 143.8,52.2 154.1,79.1 157.6,107.6 154.1,136.1 143.8,163.0 127.3,186.6;39.6,107.6 127.3,28.6 143.8,52.2 154.1,79.1 157.6,107.6 154.1,136.1 143.8,163.0 127.3,186.6;43.6,40.4 157.6,40.4 157.6,68.4 157.6,96.4 99.6,96.4 99.6,127.4 99.6,158.4 43.6,158.4;43.6,40.4 157.6,40.4 157.6,68.4 157.6,96.4 99.6,96.4 99.6,127.4 99.6,158.4 43.6,158.4;157.6,159.6 143.6,107.6 105.6,69.6 53.6,55.6 53.6,107.6 79.6,114.6 98.6,133.6 105.6,159.6;157.6,159.6 143.6,107.6 105.6,69.6 53.6,55.6 53.6,107.6 79.6,114.6 98.6,133.6 105.6,159.6;39.6,107.6 127.3,28.6 143.8,52.2 154.1,79.1 157.6,107.6 154.1,136.1 143.8,163.0 127.3,186.6;39.6,107.6 127.3,28.6 143.8,52.2 154.1,79.1 157.6,107.6 154.1,136.1 143.8,163.0 127.3,186.6"/></polygon><polygon points="38.2,105.7 125.9,26.7 142.4,50.3 152.7,77.2 156.2,105.7 152.7,134.2 142.4,161.1 125.9,184.7" fill="url(#mxSide)" opacity="0.99"><animate attributeName="points" dur="10s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.22;.30;.46;.54;.70;.78;1" keySplines=".42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1" values="38.2,105.7 125.9,26.7 142.4,50.3 152.7,77.2 156.2,105.7 152.7,134.2 142.4,161.1 125.9,184.7;38.2,105.7 125.9,26.7 142.4,50.3 152.7,77.2 156.2,105.7 152.7,134.2 142.4,161.1 125.9,184.7;41.7,39.3 155.7,39.3 155.7,67.3 155.7,95.3 97.7,95.3 97.7,126.3 97.7,157.3 41.7,157.3;41.7,39.3 155.7,39.3 155.7,67.3 155.7,95.3 97.7,95.3 97.7,126.3 97.7,157.3 41.7,157.3;156.2,157.7 142.2,105.7 104.2,67.7 52.2,53.7 52.2,105.7 78.2,112.7 97.2,131.7 104.2,157.7;156.2,157.7 142.2,105.7 104.2,67.7 52.2,53.7 52.2,105.7 78.2,112.7 97.2,131.7 104.2,157.7;38.2,105.7 125.9,26.7 142.4,50.3 152.7,77.2 156.2,105.7 152.7,134.2 142.4,161.1 125.9,184.7;38.2,105.7 125.9,26.7 142.4,50.3 152.7,77.2 156.2,105.7 152.7,134.2 142.4,161.1 125.9,184.7"/></polygon><polygon points="36.8,103.8 124.5,24.8 141.0,48.4 151.3,75.3 154.8,103.8 151.3,132.3 141.0,159.2 124.5,182.8" fill="url(#mxSide)" opacity="0.99"><animate attributeName="points" dur="10s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.22;.30;.46;.54;.70;.78;1" keySplines=".42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1" values="36.8,103.8 124.5,24.8 141.0,48.4 151.3,75.3 154.8,103.8 151.3,132.3 141.0,159.2 124.5,182.8;36.8,103.8 124.5,24.8 141.0,48.4 151.3,75.3 154.8,103.8 151.3,132.3 141.0,159.2 124.5,182.8;39.8,38.2 153.8,38.2 153.8,66.2 153.8,94.2 95.8,94.2 95.8,125.2 95.8,156.2 39.8,156.2;39.8,38.2 153.8,38.2 153.8,66.2 153.8,94.2 95.8,94.2 95.8,125.2 95.8,156.2 39.8,156.2;154.8,155.8 140.8,103.8 102.8,65.8 50.8,51.8 50.8,103.8 76.8,110.8 95.8,129.8 102.8,155.8;154.8,155.8 140.8,103.8 102.8,65.8 50.8,51.8 50.8,103.8 76.8,110.8 95.8,129.8 102.8,155.8;36.8,103.8 124.5,24.8 141.0,48.4 151.3,75.3 154.8,103.8 151.3,132.3 141.0,159.2 124.5,182.8;36.8,103.8 124.5,24.8 141.0,48.4 151.3,75.3 154.8,103.8 151.3,132.3 141.0,159.2 124.5,182.8"/></polygon><polygon points="35.4,101.9 123.1,22.9 139.6,46.5 149.9,73.4 153.4,101.9 149.9,130.4 139.6,157.3 123.1,180.9" fill="url(#mxSide)" opacity="0.99"><animate attributeName="points" dur="10s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.22;.30;.46;.54;.70;.78;1" keySplines=".42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1" values="35.4,101.9 123.1,22.9 139.6,46.5 149.9,73.4 153.4,101.9 149.9,130.4 139.6,157.3 123.1,180.9;35.4,101.9 123.1,22.9 139.6,46.5 149.9,73.4 153.4,101.9 149.9,130.4 139.6,157.3 123.1,180.9;37.9,37.1 151.9,37.1 151.9,65.1 151.9,93.1 93.9,93.1 93.9,124.1 93.9,155.1 37.9,155.1;37.9,37.1 151.9,37.1 151.9,65.1 151.9,93.1 93.9,93.1 93.9,124.1 93.9,155.1 37.9,155.1;153.4,153.9 139.4,101.9 101.4,63.9 49.4,49.9 49.4,101.9 75.4,108.9 94.4,127.9 101.4,153.9;153.4,153.9 139.4,101.9 101.4,63.9 49.4,49.9 49.4,101.9 75.4,108.9 94.4,127.9 101.4,153.9;35.4,101.9 123.1,22.9 139.6,46.5 149.9,73.4 153.4,101.9 149.9,130.4 139.6,157.3 123.1,180.9;35.4,101.9 123.1,22.9 139.6,46.5 149.9,73.4 153.4,101.9 149.9,130.4 139.6,157.3 123.1,180.9"/></polygon><polygon points="36.5,103.5 124.2,24.5 140.7,48.1 151.0,75.0 154.5,103.5 151.0,132.0 140.7,158.9 124.2,182.5" fill="#3d1e02" opacity="0.5" filter="url(#mxAo)"><animate attributeName="points" dur="10s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.22;.30;.46;.54;.70;.78;1" keySplines=".42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1" values="36.5,103.5 124.2,24.5 140.7,48.1 151.0,75.0 154.5,103.5 151.0,132.0 140.7,158.9 124.2,182.5;36.5,103.5 124.2,24.5 140.7,48.1 151.0,75.0 154.5,103.5 151.0,132.0 140.7,158.9 124.2,182.5;38.5,39.5 152.5,39.5 152.5,67.5 152.5,95.5 94.5,95.5 94.5,126.5 94.5,157.5 38.5,157.5;38.5,39.5 152.5,39.5 152.5,67.5 152.5,95.5 94.5,95.5 94.5,126.5 94.5,157.5 38.5,157.5;154.5,155.5 140.5,103.5 102.5,65.5 50.5,51.5 50.5,103.5 76.5,110.5 95.5,129.5 102.5,155.5;154.5,155.5 140.5,103.5 102.5,65.5 50.5,51.5 50.5,103.5 76.5,110.5 95.5,129.5 102.5,155.5;36.5,103.5 124.2,24.5 140.7,48.1 151.0,75.0 154.5,103.5 151.0,132.0 140.7,158.9 124.2,182.5;36.5,103.5 124.2,24.5 140.7,48.1 151.0,75.0 154.5,103.5 151.0,132.0 140.7,158.9 124.2,182.5"/></polygon><polygon points="34.0,100.0 121.7,21.0 138.2,44.6 148.5,71.5 152.0,100.0 148.5,128.5 138.2,155.4 121.7,179.0" fill="url(#mxFace)" stroke="url(#mxBevel)" stroke-width="2.6" stroke-linejoin="round"><animate attributeName="points" dur="10s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.22;.30;.46;.54;.70;.78;1" keySplines=".42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1" values="34.0,100.0 121.7,21.0 138.2,44.6 148.5,71.5 152.0,100.0 148.5,128.5 138.2,155.4 121.7,179.0;34.0,100.0 121.7,21.0 138.2,44.6 148.5,71.5 152.0,100.0 148.5,128.5 138.2,155.4 121.7,179.0;36.0,36.0 150.0,36.0 150.0,64.0 150.0,92.0 92.0,92.0 92.0,123.0 92.0,154.0 36.0,154.0;36.0,36.0 150.0,36.0 150.0,64.0 150.0,92.0 92.0,92.0 92.0,123.0 92.0,154.0 36.0,154.0;152.0,152.0 138.0,100.0 100.0,62.0 48.0,48.0 48.0,100.0 74.0,107.0 93.0,126.0 100.0,152.0;152.0,152.0 138.0,100.0 100.0,62.0 48.0,48.0 48.0,100.0 74.0,107.0 93.0,126.0 100.0,152.0;34.0,100.0 121.7,21.0 138.2,44.6 148.5,71.5 152.0,100.0 148.5,128.5 138.2,155.4 121.7,179.0;34.0,100.0 121.7,21.0 138.2,44.6 148.5,71.5 152.0,100.0 148.5,128.5 138.2,155.4 121.7,179.0"/></polygon><g clip-path="url(#mxClip)"><g opacity=".5"><polygon points="32.7,98.3 120.4,19.3 136.9,42.9 147.2,69.8 150.7,98.3 147.2,126.8 136.9,153.7 120.4,177.3" fill="none" stroke="#fffbe6" stroke-width="1.5" stroke-linejoin="round"><animate attributeName="points" dur="10s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.22;.30;.46;.54;.70;.78;1" keySplines=".42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1" values="32.7,98.3 120.4,19.3 136.9,42.9 147.2,69.8 150.7,98.3 147.2,126.8 136.9,153.7 120.4,177.3;32.7,98.3 120.4,19.3 136.9,42.9 147.2,69.8 150.7,98.3 147.2,126.8 136.9,153.7 120.4,177.3;34.7,34.3 148.7,34.3 148.7,62.3 148.7,90.3 90.7,90.3 90.7,121.3 90.7,152.3 34.7,152.3;34.7,34.3 148.7,34.3 148.7,62.3 148.7,90.3 90.7,90.3 90.7,121.3 90.7,152.3 34.7,152.3;150.7,150.3 136.7,98.3 98.7,60.3 46.7,46.3 46.7,98.3 72.7,105.3 91.7,124.3 98.7,150.3;150.7,150.3 136.7,98.3 98.7,60.3 46.7,46.3 46.7,98.3 72.7,105.3 91.7,124.3 98.7,150.3;32.7,98.3 120.4,19.3 136.9,42.9 147.2,69.8 150.7,98.3 147.2,126.8 136.9,153.7 120.4,177.3;32.7,98.3 120.4,19.3 136.9,42.9 147.2,69.8 150.7,98.3 147.2,126.8 136.9,153.7 120.4,177.3"/></polygon></g></g><g clip-path="url(#mxClip)" opacity=".8"><rect x="-100" y="0" width="76" height="200" fill="url(#mxSheen)" transform="rotate(20 100 100)"><animateTransform attributeName="transform" type="translate" dur="10s" repeatCount="indefinite" values="0 0;0 0;330 0;330 0" keyTimes="0;.52;.76;1"/></rect></g><g class="mxdim" opacity="0"><animate attributeName="opacity" dur="10s" repeatCount="indefinite" values="0;0;0;0;0;0;1;0" keyTimes="0;.22;.30;.46;.54;.70;.78;1"/><path d="M34 194 L152 194" stroke="#63d982" stroke-width="3.2" stroke-linecap="round"/><path d="M34 188 v12 M152 188 v12" stroke="#63d982" stroke-width="3.2" stroke-linecap="round"/><path d="M34 100 L34 194" stroke="#63d982" stroke-width="1.5" stroke-dasharray="4 5" opacity=".75"/></g></g>';
   var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   function staticize(s) { return s.replace(/<animate[A-Za-z]*[^>]*\/>/g, ''); }
@@ -11346,7 +11852,7 @@ drawEccDiag = function () {
   var FB = 'https://www.facebook.com/share/1U4yKNWrGT/';
   var TG = 'https://t.me/SanTo0oX';
 
-  var NEWTITLE = 'الجديد في الإصدار ' + ((window.__MORPH && window.__MORPH.versionLabel) || '٣٫٣');
+  var NEWTITLE = 'الجديد في الإصدار ' + ((window.__MORPH && window.__MORPH.versionLabel) || '٣٫٤');
 
   function sheet(id, title, bodyHtml) {
     var old = document.getElementById(id);
@@ -11372,6 +11878,13 @@ drawEccDiag = function () {
   }
 
   var WHATS_NEW = '<ul>'
+    + '<li>البرنامج بقى قسمين واضحين: «الأشكال الهندسية» و«أشكال التنفيذ». المرجيحة والشيزلونج والكنب والترابيزات بقوا جوه «أشكال التنفيذ»، كل شكل لوحده.</li>'
+    + '<li>شاشة ميزان بالموبايل (مية، قائمة، ٤٥، ٣٦، ٢٢٫٥، وزاوية تكتبها) مع معايرة وتنبيه على الدقة.</li>'
+    + '<li>حاسبة الفلوس: وزن الصاج من المقاس والسمك والكثافة، ومن الوزن لعدد الألواح، وسعر الكيلو لحد الفلوس، والكمرة بوزن المتر اللي تدخله.</li>'
+    + '<li><b>الإصدار ٣٫٤</b></li>'
+    + '<li>علامة البرجل على رسمة الفرد: نقطة السنتر متعلمة بصليب أحمر، وخط نصف القطر مرسوم عليها، والرقم مكتوب جنبه — في فرد المخروط، وجسم السطل، وقرص القاع، وقطاع الحلقة، والقطاع، وتقسيم الدايرة.</li>'
+    + '<li>تحت كل رسمة سطر بيقول السنّة فين ونصف القطر كام، عشان ترسم القوس من غير ما تعيد القياس.</li>'
+    + '<li>شريحة الإصدار ٣٫٤ وكاش جديد.</li>'
     + '<li><b>الإصدار ٣٫٣</b></li>'
     + '<li>تقسيمة جديدة في ١٠ شاشات: دائرة/بيضاوي/مستطيل، هرم مائل، إطارات وقص زوايا، سقف وميزاب وصاج مموج، ثني وتورس وجوسيت، التحويلات، ثني الصاج، الأوزان، الهندسة المسطحة، وقاع الطاقية.</li>'
     + '<li>كل بلوك بيقول المحيط والقوس فين والوتر فين، وعدد القطع، ومنين بيبدأ الترقيم.</li>'
@@ -11890,7 +12403,7 @@ window.__TEACHING = {"frustum":{"line":"فرد مسلوب مركزي من قطر
     chk(document.querySelectorAll('#v-home .tile[data-go="drlib"]').length === 1, 'library home tile missing');
     chk(document.querySelectorAll('#v-home .tile[data-go="sts"]').length === 1, 'stair home tile missing');
     // version
-    chk(document.getElementById('verChip') && document.getElementById('verChip').textContent.indexOf('٣٫٣') >= 0, 'version chip not 3.3');
+    chk(document.getElementById('verChip') && document.getElementById('verChip').textContent.indexOf('٣٫٤') >= 0, 'version chip not 3.4');
     var d = document.createElement('div'); d.id = 'selftest'; d.style.display = 'none';
     d.textContent = 'SELFTEST ' + JSON.stringify(R);
     document.body.appendChild(d);
@@ -12173,7 +12686,7 @@ window.__TEACHING = {"frustum":{"line":"فرد مسلوب مركزي من قطر
       chk(tot >= 82, 'catalog total: ' + tot);
       chk(tot === window.__CATALOG.total, 'catalog total mismatch');
       Object.keys(seen).forEach(function (k) { chk(seen[k] === 1, 'tile in two years: ' + k + ' x' + seen[k]); });
-      chk(document.querySelectorAll('#v-home .sect').length === 11, 'home cards: ' + document.querySelectorAll('#v-home .sect').length);
+      chk(document.querySelectorAll('#v-home .sect').length === 13, 'home cards: ' + document.querySelectorAll('#v-home .sect').length);
       chk(document.querySelectorAll('#v-home .idxrow').length === 1, 'index row missing');
       // كل شاشة وزن جديدة: الرقم لازم يطابق حساب مستقل
       [['wh', '4.43'], ['wr', '5.37'], ['wp', '4.22'], ['ws', '23.55']].forEach(function (w) {
@@ -12630,7 +13143,7 @@ window.__TEACHING = {"frustum":{"line":"فرد مسلوب مركزي من قطر
     })();
     // version
     var vc = document.getElementById('verChip');
-    chk(vc && vc.textContent.indexOf('٣٫٣') >= 0, 'version chip not 3.3');
+    chk(vc && vc.textContent.indexOf('٣٫٤') >= 0, 'version chip not 3.4');
     var d = document.getElementById('selftest');
     if (d) {
       var prev = {};
@@ -12798,7 +13311,7 @@ window.__TEACHING = {"frustum":{"line":"فرد مسلوب مركزي من قطر
     var fam = document.getElementById('v-fam');
     chk(!!fam, 'family hub missing');
     chk((window.views || []).indexOf('fam') >= 0, 'fam not in views');
-    chk(document.querySelectorAll('#v-fam .famcard').length === 7, 'family cards: ' + document.querySelectorAll('#v-fam .famcard').length);
+    chk(document.querySelectorAll('#v-fam .famcard').length === 9, 'family cards: ' + document.querySelectorAll('#v-fam .famcard').length);
     var rows = document.querySelectorAll('#v-fam .famrow');
     chk(rows.length >= 30, 'family rows: ' + rows.length);
     var badRow = '';
@@ -12822,6 +13335,149 @@ window.__TEACHING = {"frustum":{"line":"فرد مسلوب مركزي من قطر
     chk(!!calcTile && calcTile.textContent === 'حاسبة', 'wt badge not حاسبة');
     // مفيش بلاطة مرجع متعلمة حاسبة
     chk(!document.querySelector('.tile[data-go="trly"] .kindbg[data-x]'), 'trly badge dup');
+
+    // ---------- القسمين: هندسة / تنفيذ ----------
+    chk(document.getElementById('v-geo') !== null, 'geo part missing');
+    chk(document.getElementById('v-fab') !== null, 'fab part missing');
+    chk((window.views || []).indexOf('geo') >= 0 && (window.views || []).indexOf('fab') >= 0, 'parts not in views');
+    chk(document.getElementById('goGeo') !== null && document.getElementById('goFab') !== null, 'home part cards missing');
+    var geoRows = document.querySelectorAll('#v-geo .partrow'), fabRows = document.querySelectorAll('#v-fab .partrow');
+    chk(geoRows.length >= 6, 'geo rows: ' + geoRows.length);
+    chk(fabRows.length >= 10, 'fab rows: ' + fabRows.length);
+    var geoIds = {}, fabIds = {};
+    Array.prototype.forEach.call(geoRows, function (b) { geoIds[b.getAttribute('data-go')] = 1; });
+    Array.prototype.forEach.call(fabRows, function (b) { fabIds[b.getAttribute('data-go')] = 1; });
+    chk(!!fabIds.fsw, 'swing not in fabricated part');
+    chk(!geoIds.fsw, 'swing still in geometry part');
+    chk(!!fabIds.fsl, 'chaise not in fabricated part');
+    chk(!geoIds.fsl, 'chaise still in geometry part');
+    ['s1', 's2', 's3', 's4', 's9'].forEach(function (id) { chk(!!geoIds[id], 'geo missing section ' + id); });
+    ['s5', 's6', 's7', 's8', 's10'].forEach(function (id) { chk(!!fabIds[id], 'fab missing section ' + id); });
+    // مفيش قسم ضايع: كل s1..s10 موصول من واحد من القسمين
+    var allSec = ['s1', 's2', 's3', 's4', 's5', 's6', 's7', 's8', 's9', 's10'];
+    var lost = allSec.filter(function (id) { return !geoIds[id] && !fabIds[id]; });
+    chk(lost.length === 0, 'sections lost in the split: ' + lost.join(','));
+    // القسمين بيفتحوا
+    document.querySelector('#v-geo .partrow').click();
+    chk(!document.getElementById('v-s1').classList.contains('hide'), 'geo row does not open');
+    window.show('fab');
+    chk(!document.getElementById('v-fab').classList.contains('hide'), 'fab part does not open');
+    // القايمة المخلوطة مخفية في الرئيسية
+    var sw = document.querySelector('#v-home .sectWrap');
+    chk(!!sw && sw.style.display === 'none', 'mixed section list still visible on home');
+    chk(!!geoIds.ix, 'index not inside geometry part');
+    var idxHome = Array.prototype.filter.call(document.querySelectorAll('#v-home .idxrow'), function (r) { return getComputedStyle(r).display !== 'none'; });
+    chk(idxHome.length === 0, 'old index row still visible on home');
+    chk(document.getElementById('v-fab').textContent.indexOf('سراير') < 0, 'fab promises a bed it does not have');
+
+    // ---------- حاسبة الفلوس ----------
+    var C = window.__COST;
+    chk(!!C, 'cost hook missing');
+    chk(document.getElementById('v-cost') !== null, 'cost section missing');
+    chk((window.views || []).indexOf('cost') >= 0, 'cost not in views');
+    chk(!!document.querySelector('#v-fam .famrow[data-go="cost"]'), 'cost not in family hub');
+    // الجدولين لازم يتفقوا: نفس الخامة = نفس الكثافة
+    var sel = document.getElementById('mat');
+    var vals = Array.prototype.map.call(sel.options, function (o) { return parseFloat(o.value); });
+    chk(vals.join(',') === '7850,7900,8000,2700,7200,8960,8500', 'old screen density list: ' + vals.join(','));
+    chk(sel.options[1].textContent.indexOf('7900') >= 0, 'old 304 label');
+    chk(sel.options[2].textContent.indexOf('8000') >= 0, 'old 316 label');
+    chk(sel.options[6].textContent.indexOf('تقريبي') >= 0, 'old brass not labelled approximate');
+    var costTxt = document.getElementById('costBody').textContent;
+    chk(costTxt.indexOf('نحاس أصفر') >= 0 && costTxt.indexOf('تقريبي') >= 0, 'cost brass missing or unlabelled');
+    chk(costTxt.indexOf('7930') < 0 && costTxt.indexOf('7980') < 0, 'cost screen still has the old stainless numbers');
+    window.show('cost');
+    if (C) {
+      // لوح 1000×2000×3 حديد = 47.1 كجم (تحقق مستقل)
+      var w1 = 1000 * 2000 * 3 * 7850 / 1e9;
+      chk(Math.abs(w1 - 47.1) < 0.05, 'sheet weight reference ' + w1);
+      C.set({ mode: 'sheet', mat: 'st', rho: 7850, price: 45, W: 1000, L: 2000, t: 3, n: 10, kgWant: 0 });
+      var c1 = C.calc();
+      chk(Math.abs(c1.per - w1) < 0.01, 'cost per sheet ' + c1.per);
+      chk(Math.abs(c1.kg - w1 * 10) < 0.1, 'cost total kg ' + c1.kg);
+      chk(Math.abs(c1.money - w1 * 10 * 45) < 1, 'cost money ' + c1.money);
+      chk(Math.abs(c1.perPiece - w1 * 45) < 0.5, 'cost per piece ' + c1.perPiece);
+      // من الوزن للعدد
+      C.set({ kgWant: 500 });
+      var c2 = C.calc();
+      chk(c2.extra.indexOf('11') >= 0, 'weight to sheets: ' + c2.extra);
+      // السعر بيتحرك مع التوتال
+      C.set({ price: 90, kgWant: 0, n: 10 });
+      chk(Math.abs(C.calc().money - w1 * 10 * 90) < 1, 'price change follows');
+      // ألومنيوم نفس اللوح
+      C.set({ mat: 'al', rho: 2700, price: 100 });
+      chk(Math.abs(C.calc().per - 1000 * 2000 * 3 * 2700 / 1e9) < 0.01, 'alu sheet weight');
+      // كمرة: وزن المتر × متر × قطع
+      C.set({ mode: 'beam', rho: 7850, price: 40, kgm: 26.2, mtr: 6, pcs: 4 });
+      var c3 = C.calc();
+      chk(Math.abs(c3.kg - 26.2 * 6 * 4) < 0.01, 'beam kg ' + c3.kg);
+      chk(Math.abs(c3.money - 26.2 * 6 * 4 * 40) < 1, 'beam money ' + c3.money);
+      chk(document.getElementById('costBody').textContent.indexOf('مفيش جدول مقاطع') >= 0, 'beam table disclaimer missing');
+      C.set({ mode: 'sheet', mat: 'st', rho: 7850, price: 45, n: 1 });
+    }
+
+    // ---------- شاشة الموازين ----------
+    var L = window.__LVL;
+    chk(!!L, 'level hook missing');
+    chk(document.getElementById('v-lvl') !== null, 'level section missing');
+    chk((window.views || []).indexOf('lvl') >= 0, 'lvl not in views');
+    chk(!!document.querySelector('#v-fam .famrow[data-go="lvl"]'), 'level not in family hub');
+    window.show('lvl');
+    if (L) {
+      L.zero();
+      L.mode('l0'); L.set(0.2, 0);
+      var s0 = L.state();
+      chk(s0.ok && Math.abs(s0.read - 0.2) < 0.001, 'level flat hit: ' + JSON.stringify(s0));
+      L.set(3.5, 0);
+      var s1 = L.state();
+      chk(!s1.ok && Math.abs(s1.read - 3.5) < 0.001, 'level flat miss: ' + JSON.stringify(s1));
+      L.mode('l90'); L.set(90.3, 0);
+      chk(L.state().ok, 'level vertical hit: ' + JSON.stringify(L.state()));
+      L.mode('l45'); L.set(45, 0);
+      chk(L.state().ok, 'level 45 hit');
+      L.mode('l36'); L.set(36, 0);
+      chk(L.state().ok, 'level 36 hit');
+      L.mode('l22'); L.set(22.5, 0);
+      chk(L.state().ok, 'level 22.5 hit');
+      L.mode('lcu'); L.custom(30); L.set(30.4, 0);
+      chk(L.state().ok, 'level custom hit: ' + JSON.stringify(L.state()));
+      chk(document.getElementById('lvlCu') !== null, 'custom angle input missing');
+      L.mode('l0'); L.set(2, 0); L.cal();
+      var s2 = L.state();
+      chk(Math.abs(s2.read) < 0.001 && s2.ok, 'calibration zero: ' + JSON.stringify(s2));
+      L.set(2.4, 0);
+      chk(Math.abs(L.state().read - 0.4) < 0.001, 'calibration offset applied');
+      L.zero(); L.set(0, 0);
+      L.set(0, 0); L.deny();
+      var sd = L.state();
+      chk(sd.read === null && !sd.ok, 'refused state still reports a reading: ' + JSON.stringify(sd));
+      var dtxt = document.getElementById('lvlBody').textContent;
+      chk(dtxt.indexOf('الحساس مرفوض') >= 0, 'refused state not shown');
+      chk(dtxt.indexOf('عدل ✓') < 0, 'refused state still says عدل');
+      chk(dtxt.indexOf('0.0°') < 0, 'refused state still prints an angle');
+      chk(dtxt.indexOf('—') >= 0, 'refused state has no dash placeholder');
+      chk(document.getElementById('lvlBody').textContent.indexOf('نص درجة') >= 0, 'accuracy note missing');
+      L.zero();
+    }
+
+    // ---------- علامة البرجل على الرسمة ----------
+    function svgHtml(sel) { var e = document.querySelector(sel); return e ? (e.innerHTML || '') : ''; }
+    var cmpCases = [
+      ['cs', { K: 'fr', D2: 400, D1: 100, H: 300, S: 80, n: 12 }, 'csSvg', 'R 447'],
+      ['sl', { D: 300, d: 220, H: 280, a: 10 }, 'slSvg', 'R '],
+      ['gm', { K: 'rs', a: 300, b: 200, c: 90 }, 'gmSvg', 'R 300'],
+      ['ar', { K: 'ra', a: 400, b: 60, N: 12 }, 'arSvg', 'R 400'],
+      ['ar', { K: 'dv', a: 600, b: 100, N: 12 }, 'arSvg', 'R 300']
+    ];
+    cmpCases.forEach(function (t, i) {
+      var rr = run(t[0], t[1]);
+      if (rr.e) { chk(false, 'compass ' + t[0] + i + ': ' + rr.e); return; }
+      chk(rr.txt.indexOf('سنّة البرجل') >= 0, 'compass note missing ' + t[0] + i);
+      var sv = '', nodes = document.querySelectorAll('#' + t[0] + 'Out svg');
+      Array.prototype.forEach.call(nodes, function (n) { sv += n.innerHTML || ''; });
+      chk(sv.indexOf('سنّة البرجل') >= 0, 'compass mark on drawing missing ' + t[0] + i);
+      chk(sv.indexOf(t[3]) >= 0, 'compass radius label missing ' + t[0] + i + ' want ' + t[3]);
+    });
 
     // كل شاشة صاج/حاسبة لازم تكون موصولة من كارت أو من عيلة (اكتشافية)
     var ALL42 = ['cy', 'ta', 'yy', 'rt', 'tc', 'dh', 'dm', 'fl', 'au', 'bx', 'ar', 'ep', 'pg', 'ro', 're', 'rf',
@@ -13128,7 +13784,7 @@ window.__TEACHING = {"frustum":{"line":"فرد مسلوب مركزي من قطر
 
   var ver = document.getElementById('stVer');
   if (window.__MORPH && window.__MORPH.versionLabel) ver.textContent = window.__MORPH.versionLabel;
-  else ver.textContent = '٣٫٣';
+  else ver.textContent = '٣٫٤';
 
   document.getElementById('stLook').onclick = function () {
     if (window.show) window.show('look');
