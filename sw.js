@@ -1,26 +1,28 @@
-/* عَدّاد الحكاية — offline cache (network-first for the page so updates show up) */
-var CACHE = "adad-hkaya-v15";
-var ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-512-maskable.png"];
-self.addEventListener("install", function (e) {
-  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ASSETS); }).then(function () { return self.skipWaiting(); }));
+// غيّر رقم النسخة ده مع كل تحديث عشان الموبايل يستبدل النسخة القديمة
+const VERSION = 'v3.3-2026-12-17';
+const CACHE = 'hesabat-elmoallem-' + VERSION;
+const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png', './icon-maskable-512.png'];
+
+self.addEventListener('install', (e) => {
+  self.skipWaiting();
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)));
 });
-self.addEventListener("activate", function (e) {
-  e.waitUntil(caches.keys().then(function (keys) {
-    return Promise.all(keys.map(function (k) { return k === CACHE ? null : caches.delete(k); }));
-  }).then(function () { return self.clients.claim(); }));
+
+self.addEventListener('activate', (e) => {
+  e.waitUntil(
+    caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith('hesabat-elmoallem-') && k !== CACHE).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
 });
-function put(req, res) { try { var c = res.clone(); caches.open(CACHE).then(function (x) { x.put(req, c); }).catch(function () {}); } catch (e) {} }
-self.addEventListener("fetch", function (e) {
-  if (e.request.method !== "GET") return;
-  var doc = e.request.mode === "navigate" || e.request.destination === "document" || /\.html(\?|$)/.test(e.request.url);
-  if (doc) {
-    e.respondWith(fetch(e.request).then(function (r) { put(e.request, r); return r; })
-      .catch(function () { return caches.match(e.request).then(function (h) { return h || caches.match("./index.html"); }); }));
-    return;
-  }
-  e.respondWith(caches.match(e.request).then(function (h) {
-    if (h) return h;
-    return fetch(e.request).then(function (r) { put(e.request, r); return r; })
-      .catch(function () { return caches.match("./index.html"); });
-  }));
+
+// الشبكة الأول (عشان التحديثات توصل)، ولو مفيش نت يفتح من الكاش
+self.addEventListener('fetch', (e) => {
+  const req = e.request;
+  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  e.respondWith(
+    fetch(req).then((res) => {
+      if (res && res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
+      return res;
+    }).catch(() => caches.match(req).then((r) => r || caches.match('./index.html')))
+  );
 });
