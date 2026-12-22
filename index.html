@@ -76,7 +76,19 @@ ol{padding-inline-start:22px;margin:6px 0}
   @page{margin:8mm}
 }
 </style>
-<style>.det{margin-top:10px;border:1px solid var(--line);border-radius:14px;padding:0 12px 8px}.det>summary{cursor:pointer;font-weight:800;padding:12px 0;font-size:15px}.mini{margin:0;padding-inline-start:18px;font-size:13.5px;line-height:1.7}</style></head>
+<style>.det{margin-top:10px;border:1px solid var(--line);border-radius:14px;padding:0 12px 8px}.det>summary{cursor:pointer;font-weight:800;padding:12px 0;font-size:15px}.mini{margin:0;padding-inline-start:18px;font-size:13.5px;line-height:1.7}</style><style id="upCSS">
+#upBar{position:fixed;top:0;left:0;right:0;z-index:130;display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 14px 8px;background:linear-gradient(180deg,var(--steel),var(--bg));color:var(--hdrink);border-bottom:2px solid var(--acc);box-shadow:0 8px 22px rgba(0,0,0,.5);transform:translateY(-130%);visibility:hidden;transition:transform .28s ease,visibility .28s ease;font-family:inherit}
+#upBar.on{transform:none;visibility:visible}
+#upBar .upT{flex:1;min-width:0;font-size:15px;font-weight:700;line-height:1.25}
+#upBar .upT small{display:block;font-size:11.5px;font-weight:400;color:var(--mute);margin-top:2px}
+#upBar button{font:inherit;font-weight:700;font-size:14px;cursor:pointer;border-radius:10px;white-space:nowrap;flex:none}
+#upBar #upGo{background:var(--acc);color:var(--accink);border:0;padding:9px 16px;font-size:15px}
+#upBar #upGo[disabled]{opacity:.75}
+#upBar #upLater{background:transparent;color:var(--hdrink);border:1.5px solid var(--line);padding:8px 12px}
+html.upb body{padding-top:var(--uph,0px)}
+html.upb header{top:var(--uph,0px)}
+@media print{#upBar{display:none!important}}
+</style></head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gH" x1="0" x2="1"><stop offset="0" style="stop-color:var(--d)"/><stop offset=".3" style="stop-color:var(--l)"/><stop offset=".62" style="stop-color:var(--m)"/><stop offset="1" style="stop-color:var(--d)"/></linearGradient><linearGradient id="gV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--l)"/><stop offset=".5" style="stop-color:var(--m)"/><stop offset="1" style="stop-color:var(--d)"/></linearGradient><linearGradient id="gD" x1="0" x2="1"><stop offset="0" style="stop-color:var(--m)"/><stop offset="1" style="stop-color:var(--d)"/></linearGradient><linearGradient id="gT" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--l)"/><stop offset="1" style="stop-color:var(--m)"/></linearGradient></defs></svg>
 <header>
@@ -329,6 +341,20 @@ ol{padding-inline-start:22px;margin:6px 0}
 </section>
 
 <footer>تطوير وتصميم: أحمد حنفي ★</footer>
+<section id="v-dome" class="hide">
+  <div class="card">
+    <svg class="sv" viewBox="0 0 300 190" id="domeDiag"></svg>
+    <div class="fields" style="margin-top:10px">
+      <div><label for="dD">D قطر القاعدة (مم)</label><input id="dD" inputmode="decimal" value="4500"></div>
+      <div><label for="dH">H ارتفاع القبة (مم)</label><input id="dH" inputmode="decimal" value="950"></div>
+      <div><label for="dn">عدد الشرائح (n)</label><select id="dn"><option>8</option><option selected>12</option><option>16</option><option>24</option></select></div>
+      <div><label for="dT">سمك الصاج (مم)</label><input id="dT" inputmode="decimal" value="3"></div>
+    </div>
+    <button class="btn" id="domeGo">احسب ✓</button>
+  </div>
+  <div id="domeOut"></div>
+</section>
+
 </main>
 
 <nav>
@@ -594,7 +620,7 @@ function cell(label, val, unit, hl) { return '<div' + (hl ? ' class="hl"' : '') 
 function toMean(d, t, mode) { return mode === 'out' ? d - t : mode === 'in' ? d + t : d; }
 
 // ===== views =====
-var views = ['home', 'look', 'frustum', 'elbow', 'off', 'tools', 'ecc', 's2r', 'tee', 'pyr', 'cut'], titles = { look: 'المظهر والألوان', home: 'حاسبة المعلم 🛠️', frustum: 'مخفض / مخروط مقطوع', cone: 'مخروط كامل', elbow: 'كوع مقسوم', off: 'عدلة بكوعين (أوفست)', tools: 'أدوات المعلم', ecc: 'مخفض مائل', s2r: 'مربع لدائرة', tee: 'تي ٩٠°', pyr: 'هرم / هرم مقطوع', cut: 'قطع مائل لماسورة' };
+var views = ['home', 'look', 'frustum', 'elbow', 'off', 'tools', 'ecc', 's2r', 'tee', 'pyr', 'cut', 'dome'], titles = { look: 'المظهر والألوان', home: 'حاسبة المعلم 🛠️', frustum: 'مخفض / مخروط مقطوع', cone: 'مخروط كامل', elbow: 'كوع مقسوم', off: 'عدلة بكوعين (أوفست)', tools: 'أدوات المعلم', ecc: 'مخفض مائل', s2r: 'مربع لدائرة', tee: 'تي ٩٠°', pyr: 'هرم / هرم مقطوع', cut: 'قطع مائل لماسورة', dome: 'قبة كروية' };
 var coneMode = false;
 function show(v) {
   var view = v === 'cone' ? 'frustum' : v;
@@ -776,7 +802,14 @@ function calcFrustum() {
     '<tr><td>الخط المائل على السطح (نقطة فوق لنقطة تحتها)</td><td><b>' + f1(f.L) + '</b></td></tr>' +
     (coneMode ? '' : '<tr><td>الخط القطري (نقطة فوق للنقطة اللي بعد اللي تحتها)</td><td><b>' + f2(f.diag) + '</b></td></tr>') +
     '</table><p class="note">الخط القطري هو طول الوتر في الفراغ بين نقطة على الدايرة الصغيرة والنقطة المجاورة على الكبيرة، وهو اللي بتستخدمه في التثليث.</p></div>';
+  h += wkCard('wkFr');
   out.innerHTML = h;
+  walkMount('wkFr', walkRadialSpec({
+    r1: coneMode ? 0 : f.R1, r2: f.R2, beta: f.thetaDeg,
+    dims: ['D2 = ' + f1(f.D2) + ' مم' + (coneMode ? '' : ' · D1 = ' + f1(f.D1) + ' مم'), 'H = ' + f1(f.H) + ' مم · L = ' + f1(f.L) + ' مم', 'R2 = ' + f1(f.R2) + ' مم' + (coneMode ? '' : ' · R1 = ' + f1(f.R1) + ' مم'), 'زاوية القطاع = ' + f1(f.thetaDeg) + '°'],
+    dim0: 'الفرد قطاع دايرة: كل حاجة بتترسم من نقطة الرأس بالفرجار. القوس الكبير ' + f1(f.R2) + ' مم' + (coneMode ? '' : ' والصغير ' + f1(f.R1) + ' مم') + '، والزاوية ' + f1(f.thetaDeg) + '°.',
+    dimEnd: 'اقص على القوس' + (coneMode ? '' : 'ين') + ' والضلعين. القطاع: ' + f1(f.R2) + ' مم قوس كبير' + (coneMode ? '' : ' / ' + f1(f.R1) + ' صغير') + ' وزاوية ' + f1(f.thetaDeg) + '°.'
+  }));
   $('frPrint').onclick = function () { printSvg('frSvg'); };
   $('frShare').onclick = function () {
     var tx = 'فرد ' + (coneMode ? 'مخروط' : 'مخفض') + '\nD2=' + f1(f.D2) + (coneMode ? '' : ' D1=' + f1(f.D1)) + ' H=' + f1(f.H) + '\nزاوية الفرد: ' + f1(f.thetaDeg) + '°\nR2=' + f1(f.R2) + (coneMode ? '' : ' R1=' + f1(f.R1)) + '\nوتر القسمة (' + n + '): ' + f2(f.chord2) + '\nالوزن: ' + f2(w) + ' كجم\n- تطوير وتصميم: أحمد حنفي';
@@ -787,6 +820,650 @@ function calcFrustum() {
 $('frGo').onclick = calcFrustum;
 
 // ===== elbow =====
+
+// ===== تكبير وسحب أي رسمة في مكانها =====
+function makeZoom(boxId, innerId, inId, outId) {
+  var box = document.getElementById(boxId), inner = document.getElementById(innerId);
+  if (!box || !inner) return;
+  var Z = 100;
+  function setZ(v) { Z = Math.max(100, Math.min(500, v)); inner.style.width = Z + '%'; }
+  setZ(100);
+  var a = document.getElementById(inId), b = document.getElementById(outId);
+  if (a) a.onclick = function () { setZ(Z + 40); };
+  if (b) b.onclick = function () { setZ(Z - 40); };
+  function d2(t) { var dx = t[0].clientX - t[1].clientX, dy = t[0].clientY - t[1].clientY; return Math.sqrt(dx * dx + dy * dy); }
+  var pinch = 0;
+  box.addEventListener('touchstart', function (e) { if (e.touches.length === 2) pinch = d2(e.touches); }, { passive: true });
+  box.addEventListener('touchmove', function (e) {
+    if (e.touches.length === 2 && pinch) {
+      var d = d2(e.touches), nz = Z * d / pinch;
+      if (Math.abs(nz - Z) > 1.5) { setZ(nz); pinch = d; }
+      e.preventDefault();
+    }
+  }, { passive: false });
+  box.addEventListener('touchend', function (e) { if (e.touches.length < 2) pinch = 0; }, { passive: true });
+}
+
+// ===== كوع مقسوم: الرسمة المفصلة (المقاسات على الشريحة) =====
+function elbowAnnot(e, n) {
+  var W = e.width, heel = e.heel, i;
+  var fs = Math.max(W, heel) / 44;
+  var spacing = W / n;
+  var rot = (6 * 0.58 * fs) > spacing * 0.82;        // الأرقام مش هتلاقي مكان؟ تتلف ٩٠°
+  var padTop = rot ? fs * 7.2 : fs * 3.4;
+  var padBot = fs * 7.4, padL = fs * 5.2, padR = fs * 2.4;
+  var body = '', top = [], bot = [];
+  for (i = 0; i <= n; i++) {
+    var x = W * i / n, hh = e.ord[i].h / 2;
+    top.push(x.toFixed(2) + ' ' + (-hh).toFixed(2));
+    bot.push(x.toFixed(2) + ' ' + hh.toFixed(2));
+  }
+  body += '<path d="M' + top.join(' L') + ' L' + bot.slice().reverse().join(' L') + ' Z" fill="#eef2f4" stroke="#263238" stroke-width="1.8" vector-effect="non-scaling-stroke"/>';
+  body += '<line x1="0" y1="0" x2="' + W.toFixed(2) + '" y2="0" stroke="#90a4ae" stroke-width="1" stroke-dasharray="10 7" vector-effect="non-scaling-stroke"/>';
+  for (i = 0; i <= n; i++) {
+    var xx = W * i / n, hh2 = e.ord[i].h / 2;
+    body += '<line x1="' + xx.toFixed(2) + '" y1="' + (-hh2).toFixed(2) + '" x2="' + xx.toFixed(2) + '" y2="' + (-(hh2 + fs * 0.9)).toFixed(2) + '" stroke="#e8590c" stroke-width="0.9" vector-effect="non-scaling-stroke"/>';
+    body += '<line x1="' + xx.toFixed(2) + '" y1="' + hh2.toFixed(2) + '" x2="' + xx.toFixed(2) + '" y2="' + (hh2 + fs * 0.45).toFixed(2) + '" stroke="#e8590c" stroke-width="0.9" vector-effect="non-scaling-stroke"/>';
+    var ly = -(hh2 + fs * 1.35);
+    body += '<text x="' + xx.toFixed(2) + '" y="' + ly.toFixed(2) + '" font-size="' + (fs * 1.3).toFixed(2) + '" text-anchor="middle" fill="#1565c0" font-weight="700"'
+      + (rot ? ' transform="rotate(-90 ' + xx.toFixed(2) + ' ' + ly.toFixed(2) + ')"' : '') + '>' + f1(e.ord[i].h) + '</text>';
+    body += '<text x="' + xx.toFixed(2) + '" y="' + (hh2 + fs * 1.5).toFixed(2) + '" font-size="' + (fs * 0.8).toFixed(2) + '" text-anchor="middle" fill="#607d8b" font-weight="700">' + i + '</text>';
+  }
+  // عرض الشريحة
+  var by = heel / 2 + fs * 4.6;
+  body += '<line x1="0" y1="' + by.toFixed(2) + '" x2="' + W.toFixed(2) + '" y2="' + by.toFixed(2) + '" stroke="#263238" stroke-width="1.3" vector-effect="non-scaling-stroke"/>';
+  body += '<line x1="0" y1="' + (by - fs * 0.35).toFixed(2) + '" x2="0" y2="' + (by + fs * 0.35).toFixed(2) + '" stroke="#263238" stroke-width="1.3" vector-effect="non-scaling-stroke"/>';
+  body += '<line x1="' + W.toFixed(2) + '" y1="' + (by - fs * 0.35).toFixed(2) + '" x2="' + W.toFixed(2) + '" y2="' + (by + fs * 0.35).toFixed(2) + '" stroke="#263238" stroke-width="1.3" vector-effect="non-scaling-stroke"/>';
+  body += '<text x="' + (W / 2).toFixed(2) + '" y="' + (by + fs * 2.3).toFixed(2) + '" font-size="' + (fs * 1.15).toFixed(2) + '" text-anchor="middle" fill="#263238" font-weight="800" direction="rtl">عرض الشريحة π·D = ' + f1(W) + '</text>';
+  // ارتفاع الظهر
+  var lx = -fs * 2.2;
+  body += '<line x1="' + lx.toFixed(2) + '" y1="' + (-heel / 2).toFixed(2) + '" x2="' + lx.toFixed(2) + '" y2="' + (heel / 2).toFixed(2) + '" stroke="#1565c0" stroke-width="1.3" vector-effect="non-scaling-stroke"/>';
+  body += '<line x1="' + (lx - fs * 0.35).toFixed(2) + '" y1="' + (-heel / 2).toFixed(2) + '" x2="' + (lx + fs * 0.35).toFixed(2) + '" y2="' + (-heel / 2).toFixed(2) + '" stroke="#1565c0" stroke-width="1.3" vector-effect="non-scaling-stroke"/>';
+  body += '<line x1="' + (lx - fs * 0.35).toFixed(2) + '" y1="' + (heel / 2).toFixed(2) + '" x2="' + (lx + fs * 0.35).toFixed(2) + '" y2="' + (heel / 2).toFixed(2) + '" stroke="#1565c0" stroke-width="1.3" vector-effect="non-scaling-stroke"/>';
+  body += '<text x="' + (lx - fs * 1.1).toFixed(2) + '" y="' + (fs * 0.34).toFixed(2) + '" font-size="' + (fs * 1.0).toFixed(2) + '" text-anchor="middle" fill="#1565c0" font-weight="800" transform="rotate(-90 ' + (lx - fs * 1.1).toFixed(2) + ' ' + (fs * 0.34).toFixed(2) + ')" direction="rtl">الظهر ' + f1(heel) + '</text>';
+  // مسافة القسمة بين ٠ و١
+  var sy = heel / 2 + fs * 2.1, sx = W / n;
+  body += '<line x1="0" y1="' + sy.toFixed(2) + '" x2="' + sx.toFixed(2) + '" y2="' + sy.toFixed(2) + '" stroke="#7b1fa2" stroke-width="1.1" vector-effect="non-scaling-stroke"/>';
+  body += '<line x1="0" y1="' + (sy - fs * 0.3).toFixed(2) + '" x2="0" y2="' + (sy + fs * 0.3).toFixed(2) + '" stroke="#7b1fa2" stroke-width="1.1" vector-effect="non-scaling-stroke"/>';
+  body += '<line x1="' + sx.toFixed(2) + '" y1="' + (sy - fs * 0.3).toFixed(2) + '" x2="' + sx.toFixed(2) + '" y2="' + (sy + fs * 0.3).toFixed(2) + '" stroke="#7b1fa2" stroke-width="1.1" vector-effect="non-scaling-stroke"/>';
+  body += '<text x="' + (sx / 2).toFixed(2) + '" y="' + (sy + fs * 1.15).toFixed(2) + '" font-size="' + (fs * 0.8).toFixed(2) + '" text-anchor="middle" fill="#7b1fa2" font-weight="700">' + f1(spacing) + '</text>';
+  var vbX = -padL, vbY = -heel / 2 - padTop, vbW = W + padL + padR, vbH = heel + padTop + padBot;
+  var bg = '<rect x="' + vbX.toFixed(2) + '" y="' + vbY.toFixed(2) + '" width="' + vbW.toFixed(2) + '" height="' + vbH.toFixed(2) + '" fill="#ffffff"/>';
+  return svgWrap(vbX, vbY, vbW, vbH, bg + body, 'elAnnot');
+}
+
+// ===== معرض الرسم خطوة بخطوة (كوع مقسوم) =====
+var WALK_BASE = 1625, WALK_ASPECT = 1.10, WALK_STEPS_TOTAL = 9;
+var WALK_DUR = [1.5, 1.7, 3.4, 2.2, 1.9, 3.6, 2.9, 3.0, 1.6];
+var WALK_TTL = ['المقاسات', 'خط المنتصف', 'قسّم الخط', 'أقم الأعمدة', 'ارتفاع الظهر', 'باقي الارتفاعات', 'ظهر الشريحة', 'الحافة التانية', 'القص'];
+var WALK = null, WALK_SAY = [], WALK_R = 0;
+
+function walkSay(e, n) {
+  var h = e.heel, t = e.throat, W = e.width, sp = W / n;
+  return [
+    'الشريحة طولها π·D = ' + f1(W) + ' مم، وارتفاعها بيتغير بين ' + f1(t) + ' مم عند الجوه و' + f1(h) + ' مم عند الظهر. الورقة اللي قدامك هي الصاج.',
+    'ارسم خط مستقيم بطول ' + f1(W) + ' مم بشريط القياس. ده خط منتصف الشريحة — القطعة بتتقسم نص فوق ونص تحت.',
+    'افتح الفرجار على ' + f1(sp) + ' مم (π·D ÷ ' + n + '). السنّة على 0 وعلّم 1، وبعدين سنّة على 1 وعلّم 2، لحد ' + n + '.',
+    'قوم عمودي على كل علامة بزاوية 90° بالكوسينة — الارتفاعات بتتقاس على الأعمدة دي.',
+    'افتح الفرجار على ' + f1(h / 2) + ' مم (نص ارتفاع الظهر). السنّة على خط المنتصف عند 0 و' + n + '، وعلّم فوق.',
+    'لكل علامة: افتح الفرجار على نص ارتفاعها من جدول الارتفاعات، والسنّة على العلامة على خط المنتصف، وعلّم فوق.',
+    'وصّل العلامات بقوس ناعم بمسطرة مرنة — ده ظهر الشريحة.',
+    'نفس الارتفاعات تحت خط المنتصف — دي الحافة التانية للقطعة.',
+    'اقص على الخطين. القطعة: عرض ' + f1(W) + ' مم، وارتفاع ' + f1(h) + ' مم عند الظهر و' + f1(t) + ' مم عند الجوه.'
+  ];
+}
+
+function walkArc(cx, cy, r, ang, half) {
+  var a0 = (ang - half) * Math.PI / 180, a1 = (ang + half) * Math.PI / 180;
+  return 'M' + (cx + r * Math.cos(a0)).toFixed(1) + ' ' + (cy + r * Math.sin(a0)).toFixed(1)
+    + ' A' + r.toFixed(1) + ' ' + r.toFixed(1) + ' 0 0 1 ' + (cx + r * Math.cos(a1)).toFixed(1) + ' ' + (cy + r * Math.sin(a1)).toFixed(1);
+}
+
+function walkCam(st, pr) {
+  var e = WALK.e, W = e.width, n = WALK.n, h = e.heel;
+  var cam = { x: W / 2, y: 0, w: W * 1.22 };
+  var k = Math.min(n, Math.max(0, Math.round(pr * n)));
+  if (st === 2) { var k2 = Math.min(n - 1, Math.max(0, Math.floor(pr * n))); cam.x = W * (k2 + 0.5) / n; cam.w = W * 0.17; }
+  else if (st === 3) { cam.x = W * k / n; cam.w = W * 0.24; }
+  else if (st === 4) { cam.x = 0; cam.w = W * 0.34; cam.y = -h * 0.25; }
+  else if (st === 5) { cam.x = W * k / n; cam.w = W * 0.30; cam.y = -h * 0.25; }
+  else if (st === 6) { cam.x = Math.min(W, Math.max(0, pr * W)); cam.w = W * 0.30; cam.y = -h * 0.25; }
+  else if (st === 7) { cam.x = W * k / n; cam.w = W * 0.30; cam.y = h * 0.25; }
+  var half = cam.w / 2;
+  cam.x = Math.max(Math.min(cam.x, W + half * 0.10), -half * 0.10);
+  return cam;
+}
+
+function walkCompass(px, py, qx, qy, label, fs) {
+  var dx = qx - px, dy = qy - py, L = Math.hypot(dx, dy);
+  if (!(L > 1e-6)) return '';
+  var mx = (px + qx) / 2, my = (py + qy) / 2, nx = -dy / L, ny = dx / L, off = L * 0.40;
+  var hx = mx + nx * off, hy = my + ny * off, s = '';
+  s += '<line x1="' + px.toFixed(1) + '" y1="' + py.toFixed(1) + '" x2="' + qx.toFixed(1) + '" y2="' + qy.toFixed(1) + '" stroke="#c9a227" stroke-width="1.3" stroke-dasharray="7 5" vector-effect="non-scaling-stroke"/>';
+  s += '<line x1="' + hx.toFixed(1) + '" y1="' + hy.toFixed(1) + '" x2="' + px.toFixed(1) + '" y2="' + py.toFixed(1) + '" stroke="#8d6e00" stroke-width="4.5" stroke-linecap="round" vector-effect="non-scaling-stroke"/>';
+  s += '<line x1="' + hx.toFixed(1) + '" y1="' + hy.toFixed(1) + '" x2="' + qx.toFixed(1) + '" y2="' + qy.toFixed(1) + '" stroke="#8d6e00" stroke-width="4.5" stroke-linecap="round" vector-effect="non-scaling-stroke"/>';
+  s += '<circle cx="' + hx.toFixed(1) + '" cy="' + hy.toFixed(1) + '" r="' + (fs * 0.30).toFixed(1) + '" fill="#d4af37" stroke="#8d6e00" stroke-width="2" vector-effect="non-scaling-stroke"/>';
+  s += '<circle cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="' + (fs * 0.30).toFixed(1) + '" fill="none" stroke="#b3261e" stroke-width="2.4" vector-effect="non-scaling-stroke"/>';
+  s += '<line x1="' + (px - fs * 0.48).toFixed(1) + '" y1="' + py.toFixed(1) + '" x2="' + (px + fs * 0.48).toFixed(1) + '" y2="' + py.toFixed(1) + '" stroke="#b3261e" stroke-width="1.6" vector-effect="non-scaling-stroke"/>';
+  s += '<line x1="' + px.toFixed(1) + '" y1="' + (py - fs * 0.48).toFixed(1) + '" x2="' + px.toFixed(1) + '" y2="' + (py + fs * 0.48).toFixed(1) + '" stroke="#b3261e" stroke-width="1.6" vector-effect="non-scaling-stroke"/>';
+  var ang = Math.atan2(dy, dx) * 180 / Math.PI;
+  var lx = mx - nx * fs * 0.85, ly = my - ny * fs * 0.85;
+  s += '<text x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" font-size="' + (fs * 1.05).toFixed(1) + '" text-anchor="middle" fill="#8d6e00" font-weight="800" transform="rotate(' + ang.toFixed(1) + ' ' + lx.toFixed(1) + ' ' + ly.toFixed(1) + ')">' + label + '</text>';
+  return s;
+}
+
+function walkSvg() {
+  var e = WALK.e, n = WALK.n, st = WALK.step, pr = WALK.prog;
+  var W = e.width, heel = e.heel, b = '';
+  var cam = walkCam(st, pr);
+  var vbW = cam.w, vbH = cam.w / WALK_ASPECT;
+  var x0 = cam.x - vbW / 2, y0 = cam.y - vbH / 2;
+  var S = vbW / WALK_BASE, fs = 46 * S;
+  var kk = Math.min(n, Math.max(0, Math.round(pr * n)));
+  var kc = Math.min(n - 1, Math.max(0, Math.floor(pr * n)));
+  function halfAt(t) { return (heel + e.throat) / 4 + (heel - e.throat) / 4 * Math.cos(t); }
+  function curveD(sign, frac, close) {
+    var N2 = 120, last = Math.max(2, Math.round(Math.max(0, Math.min(1, frac)) * N2)), d = '', i;
+    for (i = 0; i <= last; i++) { var t = 2 * Math.PI * i / N2; d += (i ? ' L' : 'M') + (W * i / N2).toFixed(1) + ' ' + (sign * halfAt(t)).toFixed(1); }
+    return d;
+  }
+  function pieceD() {
+    var N2 = 120, d = '', i;
+    for (i = 0; i <= N2; i++) { var t = 2 * Math.PI * i / N2; d += (i ? ' L' : 'M') + (W * i / N2).toFixed(1) + ' ' + (-halfAt(t)).toFixed(1); }
+    for (i = N2; i >= 0; i--) { var t2 = 2 * Math.PI * i / N2; d += ' L' + (W * i / N2).toFixed(1) + ' ' + (halfAt(t2)).toFixed(1); }
+    return d + ' Z';
+  }
+  b += '<rect x="' + x0.toFixed(1) + '" y="' + y0.toFixed(1) + '" width="' + vbW.toFixed(1) + '" height="' + vbH.toFixed(1) + '" fill="#fbfaf5"/>';
+  if (st === 0) {
+    var lines = ['D = ' + f1(e.D) + ' مم', 'R = ' + f1(WALK.R) + ' مم', 'الزاوية = ' + f1(e.alphaDeg) + '°', e.N + ' قطع · ' + n + ' قسمة'];
+    for (var li = 0; li < lines.length; li++) {
+      b += '<text x="' + cam.x.toFixed(1) + '" y="' + (cam.y - fs * 2.6 + li * fs * 1.6).toFixed(1) + '" font-size="' + (fs * 1.15).toFixed(1) + '" text-anchor="middle" fill="#1b2a41" font-weight="800" direction="rtl">' + lines[li] + '</text>';
+    }
+    b += '<text x="' + cam.x.toFixed(1) + '" y="' + (cam.y + fs * 5.4).toFixed(1) + '" font-size="' + (fs * 0.9).toFixed(1) + '" text-anchor="middle" fill="#6b7c8d" font-weight="700" direction="rtl">اضغط «شغّل» أو «خطوة» عشان الرسم يبدأ</text>';
+  }
+  if (st >= 8) b += '<path d="' + pieceD() + '" fill="#e8ecf1" stroke="none"/>';
+  if (st >= 1) {
+    var frac = st === 1 ? pr : 1;
+    b += '<line x1="0" y1="0" x2="' + (W * frac).toFixed(1) + '" y2="0" stroke="#1b2a41" stroke-width="2.4" stroke-dasharray="10 6" vector-effect="non-scaling-stroke"/>';
+    if (st === 1 && frac > 0.35) b += '<text x="' + (W * frac / 2).toFixed(1) + '" y="' + (-fs * 0.55).toFixed(1) + '" font-size="' + (fs * 0.85).toFixed(1) + '" text-anchor="middle" fill="#1b2a41" font-weight="800" direction="rtl">خط المنتصف — طوله π·D = ' + f1(W) + ' مم</text>';
+  }
+  if (st >= 2) {
+    var upto = st === 2 ? kk : n, i;
+    for (i = 0; i <= upto; i++) {
+      var x = W * i / n;
+      b += '<line x1="' + x.toFixed(1) + '" y1="' + (-fs * 0.45).toFixed(1) + '" x2="' + x.toFixed(1) + '" y2="' + (fs * 0.45).toFixed(1) + '" stroke="#5b6b7c" stroke-width="2.2" vector-effect="non-scaling-stroke"/>';
+      b += '<text x="' + x.toFixed(1) + '" y="' + (fs * 1.30).toFixed(1) + '" font-size="' + (fs * 0.62).toFixed(1) + '" text-anchor="middle" fill="#6b7c8d" font-weight="700">' + i + '</text>';
+    }
+  }
+  if (st >= 3) {
+    var upto3 = st === 3 ? kk : n, j;
+    for (j = 0; j <= upto3; j++) {
+      var xj = W * j / n, hj = e.ord[j].h / 2;
+      b += '<line x1="' + xj.toFixed(1) + '" y1="' + (-hj).toFixed(1) + '" x2="' + xj.toFixed(1) + '" y2="' + hj.toFixed(1) + '" stroke="#c3ccd4" stroke-width="1.5" stroke-dasharray="8 8" vector-effect="non-scaling-stroke"/>';
+    }
+  }
+  if (st >= 4) {
+    var list = [], m;
+    if (st === 4) list = [0, n];
+    else if (st === 5) { for (m = 0; m <= kk; m++) list.push(m); }
+    else { for (m = 0; m <= n; m++) list.push(m); }
+    for (m = 0; m < list.length; m++) {
+      var ii = list[m], xi = W * ii / n, ri = e.ord[ii].h / 2;
+      b += '<path d="' + walkArc(xi, 0, ri, -90, 9) + '" fill="none" stroke="#c9a227" stroke-width="2.2" vector-effect="non-scaling-stroke"/>';
+      b += '<circle cx="' + xi.toFixed(1) + '" cy="' + (-ri).toFixed(1) + '" r="' + (fs * 0.17).toFixed(1) + '" fill="#b3261e"/>';
+    }
+  }
+  if (st >= 6) {
+    var fr = st === 6 ? pr : 1;
+    b += '<path d="' + curveD(-1, fr) + '" fill="none" stroke="#1b2a41" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"/>';
+  }
+  if (st >= 7) {
+    var fr2 = st === 7 ? pr : 1;
+    if (st === 7) {
+      var upto7 = Math.min(n, Math.max(0, Math.round(pr * n))), m7;
+      for (m7 = 0; m7 <= upto7; m7++) {
+        var x7 = W * m7 / n, r7 = e.ord[m7].h / 2;
+        b += '<path d="' + walkArc(x7, 0, r7, 90, 9) + '" fill="none" stroke="#c9a227" stroke-width="2.2" vector-effect="non-scaling-stroke"/>';
+        b += '<circle cx="' + x7.toFixed(1) + '" cy="' + r7.toFixed(1) + '" r="' + (fs * 0.17).toFixed(1) + '" fill="#b3261e"/>';
+      }
+    }
+    b += '<path d="' + curveD(1, fr2) + '" fill="none" stroke="#1b2a41" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"/>';
+  }
+  if (st >= 8) {
+    var dy = heel / 2 + fs * 2.4;
+    b += '<line x1="0" y1="' + dy.toFixed(1) + '" x2="' + W.toFixed(1) + '" y2="' + dy.toFixed(1) + '" stroke="#1b2a41" stroke-width="1.8" vector-effect="non-scaling-stroke"/>';
+    b += '<line x1="0" y1="' + (dy - fs * 0.4).toFixed(1) + '" x2="0" y2="' + (dy + fs * 0.4).toFixed(1) + '" stroke="#1b2a41" stroke-width="1.8" vector-effect="non-scaling-stroke"/>';
+    b += '<line x1="' + W.toFixed(1) + '" y1="' + (dy - fs * 0.4).toFixed(1) + '" x2="' + W.toFixed(1) + '" y2="' + (dy + fs * 0.4).toFixed(1) + '" stroke="#1b2a41" stroke-width="1.8" vector-effect="non-scaling-stroke"/>';
+    b += '<text x="' + (W / 2).toFixed(1) + '" y="' + (dy + fs * 1.7).toFixed(1) + '" font-size="' + (fs * 1.05).toFixed(1) + '" text-anchor="middle" fill="#1b2a41" font-weight="800" direction="rtl">عرض الشريحة ' + f1(W) + ' مم</text>';
+    var lx = -fs * 1.15;
+    b += '<line x1="' + lx.toFixed(1) + '" y1="' + (-heel / 2).toFixed(1) + '" x2="' + lx.toFixed(1) + '" y2="' + (heel / 2).toFixed(1) + '" stroke="#8d6e00" stroke-width="1.8" vector-effect="non-scaling-stroke"/>';
+    b += '<text x="' + (lx - fs * 0.6).toFixed(1) + '" y="0" font-size="' + (fs * 0.95).toFixed(1) + '" text-anchor="middle" fill="#8d6e00" font-weight="800" transform="rotate(-90 ' + (lx - fs * 0.6).toFixed(1) + ' 0)">الظهر ' + f1(heel) + '</text>';
+  }
+  if (st === 2) {
+    var k2 = kc, xa = W * k2 / n, xb = W * (k2 + 1) / n;
+    b += walkCompass(xa, 0, xb, 0, f1(W / n), fs);
+    b += '<path d="' + walkArc(xa, 0, W / n, 0, 11) + '" fill="none" stroke="#c9a227" stroke-width="2.6" vector-effect="non-scaling-stroke"/>';
+  } else if (st === 4) {
+    b += walkCompass(0, 0, 0, -heel / 2, f1(heel / 2), fs);
+    b += '<text x="' + (fs * 0.5).toFixed(1) + '" y="' + (-heel / 2 - fs * 1.2).toFixed(1) + '" font-size="' + (fs * 0.9).toFixed(1) + '" fill="#8d6e00" font-weight="800" direction="rtl">نص ارتفاع الظهر = ' + f1(heel / 2) + ' مم</text>';
+  } else if (st === 5) {
+    var x5 = W * kk / n, r5 = e.ord[kk].h / 2;
+    b += walkCompass(x5, 0, x5, -r5, f1(r5), fs);
+    b += '<text x="' + (x5 + fs * 0.9).toFixed(1) + '" y="' + (-r5 - fs * 1.15).toFixed(1) + '" font-size="' + (fs * 0.85).toFixed(1) + '" fill="#1b2a41" font-weight="800">علامة ' + kk + ' — نص الارتفاع ' + f1(r5) + ' مم</text>';
+  } else if (st === 7) {
+    var x7b = W * kk / n, r7b = e.ord[kk].h / 2;
+    b += walkCompass(x7b, 0, x7b, r7b, f1(r7b), fs);
+  }
+  return { vb: [x0, y0, vbW, vbH].map(function (v) { return v.toFixed(1); }).join(' '), body: b };
+}
+
+function walkRender() {
+  if (!WALK) return;
+  var stage = document.getElementById('elWalkStage');
+  if (!stage) return;
+  var o = walkSvg();
+  stage.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + o.vb + '" preserveAspectRatio="xMidYMid meet" style="width:100%;height:auto;display:block;border-radius:8px">' + o.body + '</svg>';
+  var st = WALK.step;
+  var no = document.getElementById('elWalkNo'); if (no) no.textContent = 'خطوة ' + (st + 1) + ' من ' + WALK_STEPS_TOTAL;
+  var ttl = document.getElementById('elWalkTtl'); if (ttl) ttl.textContent = WALK_TTL[st];
+  var say = document.getElementById('elWalkSay'); if (say) say.textContent = WALK_SAY[st];
+  var pb = document.getElementById('elWalkPlay');
+  if (pb) pb.textContent = WALK.playing ? '⏸ وقف' : (st >= WALK_STEPS_TOTAL - 1 ? '↺ من الأول' : '▶ شغّل');
+  var pv = document.getElementById('elWalkPrev'); if (pv) pv.disabled = (st === 0 && WALK.prog >= 1 && !WALK.playing) ? false : false;
+}
+
+function walkPause() {
+  if (!WALK) return;
+  WALK.playing = false;
+  if (WALK.timer) { clearInterval(WALK.timer); WALK.timer = null; }
+  walkRender();
+}
+
+function walkTick() {
+  if (!WALK || !WALK.playing) return;
+  var now = Date.now(), dt = (now - WALK.last) / 1000;
+  WALK.last = now;
+  if (WALK.prog < 1) {
+    WALK.prog += dt / (WALK_DUR[WALK.step] || 2);
+    if (WALK.prog >= 1) { WALK.prog = 1; WALK.hold = now + 850; }
+  } else if (WALK.hold && now >= WALK.hold) {
+    if (WALK.step >= WALK_STEPS_TOTAL - 1) { walkPause(); return; }
+    WALK.step++; WALK.prog = 0; WALK.hold = null;
+  }
+  walkRender();
+}
+
+function walkToggle() {
+  if (!WALK) return;
+  if (WALK.playing) { walkPause(); return; }
+  if (WALK.step >= WALK_STEPS_TOTAL - 1 && WALK.prog >= 1) { WALK.step = 0; WALK.prog = 0; }
+  if (WALK.prog >= 1) { WALK.prog = 0; }
+  WALK.playing = true; WALK.last = Date.now(); WALK.hold = null;
+  if (WALK.timer) clearInterval(WALK.timer);
+  WALK.timer = setInterval(walkTick, 55);
+  walkRender();
+}
+
+function walkNext() {
+  if (!WALK) return;
+  if (WALK.playing) walkPause();
+  if (WALK.step < WALK_STEPS_TOTAL - 1) { WALK.step++; WALK.prog = 1; }
+  else WALK.prog = 1;
+  walkRender();
+}
+
+function walkPrev() {
+  if (!WALK) return;
+  if (WALK.playing) walkPause();
+  if (WALK.step > 0) { WALK.step--; WALK.prog = 1; }
+  walkRender();
+}
+
+function elbowWalkInit(e, n, R) {
+  WALK_R = R;
+  if (WALK && WALK.timer) { clearInterval(WALK.timer); WALK.timer = null; }
+  WALK = { e: e, n: n, R: WALK_R, step: 0, prog: 1, playing: false, timer: null, last: 0, hold: null };
+  WALK_SAY = walkSay(e, n);
+  var pb = document.getElementById('elWalkPlay'), nb = document.getElementById('elWalkNext'), vb = document.getElementById('elWalkPrev');
+  if (pb) pb.onclick = function () { walkToggle(); };
+  if (nb) nb.onclick = function () { walkNext(); };
+  if (vb) vb.onclick = function () { walkPrev(); };
+  walkRender();
+}
+window.__ELBWALK = function () { return WALK ? { step: WALK.step, prog: WALK.prog, playing: WALK.playing, total: WALK_STEPS_TOTAL } : null; };
+window.__ELBWALKSET = function (s, p) { if (WALK) { WALK.step = s; WALK.prog = (p == null ? 1 : p); walkRender(); } };
+
+// ===== معرض الرسم خطوة بخطوة — عام لكل الأشكال =====
+var WALK_BASE = 1625, WALK_ASPECT = 1.10;
+var WK = {};   // prefix -> state
+
+function wkCard(p) {
+  return '<div class="card"><h2>طريقة الرسم على الورق — خطوة بخطوة</h2>'
+    + '<div class="walkHead"><span id="' + p + 'No"></span><b id="' + p + 'Ttl"></b></div>'
+    + '<div class="walkStage" id="' + p + 'Stage"></div>'
+    + '<p class="note" id="' + p + 'Say"></p>'
+    + '<div class="walkCtl"><button class="btn" id="' + p + 'Play">▶ شغّل</button><button class="btn line" id="' + p + 'Prev">⟵ خطوة</button><button class="btn line" id="' + p + 'Next">خطوة ⟶</button></div>'
+    + '<p class="note">الرسم ده بيوريك طريقة الرسم على الصاج بالفرجار والشريط — كل رقم فيه من المقاسات اللي كتبتها.</p></div>';
+}
+
+function wkArc(cx, cy, r, ang, half) {
+  var a0 = (ang - half) * Math.PI / 180, a1 = (ang + half) * Math.PI / 180;
+  return 'M' + (cx + r * Math.cos(a0)).toFixed(1) + ' ' + (cy + r * Math.sin(a0)).toFixed(1)
+    + ' A' + r.toFixed(1) + ' ' + r.toFixed(1) + ' 0 0 1 ' + (cx + r * Math.cos(a1)).toFixed(1) + ' ' + (cy + r * Math.sin(a1)).toFixed(1);
+}
+
+function wkCompass(px, py, qx, qy, label, fs) {
+  var dx = qx - px, dy = qy - py, L = Math.hypot(dx, dy);
+  if (!(L > 1e-6)) return '';
+  var mx = (px + qx) / 2, my = (py + qy) / 2, nx = -dy / L, ny = dx / L, off = L * 0.40;
+  var hx = mx + nx * off, hy = my + ny * off, s = '';
+  s += '<line x1="' + px.toFixed(1) + '" y1="' + py.toFixed(1) + '" x2="' + qx.toFixed(1) + '" y2="' + qy.toFixed(1) + '" stroke="#c9a227" stroke-width="1.3" stroke-dasharray="7 5" vector-effect="non-scaling-stroke"/>';
+  s += '<line x1="' + hx.toFixed(1) + '" y1="' + hy.toFixed(1) + '" x2="' + px.toFixed(1) + '" y2="' + py.toFixed(1) + '" stroke="#8d6e00" stroke-width="4.5" stroke-linecap="round" vector-effect="non-scaling-stroke"/>';
+  s += '<line x1="' + hx.toFixed(1) + '" y1="' + hy.toFixed(1) + '" x2="' + qx.toFixed(1) + '" y2="' + qy.toFixed(1) + '" stroke="#8d6e00" stroke-width="4.5" stroke-linecap="round" vector-effect="non-scaling-stroke"/>';
+  s += '<circle cx="' + hx.toFixed(1) + '" cy="' + hy.toFixed(1) + '" r="' + (fs * 0.30).toFixed(1) + '" fill="#d4af37" stroke="#8d6e00" stroke-width="2" vector-effect="non-scaling-stroke"/>';
+  s += '<circle cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="' + (fs * 0.30).toFixed(1) + '" fill="none" stroke="#b3261e" stroke-width="2.4" vector-effect="non-scaling-stroke"/>';
+  s += '<line x1="' + (px - fs * 0.48).toFixed(1) + '" y1="' + py.toFixed(1) + '" x2="' + (px + fs * 0.48).toFixed(1) + '" y2="' + py.toFixed(1) + '" stroke="#b3261e" stroke-width="1.6" vector-effect="non-scaling-stroke"/>';
+  s += '<line x1="' + px.toFixed(1) + '" y1="' + (py - fs * 0.48).toFixed(1) + '" x2="' + px.toFixed(1) + '" y2="' + (py + fs * 0.48).toFixed(1) + '" stroke="#b3261e" stroke-width="1.6" vector-effect="non-scaling-stroke"/>';
+  var ang = Math.atan2(dy, dx) * 180 / Math.PI;
+  var lx = mx - nx * fs * 0.85, ly = my - ny * fs * 0.85;
+  s += '<text x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" font-size="' + (fs * 1.05).toFixed(1) + '" text-anchor="middle" fill="#8d6e00" font-weight="800" transform="rotate(' + ang.toFixed(1) + ' ' + lx.toFixed(1) + ' ' + ly.toFixed(1) + ')">' + label + '</text>';
+  return s;
+}
+
+function wkMark(x, y, fs) {
+  return '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (fs * 0.17).toFixed(1) + '" fill="#b3261e"/>';
+}
+
+// ---------- شريط (فرد ماسورة): قاعدة مستقيمة أو مركزي ----------
+function wkStripSvg(sp, st, pr) {
+  var W = sp.W, n = sp.hs.length - 1, hs = sp.hs, centred = sp.mode === 'centred';
+  var hmax = Math.max.apply(null, hs), hmin = Math.min.apply(null, hs);
+  var cam = { x: W / 2, y: 0, w: W * 1.22 };
+  var kk = Math.min(n, Math.max(0, Math.round(pr * n)));
+  var kc = Math.min(n - 1, Math.max(0, Math.floor(pr * n)));
+  if (st === 2) { cam.x = W * (kc + 0.5) / n; cam.w = W * 0.17; }
+  else if (st === 3) { cam.x = W * kk / n; cam.w = W * 0.24; }
+  else if (st === 4 || st === 5 || st === 6) {
+    cam.w = Math.max(W * 0.26, 1.7 * hmax);
+    cam.x = st === 5 ? Math.min(W, Math.max(0, pr * W)) : W * kk / n;
+    cam.y = st === 6 && centred ? hmax * 0.22 : (centred ? -hmax * 0.12 : -hmax * 0.5);
+  }
+  var half = cam.w / 2;
+  cam.x = Math.max(Math.min(cam.x, W + half * 0.10), -half * 0.10);
+  var vbW = cam.w, vbH = cam.w / WALK_ASPECT, x0 = cam.x - vbW / 2, y0 = cam.y - vbH / 2;
+  var S = vbW / WALK_BASE, fs = 46 * S, b = '';
+  function yTop(i) { return centred ? -hs[i] / 2 : -hs[i]; }
+  function yBot(i) { return centred ? hs[i] / 2 : 0; }
+  b += '<rect x="' + x0.toFixed(1) + '" y="' + y0.toFixed(1) + '" width="' + vbW.toFixed(1) + '" height="' + vbH.toFixed(1) + '" fill="#fbfaf5"/>';
+  if (st === 0) {
+    for (var li = 0; li < sp.dims.length; li++) {
+      b += '<text x="' + cam.x.toFixed(1) + '" y="' + (cam.y - fs * 2.6 + li * fs * 1.6).toFixed(1) + '" font-size="' + (fs * 1.15).toFixed(1) + '" text-anchor="middle" fill="#1b2a41" font-weight="800" direction="rtl">' + sp.dims[li] + '</text>';
+    }
+    b += '<text x="' + cam.x.toFixed(1) + '" y="' + (cam.y + fs * 5.4).toFixed(1) + '" font-size="' + (fs * 0.9).toFixed(1) + '" text-anchor="middle" fill="#6b7c8d" font-weight="700" direction="rtl">اضغط «شغّل» أو «خطوة» عشان الرسم يبدأ</text>';
+    return { vb: [x0, y0, vbW, vbH].map(function (v) { return v.toFixed(1); }).join(' '), body: b };
+  }
+  if (st >= 7) {
+    var d = '', i2;
+    for (i2 = 0; i2 <= n; i2++) d += (i2 ? ' L' : 'M') + (W * i2 / n).toFixed(1) + ' ' + yTop(i2).toFixed(1);
+    for (i2 = n; i2 >= 0; i2--) d += ' L' + (W * i2 / n).toFixed(1) + ' ' + yBot(i2).toFixed(1);
+    b += '<path d="' + d + ' Z" fill="#e8ecf1" stroke="none"/>';
+  }
+  if (st >= 1) {
+    var frac = st === 1 ? pr : 1;
+    b += '<line x1="0" y1="0" x2="' + (W * frac).toFixed(1) + '" y2="0" stroke="#1b2a41" stroke-width="2.4" stroke-dasharray="10 6" vector-effect="non-scaling-stroke"/>';
+    if (st === 1 && frac > 0.35) b += '<text x="' + (W * frac / 2).toFixed(1) + '" y="' + (-fs * 0.6).toFixed(1) + '" font-size="' + (fs * 0.85).toFixed(1) + '" text-anchor="middle" fill="#1b2a41" font-weight="800" direction="rtl">' + sp.baseLabel + ' = ' + f1(W) + ' مم</text>';
+  }
+  if (st >= 2) {
+    var upto = st === 2 ? kk : n, i;
+    for (i = 0; i <= upto; i++) {
+      var x = W * i / n;
+      b += '<line x1="' + x.toFixed(1) + '" y1="' + (-fs * 0.45).toFixed(1) + '" x2="' + x.toFixed(1) + '" y2="' + (fs * 0.45).toFixed(1) + '" stroke="#5b6b7c" stroke-width="2.2" vector-effect="non-scaling-stroke"/>';
+      b += '<text x="' + x.toFixed(1) + '" y="' + (fs * 1.3).toFixed(1) + '" font-size="' + (fs * 0.62).toFixed(1) + '" text-anchor="middle" fill="#6b7c8d" font-weight="700">' + i + '</text>';
+    }
+  }
+  if (st >= 3) {
+    var upto3 = st === 3 ? kk : n, j;
+    for (j = 0; j <= upto3; j++) {
+      b += '<line x1="' + (W * j / n).toFixed(1) + '" y1="' + yTop(j).toFixed(1) + '" x2="' + (W * j / n).toFixed(1) + '" y2="' + yBot(j).toFixed(1) + '" stroke="#c3ccd4" stroke-width="1.5" stroke-dasharray="8 8" vector-effect="non-scaling-stroke"/>';
+    }
+  }
+  if (st >= 4) {
+    var up4 = st === 4 ? kk : n, m;
+    for (m = 0; m <= up4; m++) {
+      var xm = W * m / n, rr = hs[m];
+      b += '<path d="' + wkArc(xm, 0, rr, -90, 9) + '" fill="none" stroke="#c9a227" stroke-width="2.2" vector-effect="non-scaling-stroke"/>';
+      b += wkMark(xm, yTop(m), fs);
+      if (centred) {
+        b += '<path d="' + wkArc(xm, 0, rr, 90, 9) + '" fill="none" stroke="#c9a227" stroke-width="2.2" vector-effect="non-scaling-stroke"/>';
+        b += wkMark(xm, yBot(m), fs);
+      }
+    }
+  }
+  if (st >= 5) {
+    var fr5 = st === 5 ? pr : 1, d5 = '', i5, lim = Math.max(2, Math.round(fr5 * 96));
+    for (i5 = 0; i5 <= lim; i5++) {
+      var tt = i5 / 96 * n, i0 = Math.min(n - 1, Math.floor(tt)), f = tt - i0, hh = hs[i0] + (hs[i0 + 1] - hs[i0]) * f;
+      d5 += (i5 ? ' L' : 'M') + (W * tt / n).toFixed(1) + ' ' + (centred ? (-hh / 2) : (-hh)).toFixed(1);
+    }
+    b += '<path d="' + d5 + '" fill="none" stroke="#1b2a41" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"/>';
+  }
+  if (st >= 6 && centred) {
+    var fr6 = st === 6 ? pr : 1, d6 = '', i6, lim6 = Math.max(2, Math.round(fr6 * 96));
+    for (i6 = 0; i6 <= lim6; i6++) {
+      var t6 = i6 / 96 * n, j0 = Math.min(n - 1, Math.floor(t6)), f6 = t6 - j0, h6 = hs[j0] + (hs[j0 + 1] - hs[j0]) * f6;
+      d6 += (i6 ? ' L' : 'M') + (W * t6 / n).toFixed(1) + ' ' + (h6 / 2).toFixed(1);
+    }
+    b += '<path d="' + d6 + '" fill="none" stroke="#1b2a41" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"/>';
+  }
+  if (st >= 7) {
+    var dy = (centred ? hmax / 2 : hmax) + fs * 2.4;
+    b += '<line x1="0" y1="' + dy.toFixed(1) + '" x2="' + W.toFixed(1) + '" y2="' + dy.toFixed(1) + '" stroke="#1b2a41" stroke-width="1.8" vector-effect="non-scaling-stroke"/>';
+    b += '<text x="' + (W / 2).toFixed(1) + '" y="' + (dy + fs * 1.7).toFixed(1) + '" font-size="' + (fs * 1.05).toFixed(1) + '" text-anchor="middle" fill="#1b2a41" font-weight="800" direction="rtl">' + sp.widthLabel + ' ' + f1(W) + ' مم</text>';
+  }
+  var stp = st;
+  if (stp === 2) {
+    var xa = W * kc / n, xb = W * (kc + 1) / n;
+    b += wkCompass(xa, 0, xb, 0, f1(W / n), fs);
+    b += '<path d="' + wkArc(xa, 0, W / n, 0, 11) + '" fill="none" stroke="#c9a227" stroke-width="2.6" vector-effect="non-scaling-stroke"/>';
+  } else if (stp === 4) {
+    var x4 = W * kk / n, r4 = hs[kk];
+    b += wkCompass(x4, 0, x4, -r4, f1(r4), fs);
+    b += '<text x="' + (x4 + fs * 0.9).toFixed(1) + '" y="' + (-r4 - fs * 1.0).toFixed(1) + '" font-size="' + (fs * 0.85).toFixed(1) + '" fill="#1b2a41" font-weight="800">علامة ' + kk + ' — ' + f1(r4) + ' مم</text>';
+  } else if (stp === 6 && centred) {
+    var x6 = W * kk / n, r6 = hs[kk];
+    b += wkCompass(x6, 0, x6, r6, f1(r6), fs);
+  }
+  return { vb: [x0, y0, vbW, vbH].map(function (v) { return v.toFixed(1); }).join(' '), body: b };
+}
+
+// ---------- قطاع مخروط (فرد مخروط/مخفض) ----------
+function wkRadialSvg(sp, st, pr) {
+  var r1 = sp.r1, r2 = sp.r2, beta = sp.beta, i;
+  var pts = [];
+  for (i = 0; i <= 40; i++) {
+    var th = (90 - beta * i / 40) * Math.PI / 180;
+    pts.push([r2 * Math.cos(th), -r2 * Math.sin(th)]);
+    pts.push([r1 * Math.cos(th), -r1 * Math.sin(th)]);
+  }
+  var xs = pts.map(function (p) { return p[0]; }), ys = pts.map(function (p) { return p[1]; });
+  var bx0 = Math.min.apply(null, xs), bx1 = Math.max.apply(null, xs), by0 = Math.min.apply(null, ys), by1 = Math.max.apply(null, ys);
+  var cx = (bx0 + bx1) / 2, cy = (by0 + by1) / 2;
+  var wNeed = Math.max((bx1 - bx0) * 1.30, (by1 - by0) * 1.30 * WALK_ASPECT);
+  var cam = { x: cx, y: cy, w: wNeed };
+  if (st === 2) { cam = { x: (r1 * Math.cos(Math.PI / 2) + cx) / 2, y: cy, w: wNeed * 0.62 }; cam.x = cx * 0.6; }
+  if (st === 1) { cam = { x: cx * 0.7, y: cy, w: wNeed * 0.85 }; }
+  var vbW = cam.w, vbH = cam.w / WALK_ASPECT, x0 = cam.x - vbW / 2, y0 = cam.y - vbH / 2;
+  var S = vbW / WALK_BASE, fs = 46 * S, b = '';
+  function P(r, thDeg) { var t = thDeg * Math.PI / 180; return [r * Math.cos(t), -r * Math.sin(t)]; }
+  b += '<rect x="' + x0.toFixed(1) + '" y="' + y0.toFixed(1) + '" width="' + vbW.toFixed(1) + '" height="' + vbH.toFixed(1) + '" fill="#fbfaf5"/>';
+  if (st === 0) {
+    for (var li = 0; li < sp.dims.length; li++) {
+      b += '<text x="' + cam.x.toFixed(1) + '" y="' + (cam.y - fs * 2.6 + li * fs * 1.6).toFixed(1) + '" font-size="' + (fs * 1.15).toFixed(1) + '" text-anchor="middle" fill="#1b2a41" font-weight="800" direction="rtl">' + sp.dims[li] + '</text>';
+    }
+    b += '<text x="' + cam.x.toFixed(1) + '" y="' + (cam.y + fs * 5.4).toFixed(1) + '" font-size="' + (fs * 0.9).toFixed(1) + '" text-anchor="middle" fill="#6b7c8d" font-weight="700" direction="rtl">اضغط «شغّل» أو «خطوة» عشان الرسم يبدأ</text>';
+    return { vb: [x0, y0, vbW, vbH].map(function (v) { return v.toFixed(1); }).join(' '), body: b };
+  }
+  if (st >= 5) {
+    var p1 = P(r2, 90), p2 = P(r2, 90 - beta);
+    var dPath = 'M' + p1[0].toFixed(1) + ' ' + p1[1].toFixed(1) + ' A' + r2.toFixed(1) + ' ' + r2.toFixed(1) + ' 0 0 0 ' + p2[0].toFixed(1) + ' ' + p2[1].toFixed(1);
+    if (r1 > 1e-6) {
+      var p3 = P(r1, 90 - beta), p4 = P(r1, 90);
+      dPath += ' L' + p3[0].toFixed(1) + ' ' + p3[1].toFixed(1) + ' A' + r1.toFixed(1) + ' ' + r1.toFixed(1) + ' 0 0 1 ' + p4[0].toFixed(1) + ' ' + p4[1].toFixed(1) + ' Z';
+    } else dPath += ' L0 0 Z';
+    b += '<path d="' + dPath + '" fill="#e8ecf1" stroke="none"/>';
+  }
+  // الرأس
+  if (st >= 1) {
+    b += '<circle cx="0" cy="0" r="' + (fs * 0.34).toFixed(1) + '" fill="none" stroke="#b3261e" stroke-width="2.4" vector-effect="non-scaling-stroke"/>';
+    b += '<line x1="' + (-fs * 0.55).toFixed(1) + '" y1="0" x2="' + (fs * 0.55).toFixed(1) + '" y2="0" stroke="#b3261e" stroke-width="1.6" vector-effect="non-scaling-stroke"/>';
+    b += '<line x1="0" y1="' + (-fs * 0.55).toFixed(1) + '" x2="0" y2="' + (fs * 0.55).toFixed(1) + '" stroke="#b3261e" stroke-width="1.6" vector-effect="non-scaling-stroke"/>';
+    var fr = st === 1 ? pr : 1, pe = P(r2, 90);
+    b += '<line x1="0" y1="0" x2="' + (pe[0] * fr).toFixed(1) + '" y2="' + (pe[1] * fr).toFixed(1) + '" stroke="#1b2a41" stroke-width="2.6" stroke-dasharray="10 6" vector-effect="non-scaling-stroke"/>';
+    b += '<text x="' + (fs * 1.2).toFixed(1) + '" y="' + (-fs * 0.9).toFixed(1) + '" font-size="' + (fs * 0.85).toFixed(1) + '" fill="#b3261e" font-weight="800" direction="rtl">السنّة هنا (الرأس)</text>';
+  }
+  if (st >= 2 && r1 > 1e-6) {
+    b += '<path d="' + wkArc(0, 0, r1, -90 + beta / 2, beta / 2) + '" fill="none" stroke="#c9a227" stroke-width="2.4" vector-effect="non-scaling-stroke"/>';
+    var q1 = P(r1, 90);
+    b += wkMark(q1[0], q1[1], fs);
+  }
+  if (st >= 3) {
+    b += '<path d="' + wkArc(0, 0, r2, -90 + beta / 2, beta / 2) + '" fill="none" stroke="#c9a227" stroke-width="2.4" vector-effect="non-scaling-stroke"/>';
+    var q2 = P(r2, 90), q3 = P(r2, 90 - beta);
+    b += wkMark(q2[0], q2[1], fs); b += wkMark(q3[0], q3[1], fs);
+  }
+  if (st >= 4) {
+    var fr5 = st === 4 ? pr : 1, e2 = P(r2, 90 - beta);
+    b += '<line x1="0" y1="0" x2="' + (e2[0] * fr5).toFixed(1) + '" y2="' + (e2[1] * fr5).toFixed(1) + '" stroke="#1b2a41" stroke-width="2.6" vector-effect="non-scaling-stroke"/>';
+    b += '<path d="' + wkArc(0, 0, Math.min(r1, r2) * 0.42, -90 + beta / 2, beta / 2) + '" fill="none" stroke="#7b1fa2" stroke-width="2.2" vector-effect="non-scaling-stroke"/>';
+    b += '<text x="' + (Math.min(r1, r2) * 0.52 * Math.cos((90 - beta / 2) * Math.PI / 180)).toFixed(1) + '" y="' + (-Math.min(r1, r2) * 0.52 * Math.sin((90 - beta / 2) * Math.PI / 180)).toFixed(1) + '" font-size="' + (fs * 0.95).toFixed(1) + '" text-anchor="middle" fill="#7b1fa2" font-weight="800">' + f1(beta) + '°</text>';
+  }
+  if (st >= 5) {
+    var d1 = P(r1, 90), d2 = P(r2, 90);
+    b += '<line x1="' + d1[0].toFixed(1) + '" y1="' + d1[1].toFixed(1) + '" x2="' + (d2[0] + fs * 1.4).toFixed(1) + '" y2="' + (d2[1] + fs * 1.4).toFixed(1) + '" stroke="#8d6e00" stroke-width="1.6" stroke-dasharray="8 6" vector-effect="non-scaling-stroke"/>';
+  }
+  var stp = st;
+  if (stp === 2 && r1 > 1e-6) b += wkCompass(0, 0, P(r1, 90)[0], P(r1, 90)[1], f1(r1), fs);
+  if (stp === 3) b += wkCompass(0, 0, P(r2, 90)[0], P(r2, 90)[1], f1(r2), fs);
+  return { vb: [x0, y0, vbW, vbH].map(function (v) { return v.toFixed(1); }).join(' '), body: b };
+}
+
+function wkSvg(p) {
+  var st = WK[p], sp = st.spec;
+  if (sp.type === 'radial') return wkRadialSvg(sp, st.step, st.prog);
+  return wkStripSvg(sp, st.step, st.prog);
+}
+
+function wkRender(p) {
+  var s = WK[p]; if (!s) return;
+  var stage = document.getElementById(p + 'Stage'); if (!stage) return;
+  var o = wkSvg(p);
+  stage.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + o.vb + '" preserveAspectRatio="xMidYMid meet" style="width:100%;height:auto;display:block;border-radius:8px">' + o.body + '</svg>';
+  var st = s.step, sp = s.spec;
+  var no = document.getElementById(p + 'No'); if (no) no.textContent = 'خطوة ' + (st + 1) + ' من ' + sp.steps.length;
+  var ttl = document.getElementById(p + 'Ttl'); if (ttl) ttl.textContent = sp.steps[st][0];
+  var say = document.getElementById(p + 'Say'); if (say) say.textContent = sp.steps[st][1];
+  var pb = document.getElementById(p + 'Play');
+  if (pb) pb.textContent = s.playing ? '⏸ وقف' : (st >= sp.steps.length - 1 ? '↺ من الأول' : '▶ شغّل');
+}
+
+function wkPause(p) {
+  var s = WK[p]; if (!s) return;
+  s.playing = false; if (s.timer) { clearInterval(s.timer); s.timer = null; }
+  wkRender(p);
+}
+
+function wkTick(p) {
+  var s = WK[p]; if (!s || !s.playing) return;
+  var now = Date.now(), dt = (now - s.last) / 1000; s.last = now;
+  var dur = s.spec.steps[s.step][2] || 2;
+  if (s.prog < 1) {
+    s.prog += dt / dur;
+    if (s.prog >= 1) { s.prog = 1; s.hold = now + 850; }
+  } else if (s.hold && now >= s.hold) {
+    if (s.step >= s.spec.steps.length - 1) { wkPause(p); return; }
+    s.step++; s.prog = 0; s.hold = null;
+  }
+  wkRender(p);
+}
+
+function wkToggle(p) {
+  var s = WK[p]; if (!s) return;
+  if (s.playing) { wkPause(p); return; }
+  if (s.step >= s.spec.steps.length - 1 && s.prog >= 1) { s.step = 0; s.prog = 0; }
+  if (s.prog >= 1) s.prog = 0;
+  s.playing = true; s.last = Date.now(); s.hold = null;
+  if (s.timer) clearInterval(s.timer);
+  s.timer = setInterval(function () { wkTick(p); }, 55);
+  wkRender(p);
+}
+
+function wkNext(p) {
+  var s = WK[p]; if (!s) return;
+  if (s.playing) wkPause(p);
+  if (s.step < s.spec.steps.length - 1) { s.step++; s.prog = 1; } else s.prog = 1;
+  wkRender(p);
+}
+
+function wkPrev(p) {
+  var s = WK[p]; if (!s) return;
+  if (s.playing) wkPause(p);
+  if (s.step > 0) { s.step--; s.prog = 1; }
+  wkRender(p);
+}
+
+function walkMount(p, spec) {
+  if (WK[p] && WK[p].timer) { clearInterval(WK[p].timer); }
+  WK[p] = { spec: spec, step: 0, prog: 1, playing: false, timer: null, last: 0, hold: null };
+  var pb = document.getElementById(p + 'Play'), nb = document.getElementById(p + 'Next'), vb = document.getElementById(p + 'Prev');
+  if (pb) pb.onclick = function () { wkToggle(p); };
+  if (nb) nb.onclick = function () { wkNext(p); };
+  if (vb) vb.onclick = function () { wkPrev(p); };
+  wkRender(p);
+}
+
+// ===== شريط بقاعدة مستقيمة (قطع مائل / فرع تي) =====
+function walkStripSpec(o) {
+  var n = o.hs.length - 1, W = o.W, sp = o.W / n;
+  return {
+    type: 'strip', mode: o.mode || 'base', W: o.W, hs: o.hs,
+    baseLabel: o.baseLabel || 'طول الخط', widthLabel: o.widthLabel || 'عرض الشريحة',
+    dims: o.dims,
+    steps: o.mode === 'centred' ? [
+      ['المقاسات', o.dim0, 1.5],
+      ['خط المنتصف', 'ارسم خط مستقيم بطول ' + f1(W) + ' مم بشريط القياس. ده خط منتصف الشريحة — القطعة بتتقسم نص فوق ونص تحت.', 1.7],
+      ['قسّم الخط', 'افتح الفرجار على ' + f1(sp) + ' مم (÷ ' + n + '). السنّة على 0 وعلّم 1، وبعدين 1→2، لحد ' + n + '.', 3.4],
+      ['أقم الأعمدة', 'قوم عمودي على كل علامة بزاوية 90° بالكوسينة.', 2.2],
+      ['الارتفاعات فوق', 'الفرجار على نص ارتفاع كل علامة، والسنّة على العلامة على خط المنتصف، وعلّم فوق.', 3.6],
+      ['القوس العلوي', 'وصّل العلامات بقوس ناعم بمسطرة مرنة.', 2.9],
+      ['الحافة التانية', 'نفس الارتفاعات تحت خط المنتصف — دي الحافة التانية للقطعة.', 3.0],
+      ['القطع', o.dimEnd, 1.6]
+    ] : [
+      ['المقاسات', o.dim0, 1.5],
+      ['خط القاعدة', 'ارسم خط مستقيم بطول ' + f1(W) + ' مم بشريط القياس — ده الحافة المستقيمة.', 1.7],
+      ['قسّم الخط', 'افتح الفرجار على ' + f1(sp) + ' مم (÷ ' + n + '). السنّة على 0 وعلّم 1، وبعدين 1→2، لحد ' + n + '.', 3.4],
+      ['أقم الأعمدة', 'قوم عمودي على كل علامة بزاوية 90° بالكوسينة.', 2.2],
+      ['الارتفاعات', 'لكل علامة: افتح الفرجار على ارتفاعها من الجدول، السنّة على العلامة على خط القاعدة، وعلّم فوق.', 3.6],
+      ['القوس', 'وصّل العلامات بقوس ناعم بمسطرة مرنة — ده حافة القطع.', 2.9],
+      ['القطع', o.dimEnd, 1.6]
+    ]
+  };
+}
+
+// ===== قطاع مخروط (فرد مخروط أو مخفض) =====
+function walkRadialSpec(o) {
+  return {
+    type: 'radial', r1: o.r1, r2: o.r2, beta: o.beta, dims: o.dims,
+    steps: [
+      ['المقاسات', o.dim0, 1.5],
+      ['نقطة السنّة (الرأس)', 'حدّد الرأس وارسم منه خط مستقيم بطول ' + f1(o.r2) + ' مم — ده أول ضلع في القطاع.', 1.9],
+      o.r1 > 1e-6 ? ['الفرجار على ' + f1(o.r1), 'افتح الفرجار على ' + f1(o.r1) + ' مم (نص قطر الطرف الصغير)، السنّة على الرأس، وعلّم القوس.', 2.6] : ['الطرف المدبب', 'المخروط كامل: مفيش قوس صغير — القطاع بيبدأ من الرأس على طول.', 1.8],
+      ['الفرجار على ' + f1(o.r2), 'افتح الفرجار على ' + f1(o.r2) + ' مم (نص قطر الطرف الكبير)، السنّة على الرأس، وعلّم القوس.', 2.6],
+      ['زاوية القطاع ' + f1(o.beta) + '°', 'من أول ضلع، قيس ' + f1(o.beta) + '° بالمنقلة وارسم الضلع التاني من الرأس.', 2.8],
+      ['القطع', o.dimEnd, 1.6]
+    ]
+  };
+}
+
 function calcElbow() {
   var t = num('eT'), mode = $('eM').value, N = parseInt($('eN').value, 10), n = parseInt($('en').value, 10);
   var D0 = num('eD'), A = num('eA'), R = num('eR'), out = $('elOut');
@@ -803,7 +1480,8 @@ function calcElbow() {
     cell('عرض الفرد (المحيط)', f1(e.width), 'مم') + cell('الوزن الكلي', f2(w), 'كجم') +
     cell('امتداد الكوع بالطول X = R·sin α', f1(R * Math.sin(A * Math.PI / 180)), 'مم') + cell('امتداد الكوع بالعرض Y = R·(1-cos α)', f1(R * (1 - Math.cos(A * Math.PI / 180))), 'مم') + cell('طول المسار من السنتر', f1(e.pathLen), 'مم') +
     '</div><p class="note">المطلوب: ' + (pieces > 0 ? pieces + ' قطعة كاملة + ' : '') + '2 نص قطعة (الطرفين).' + (N === 2 ? ' (N=2 وصلة واحدة بس، الكوع هيطلع حاد.)' : '') + '</p></div>';
-  h += '<div class="card"><h2>الشكل بعد التركيب</h2>' + pipeSvg(elbowSegs(A, R, N), D, 'elAsm') + '<p class="note">الأرقام ترتيب القطع بالرسم بنفس النسبة. الطرفين نص قطعة.</p><button class="btn line" id="elPrintA">طباعة</button></div>';
+  h += '<div class="card"><h2>الشكل بعد التركيب</h2>' + pipeSvg(elbowSegs(A, R, N), D, 'elAsm')
+    + '<p class="note">D ' + f1(D) + ' مم · R ' + f1(R) + ' مم · الزاوية ' + f1(A) + '° · ' + N + ' قطع · زاوية كل وصلة ' + f1(e.phiDeg) + '° · زاوية القطع ' + f1(e.phiDeg / 2) + '° من العمودي.</p>' + '<p class="note">الأرقام ترتيب القطع بالرسم بنفس النسبة. الطرفين نص قطعة.</p><button class="btn line" id="elPrintA">طباعة</button></div>';
   // patterns: full piece centered, end piece baseline flat
   var W = e.width, hmax = e.heel, steps = 96, fs = Math.max(W, hmax) / 30, pad = fs * 2;
   function curve(scale) { var a = []; for (var i = 0; i <= steps; i++) { var t2 = 2 * Math.PI * i / steps; a.push([W * i / steps, 2 * Math.tan(e.phiDeg * Math.PI / 360) * (R + D / 2 * Math.cos(t2)) * scale]); } return a; }
@@ -821,13 +1499,27 @@ function calcElbow() {
     var y0 = -hmax / 2 - pad * 1.5, y1 = (full ? hmax / 2 : 0) + pad;
     return svgWrap(-pad, y0, W + pad * 2, y1 - y0, body, full ? 'elFull' : 'elEnd');
   }
-  h += '<div class="card"><h2>القطعة الكاملة (بأبعاده)</h2>' + mk(true) + '<p class="note">الصفر = الظهر (الأطول). الصفر والأخير = خط اللحام. أبعاد الصاج: ' + f1(W) + ' × ' + f1(hmax) + ' مم.</p><button class="btn line" id="elPrint1">طباعة الرسمة</button></div>';
+  h += '<div class="card"><h2>القطعة الكاملة بالمقاسات</h2>'
+    + '<div class="zoomBox" id="elZoom"><div id="elZoomIn">' + elbowAnnot(e, n) + '</div></div>'
+    + '<div class="row2" style="margin-top:8px"><button class="btn line" id="elZin">تكبير +</button><button class="btn line" id="elZout">تصغير −</button></div>'
+    + '<p class="note">الأرقام الزرقا = ارتفاع القطعة عند كل علامة (من الظهر للجوه)، والرمادي = رقم العلامة، والبنفسجي = مسافة القسمة الواحدة. نفس الارتفاع بيتقاس تحت خط الوسط كمان.</p>'
+    + '<p class="note">الماسورة بتتفرد بالظبط (أسطوانة) — القطع بمستوى، فالأرقام دي مقاسات قص مش تقديرية.</p>'
+    + ((W > 190 || e.heel > 277) ? '<p class="note" style="color:#ffb74d"><b>قبل ما تطبع:</b> الشريحة ' + f1(W) + ' × ' + f1(e.heel) + ' مم، أكبر من ورقة A4 (١٩٠ × ٢٧٧ مم). الطباعة ١:١ هتطلع متقطعة على كذا ورقة والبرنامج مش بيقسّمها لوحده — اطبعها على ورق كبير، أو قسّمها بإيدك على الورق.</p>' : '') + '<p class="note">الصفر = الظهر (الأطول). الصفر والأخير = خط اللحام. أبعاد الصاج: ' + f1(W) + ' × ' + f1(hmax) + ' مم.</p><button class="btn line" id="elPrint1">طباعة الرسمة</button></div>';
+  h += '<div class="card"><h2>طريقة الرسم على الورق — خطوة بخطوة</h2>'
+    + '<div class="walkHead"><span id="elWalkNo">خطوة 1 من 9</span><b id="elWalkTtl">المقاسات</b></div>'
+    + '<div class="walkStage" id="elWalkStage"></div>'
+    + '<p class="note" id="elWalkSay"></p>'
+    + '<div class="walkCtl"><button class="btn" id="elWalkPlay">▶ شغّل</button><button class="btn line" id="elWalkPrev">⟵ خطوة</button><button class="btn line" id="elWalkNext">خطوة ⟶</button></div>'
+    + '<p class="note">الرسم ده بيوريك طريقة الرسم على الصاج بالفرجار والشريط — كل رقم فيه من المقاسات اللي كتبتها.</p>'
+    + '</div>';
   h += '<div class="card"><h2>نص القطعة (الطرف)</h2>' + mk(false) + '<p class="note">الجنب المستقيم ناحية الفلانشة أو الماسورة.</p><button class="btn line" id="elPrint2">طباعة الرسمة</button></div>';
   h += '<div class="card"><h2>جدول الارتفاعات</h2><table><tr><th>#</th><th>المسافة من الصفر</th><th>قطعة كاملة</th><th>نص قطعة</th></tr>';
   for (var i = 0; i <= n; i++) h += '<tr><td>' + i + '</td><td>' + f1(e.ord[i].x) + '</td><td><b>' + f1(e.ord[i].h) + '</b></td><td>' + f1(e.ord[i].h / 2) + '</td></tr>';
   h += '</table><p class="note">الارتفاع الكلي لكل علامة على الصاج، مقاس على الخط الرأسي. القطعة الكاملة بتتقسم نص فوق ونص تحت خط الوسط.</p></div>';
   h += '<div class="card"><button class="btn alt" id="elShare">إرسال واتساب</button></div>';
   out.innerHTML = h;
+  makeZoom('elZoom', 'elZoomIn', 'elZin', 'elZout');
+  elbowWalkInit(e, n, R);
   $('elPrintA').onclick = function () { printSvg('elAsm'); };
   $('elPrint1').onclick = function () { printSvg('elFull'); };
   $('elPrint2').onclick = function () { printSvg('elEnd'); };
@@ -868,7 +1560,16 @@ function calcCut() {
   var fine = [], i; for (i = 0; i <= 96; i++) fine.push([c.width * i / 96, L + D / 2 * Math.tan(A * Math.PI / 180) * (1 - Math.cos(2 * Math.PI * i / 96))]);
   h += '<div class="card"><h2>رسم الفرد (بأبعاده)</h2>' + stripSvg(c.width, c.ord, n, 'cutSvg', fine) + '<p class="note">الصفر = أقصر نقطة. الصفر والأخير = خط اللحام. الأبعاد: ' + f1(c.width) + ' × ' + f1(c.hMax) + ' مم.</p><div class="row2"><button class="btn line" id="cutPrint">طباعة الرسمة</button><button class="btn alt" id="cutShare">إرسال واتساب</button></div></div>';
   h += '<div class="card"><h2>جدول الارتفاعات</h2>' + ordTable(c.ord.map(function (o) { return [o.x, o.h]; }), ['المسافة', 'الارتفاع']) + '<p class="note">الارتفاع = L + (D÷2)×tan α×(1−cos θ).</p></div>';
-  out.innerHTML = h; $('cutPrint').onclick = function () { printSvg('cutSvg'); };
+  h += wkCard('wkCut');
+  out.innerHTML = h;
+  walkMount('wkCut', walkStripSpec({
+    W: c.width, hs: c.ord.map(function (q) { return q.h; }), mode: 'base',
+    baseLabel: 'خط القاعدة (π·D)', widthLabel: 'عرض الشريحة',
+    dims: ['D = ' + f1(D) + ' مم · α = ' + f1(A) + '°', 'L = ' + f1(L) + ' مم · أطول ضلع ' + f1(c.hMax), 'عرض الفرد = ' + f1(c.width) + ' مم', n + ' قسمة'],
+    dim0: 'الشريحة عرضها π·D = ' + f1(c.width) + ' مم، وارتفاعها من ' + f1(L) + ' لـ' + f1(c.hMax) + ' مم. الحافة المستقيمة هي اللي ناحية القص العمودي.',
+    dimEnd: 'اقص على القوس. الشريحة: ' + f1(c.width) + ' × ' + f1(c.hMax) + ' مم.'
+  }));
+  $('cutPrint').onclick = function () { printSvg('cutSvg'); };
   shareBtn('cutShare', 'قطع مائل لماسورة\nD=' + f1(D) + ' α=' + f1(A) + '° L=' + f1(L) + '\nعرض الفرد: ' + f1(c.width) + '\nأطول ضلع: ' + f1(c.hMax) + '\nالوزن: ' + f2(w) + ' كجم');
   out.scrollIntoView({ behavior: 'smooth' });
 }
@@ -887,7 +1588,16 @@ function calcTee() {
   h += '<div class="card"><h2>جدول الارتفاعات</h2>' + ordTable(e.ord.map(function (o) { return [o.x, o.h]; }), ['المسافة', 'الارتفاع']) + '<p class="note">الارتفاع = L − √(R² − (r·sin θ)²).</p></div>';
   var hp = e.hole.slice(0, n + 1).map(function (p) { return [p.x, p.u]; });
   h += '<div class="card"><h2>فتحة الماسورة الأساسية</h2><p class="note">قص الفتحة: لف شريط ورق حوالين الماسورة وارسم النقط (س = على طول الماسورة من سنتر الفرع، ص = المسافة على المحيط من أعلى نقطة).</p>' + ordTable(hp, ['س (مم)', 'ص (مم)']) + '</div>';
-  out.innerHTML = h; $('teePrint').onclick = function () { printSvg('teeSvg'); };
+  h += wkCard('wkTee');
+  out.innerHTML = h;
+  walkMount('wkTee', walkStripSpec({
+    W: e.width, hs: e.ord.map(function (q) { return q.h; }), mode: 'base',
+    baseLabel: 'خط القاعدة (π·Db)', widthLabel: 'عرض فرد الفرع',
+    dims: ['الأساسية Dm = ' + f1(Dm) + ' مم', 'الفرع Db = ' + f1(Db) + ' مم · L = ' + f1(L) + ' مم', 'عرض فرد الفرع = ' + f1(e.width) + ' مم', n + ' قسمة'],
+    dim0: 'فرد الفرع عرضه π·Db = ' + f1(e.width) + ' مم، وأقصر ضلع ' + f1(e.hMin) + ' وأطول ضلع ' + f1(e.hMax) + ' مم. الجنب المستقيم ناحية طرف الفرع الحر.',
+    dimEnd: 'اقص على القوس. فرد الفرع: ' + f1(e.width) + ' × ' + f1(e.hMax) + ' مم.'
+  }));
+  $('teePrint').onclick = function () { printSvg('teeSvg'); };
   shareBtn('teeShare', 'تي ٩٠°\nDm=' + f1(Dm) + ' Db=' + f1(Db) + ' L=' + f1(L) + '\nعرض فرد الفرع: ' + f1(e.width) + '\nأطول ضلع: ' + f1(e.hMax) + ' / أقصر: ' + f1(e.hMin) + '\nوزن الفرع: ' + f2(w) + ' كجم');
   out.scrollIntoView({ behavior: 'smooth' });
 }
@@ -7603,7 +8313,14 @@ if (typeof module !== 'undefined') module.exports = CRIT;
     var prevShow = window.show;
     window.show = function (v) { cur = v; return prevShow.apply(window, arguments); };
     var bk = document.getElementById('back');
-    if (bk) bk.onclick = function () { show(PARENT[cur] || 'home'); };
+    // الرجوع خطوة واحدة: لو الشاشة ليها أب في الكتالوج نروحله، وإلا نرجع في سجل البرنامج
+    // (قبل كده كان أي شاشة تانية بترجع للرئيسية على طول، والرجوع بتاع الموبايل كان بيرجع خطوة — كانوا مختلفين)
+    if (bk) bk.onclick = function () {
+      // خطوة واحدة لورا في سجل البرنامج — نفس اللي بيحصل بزر رجوع الموبايل بالظبط.
+      // قبل كده كان بيستخدم خريطة الكتالوج، فباقي الشاشات كانت بترجع للرئيسية على طول.
+      if (window.__NAV && window.__NAV.back) { window.__NAV.back(); return; }
+      show(PARENT[cur] || 'home');
+    };
 
     window.__CATALOG = {
       sections: out,
@@ -10677,7 +11394,7 @@ if (typeof module !== 'undefined') module.exports = CRIT;
     { id: 'lcu', t: null, n: 'زاوية مخصصة' }
   ];
   var ORI = [{ id: 'edge', n: 'على جنبه' }, { id: 'back', n: 'على ظهره' }];
-  var st = { mode: 'l0', orient: 'edge', custom: 30, cal: { edge: 0, back: 0 }, raw: null, perm: 'idle', live: false, wasOk: false, ts: 0 };
+  var st = { mode: 'l0', orient: 'edge', custom: 30, cal: { edge: 0, back: 0 }, raw: null, perm: 'idle', live: false, wasOk: false, ts: 0, tmr: null };
 
   try {
     var c = JSON.parse(localStorage.getItem('hm_lvl_cal2') || 'null');
@@ -10692,6 +11409,12 @@ if (typeof module !== 'undefined') module.exports = CRIT;
   function f1(x) { return (Math.round(x * 10) / 10).toString(); }
   function target() { var m = MODES.filter(function (q) { return q.id === st.mode; })[0]; return m && m.t !== null ? m.t : st.custom; }
   function cal() { return st.cal[st.orient] || 0; }
+
+  // كتم صوت واهتزاز الميزان بس (مش بيأثر على أي حاجة تانية في البرنامج)
+  function muted() { try { return localStorage.getItem('hm_lvl_mute') === '1'; } catch (e) { return false; } }
+  function setMuted(v) { try { localStorage.setItem('hm_lvl_mute', v ? '1' : '0'); } catch (e) {} }
+  // شاشة الموازين هي اللي على الشاشة؟
+  function lvlOpen() { var s = document.getElementById('v-lvl'); return !!s && !s.classList.contains('hide'); }
 
   // اتجاه الجذب في إحداثيات الموبايل من زوايا الاتجاه (R = Rz(alpha)·Rx(beta)·Ry(gamma))
   function gvec(alpha, beta, gamma) {
@@ -10736,14 +11459,18 @@ if (typeof module !== 'undefined') module.exports = CRIT;
   }
 
   function buzz() {
+    if (muted()) return;
     try { if (navigator.vibrate) navigator.vibrate([45, 60, 45]); } catch (e) {}
     try {
       var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
       var ac = window.__lvlAC || (window.__lvlAC = new AC());
+      if (ac.state === 'suspended' && ac.resume) ac.resume();
       var o = ac.createOscillator(), g = ac.createGain();
       o.frequency.value = 880; o.type = 'sine'; g.gain.value = 0.05;
       o.connect(g); g.connect(ac.destination); o.start();
       o.stop(ac.currentTime + 0.12);
+      // نقفل الصوت بعد النغمة بدل ما يفضل شغال في الخلفية
+      o.onended = function () { try { if (ac.state === 'running') ac.suspend(); } catch (e) {} };
     } catch (e) {}
   }
 
@@ -10751,7 +11478,7 @@ if (typeof module !== 'undefined') module.exports = CRIT;
     var box = document.getElementById('lvlBody'); if (!box) return;
     var T = target(), read = eff(), ok = read !== null && Math.abs(read - T) <= TOL;
     var d = read === null ? 0 : read - T;
-    if (ok && !st.wasOk) buzz();
+    if (ok && !st.wasOk && lvlOpen()) buzz();
     st.wasOk = ok;
     var x = Math.max(-1, Math.min(1, d / 10));
     var col = read === null ? '#607d8b' : (ok ? '#2e7d32' : '#c62828');
@@ -10797,6 +11524,7 @@ if (typeof module !== 'undefined') module.exports = CRIT;
       + '<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">'
       + '<button type="button" id="lvlCal" style="flex:1 1 46%;font:inherit;font-weight:800;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:inherit;cursor:pointer">معايرة على سطح عدل</button>'
       + '<button type="button" id="lvlZero" style="flex:1 1 46%;font:inherit;font-weight:700;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:inherit;cursor:pointer">تصفير المعايرة</button>'
+      + '<button type="button" id="lvlMute" aria-pressed="' + (muted() ? 'true' : 'false') + '" style="flex:1 1 100%;font:inherit;font-weight:800;padding:11px;border-radius:12px;cursor:pointer;border:1px solid ' + (muted() ? 'var(--line)' : '#4fc3f7') + ';background:' + (muted() ? 'var(--card)' : 'rgba(79,195,247,.18)') + ';color:inherit">التنبيه (صوت واهتزاز): ' + (muted() ? 'مقفول' : 'شغال') + '</button>'
       + (st.perm === 'ask' ? '<button type="button" id="lvlPerm" style="flex:1 1 100%;font:inherit;font-weight:800;padding:12px;border-radius:12px;border:0;background:#ffd23f;color:#0a213a;cursor:pointer">اسمح للحساس</button>' : '')
       + '</div>'
       + '<p class="note" style="margin-top:10px">دقة الموبايل حوالي نص درجة، وبتعتمد على المعايرة — الشاشة دي للتركيب والتأكد السريع، مش للشغل الدقيق أوي. عايرها على سطح متأكد إنه عدل قبل ما تعتمد عليها.</p>'
@@ -10816,6 +11544,8 @@ if (typeof module !== 'undefined') module.exports = CRIT;
     if (cb) cb.onclick = function () { calibrate(); };
     var zb = document.getElementById('lvlZero');
     if (zb) zb.onclick = function () { st.cal[st.orient] = 0; save(); render(); };
+    var mb = document.getElementById('lvlMute');
+    if (mb) mb.onclick = function () { setMuted(!muted()); render(); };
     var pb = document.getElementById('lvlPerm');
     if (pb) pb.onclick = function () { askPerm(); };
   }
@@ -10828,9 +11558,21 @@ if (typeof module !== 'undefined') module.exports = CRIT;
   }
   function startListen() {
     if (window.__lvlOn) return;
+    if (!lvlOpen()) return;                       // مفيش استماع للحساس إلا وشاشة الموازين مفتوحة
     window.__lvlOn = 1;
     window.addEventListener('deviceorientation', onOrient, true);
-    setTimeout(function () { if (!st.live && st.perm !== 'denied') { st.perm = 'unsupported'; render(); } }, 2500);
+    st.tmr = setTimeout(function () {
+      st.tmr = null;
+      if (!window.__lvlOn) return;
+      if (!st.live && st.perm !== 'denied') { st.perm = 'unsupported'; render(); }
+    }, 2500);
+  }
+  // بنفصل عن الحساس أول ما نسيب الشاشة (كان بيقعد شغال ويعمل اهتزاز في أي شاشة تانية)
+  function stopListen() {
+    if (!window.__lvlOn) return;
+    window.__lvlOn = 0;
+    window.removeEventListener('deviceorientation', onOrient, true);
+    if (st.tmr) { clearTimeout(st.tmr); st.tmr = null; }
   }
   function askPerm() {
     try {
@@ -10857,9 +11599,20 @@ if (typeof module !== 'undefined') module.exports = CRIT;
     if (needsPerm) st.perm = 'ask';
     else if (typeof DeviceOrientationEvent === 'undefined') st.perm = 'unsupported';
     render();
-    if (!needsPerm && st.perm !== 'unsupported') startListen();
     var orig = window.show;
-    window.show = function (v) { var r = orig.apply(this, arguments); if (v === 'lvl') render(); return r; };
+    window.show = function (v) {
+      var r = orig.apply(this, arguments);
+      if (v === 'lvl') {
+        render();
+        if (st.perm !== 'denied' && st.perm !== 'unsupported' && st.perm !== 'ask') startListen();
+      } else { stopListen(); }
+      return r;
+    };
+    // لو البرنامج راح للخلفية وهو على الموازين: نفصل الحساس، ونرجع نوصل لما يرجع
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) { stopListen(); return; }
+      if (lvlOpen() && st.perm !== 'denied' && st.perm !== 'unsupported' && st.perm !== 'ask') startListen();
+    });
   }
 
   window.__LVL = {
@@ -10871,7 +11624,10 @@ if (typeof module !== 'undefined') module.exports = CRIT;
     cal: function () { calibrate(); },
     zero: function () { st.cal = { edge: 0, back: 0 }; save(); render(); },
     deny: function () { st.perm = 'denied'; render(); },
-    gvec: function (b, g, a) { return gvec(a || 0, b, g); }
+    gvec: function (b, g, a) { return gvec(a || 0, b, g); },
+    listen: function () { return !!window.__lvlOn; },
+    muted: function () { return muted(); },
+    setMuted: function (v) { setMuted(v); render(); }
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build);
@@ -11020,7 +11776,7 @@ if (typeof module !== 'undefined') module.exports = CRIT;
 (function () {
   var FAM = [
     { name: 'مخاريط وردات', sub: 'مخروط وقمع، مخروط مائل، مقطوع بزاوية، ردة لا مركزية، سطل، قيعان وطواقي، كور وقباب',
-      ids: ['cs', 'ov', 'cc', 'er', 'sl', 'dh', 'dm', 'cy'] },
+      ids: ['cs', 'ov', 'cc', 'er', 'sl', 'dh', 'dm', 'cy', 'dome'] },
     { name: 'أكواع وعدلات', sub: 'كوع مقسوم عادي ومخفض، كوع دكت، عدلة مستطيلة، كوع بشفرات، قوس وقطاع',
       ids: ['ge', 're', 'rf', 've', 'ar'] },
     { name: 'فروع وتيات', sub: 'تي بزاوية، Y فرعين، دائرة لدائرة، فرع دكت مستطيل، سرج، فرع مخروطي، مدخنة، ماسورة على مخروط أو كورة',
@@ -11748,7 +12504,7 @@ drawEccDiag = function () {
 
 // ===== v14b: 3D morphing welcome icon (approved by Ahmed) + splash + version chip =====
 (function () {
-  var VER = '1.4', VERAR = '٣٫٤';
+  var VER = '1.4', VERAR = '٣٫٥';
   var INNER = '<defs><linearGradient id="mxFace" x1="0.12" y1="0" x2="0.78" y2="1"><stop offset="0" stop-color="#fff6c9"/><stop offset="0.2" stop-color="#ffe27a"/><stop offset="0.52" stop-color="#f7c333"/><stop offset="0.8" stop-color="#d8930f"/><stop offset="1" stop-color="#b26c07"/></linearGradient><linearGradient id="mxSide" x1="0" y1="0" x2="0.55" y2="1"><stop offset="0" stop-color="#a5600a"/><stop offset="0.5" stop-color="#7a4205"/><stop offset="1" stop-color="#452103"/></linearGradient><linearGradient id="mxBevel" x1="0.1" y1="0" x2="0.9" y2="1"><stop offset="0" stop-color="#fffdf2"/><stop offset="0.32" stop-color="#ffeaa8"/><stop offset="0.6" stop-color="#dfa22a"/><stop offset="1" stop-color="#7f4a05"/></linearGradient><linearGradient id="mxSheen" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.42" stop-color="#fff" stop-opacity=".6"/><stop offset="0.58" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><filter id="mxBlur" x="-45%" y="-45%" width="190%" height="190%"><feGaussianBlur stdDeviation="7"/></filter><filter id="mxAo" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.6"/></filter><clipPath id="mxClip"><polygon points="34.0,100.0 121.7,21.0 138.2,44.6 148.5,71.5 152.0,100.0 148.5,128.5 138.2,155.4 121.7,179.0"><animate attributeName="points" dur="10s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.22;.30;.46;.54;.70;.78;1" keySplines=".42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1" values="34.0,100.0 121.7,21.0 138.2,44.6 148.5,71.5 152.0,100.0 148.5,128.5 138.2,155.4 121.7,179.0;34.0,100.0 121.7,21.0 138.2,44.6 148.5,71.5 152.0,100.0 148.5,128.5 138.2,155.4 121.7,179.0;36.0,36.0 150.0,36.0 150.0,64.0 150.0,92.0 92.0,92.0 92.0,123.0 92.0,154.0 36.0,154.0;36.0,36.0 150.0,36.0 150.0,64.0 150.0,92.0 92.0,92.0 92.0,123.0 92.0,154.0 36.0,154.0;152.0,152.0 138.0,100.0 100.0,62.0 48.0,48.0 48.0,100.0 74.0,107.0 93.0,126.0 100.0,152.0;152.0,152.0 138.0,100.0 100.0,62.0 48.0,48.0 48.0,100.0 74.0,107.0 93.0,126.0 100.0,152.0;34.0,100.0 121.7,21.0 138.2,44.6 148.5,71.5 152.0,100.0 148.5,128.5 138.2,155.4 121.7,179.0;34.0,100.0 121.7,21.0 138.2,44.6 148.5,71.5 152.0,100.0 148.5,128.5 138.2,155.4 121.7,179.0"/></polygon></clipPath></defs><g><animateTransform attributeName="transform" type="rotate" dur="10s" repeatCount="indefinite" values="0 100 100;0 100 100;-6 100 100;0 100 100;0 100 100;6 100 100;0 100 100;0 100 100;-6 100 100;0 100 100;0 100 100" keyTimes="0;.22;.26;.30;.46;.50;.54;.70;.74;.78;1" calcMode="spline" keySplines=".4 0 .2 1;.4 0 .2 1;.4 0 .2 1;.4 0 .2 1;.4 0 .2 1;.4 0 .2 1;.4 0 .2 1;.4 0 .2 1;.4 0 .2 1;.4 0 .2 1"/><polygon points="46.0,130.0 133.7,51.0 150.2,74.6 160.5,101.5 164.0,130.0 160.5,158.5 150.2,185.4 133.7,209.0" fill="#000" opacity="0.4" filter="url(#mxBlur)"><animate attributeName="points" dur="10s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.22;.30;.46;.54;.70;.78;1" keySplines=".42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1" values="46.0,130.0 133.7,51.0 150.2,74.6 160.5,101.5 164.0,130.0 160.5,158.5 150.2,185.4 133.7,209.0;46.0,130.0 133.7,51.0 150.2,74.6 160.5,101.5 164.0,130.0 160.5,158.5 150.2,185.4 133.7,209.0;48.0,66.0 162.0,66.0 162.0,94.0 162.0,122.0 104.0,122.0 104.0,153.0 104.0,184.0 48.0,184.0;48.0,66.0 162.0,66.0 162.0,94.0 162.0,122.0 104.0,122.0 104.0,153.0 104.0,184.0 48.0,184.0;164.0,182.0 150.0,130.0 112.0,92.0 60.0,78.0 60.0,130.0 86.0,137.0 105.0,156.0 112.0,182.0;164.0,182.0 150.0,130.0 112.0,92.0 60.0,78.0 60.0,130.0 86.0,137.0 105.0,156.0 112.0,182.0;46.0,130.0 133.7,51.0 150.2,74.6 160.5,101.5 164.0,130.0 160.5,158.5 150.2,185.4 133.7,209.0;46.0,130.0 133.7,51.0 150.2,74.6 160.5,101.5 164.0,130.0 160.5,158.5 150.2,185.4 133.7,209.0"/></polygon><polygon points="41.0,109.5 128.7,30.5 145.2,54.1 155.5,81.0 159.0,109.5 155.5,138.0 145.2,164.9 128.7,188.5" fill="url(#mxSide)" opacity="0.99"><animate attributeName="points" dur="10s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.22;.30;.46;.54;.70;.78;1" keySplines=".42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1" values="41.0,109.5 128.7,30.5 145.2,54.1 155.5,81.0 159.0,109.5 155.5,138.0 145.2,164.9 128.7,188.5;41.0,109.5 128.7,30.5 145.2,54.1 155.5,81.0 159.0,109.5 155.5,138.0 145.2,164.9 128.7,188.5;45.5,41.5 159.5,41.5 159.5,69.5 159.5,97.5 101.5,97.5 101.5,128.5 101.5,159.5 45.5,159.5;45.5,41.5 159.5,41.5 159.5,69.5 159.5,97.5 101.5,97.5 101.5,128.5 101.5,159.5 45.5,159.5;159.0,161.5 145.0,109.5 107.0,71.5 55.0,57.5 55.0,109.5 81.0,116.5 100.0,135.5 107.0,161.5;159.0,161.5 145.0,109.5 107.0,71.5 55.0,57.5 55.0,109.5 81.0,116.5 100.0,135.5 107.0,161.5;41.0,109.5 128.7,30.5 145.2,54.1 155.5,81.0 159.0,109.5 155.5,138.0 145.2,164.9 128.7,188.5;41.0,109.5 128.7,30.5 145.2,54.1 155.5,81.0 159.0,109.5 155.5,138.0 145.2,164.9 128.7,188.5"/></polygon><polygon points="39.6,107.6 127.3,28.6 143.8,52.2 154.1,79.1 157.6,107.6 154.1,136.1 143.8,163.0 127.3,186.6" fill="url(#mxSide)" opacity="0.99"><animate attributeName="points" dur="10s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.22;.30;.46;.54;.70;.78;1" keySplines=".42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1" values="39.6,107.6 127.3,28.6 143.8,52.2 154.1,79.1 157.6,107.6 154.1,136.1 143.8,163.0 127.3,186.6;39.6,107.6 127.3,28.6 143.8,52.2 154.1,79.1 157.6,107.6 154.1,136.1 143.8,163.0 127.3,186.6;43.6,40.4 157.6,40.4 157.6,68.4 157.6,96.4 99.6,96.4 99.6,127.4 99.6,158.4 43.6,158.4;43.6,40.4 157.6,40.4 157.6,68.4 157.6,96.4 99.6,96.4 99.6,127.4 99.6,158.4 43.6,158.4;157.6,159.6 143.6,107.6 105.6,69.6 53.6,55.6 53.6,107.6 79.6,114.6 98.6,133.6 105.6,159.6;157.6,159.6 143.6,107.6 105.6,69.6 53.6,55.6 53.6,107.6 79.6,114.6 98.6,133.6 105.6,159.6;39.6,107.6 127.3,28.6 143.8,52.2 154.1,79.1 157.6,107.6 154.1,136.1 143.8,163.0 127.3,186.6;39.6,107.6 127.3,28.6 143.8,52.2 154.1,79.1 157.6,107.6 154.1,136.1 143.8,163.0 127.3,186.6"/></polygon><polygon points="38.2,105.7 125.9,26.7 142.4,50.3 152.7,77.2 156.2,105.7 152.7,134.2 142.4,161.1 125.9,184.7" fill="url(#mxSide)" opacity="0.99"><animate attributeName="points" dur="10s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.22;.30;.46;.54;.70;.78;1" keySplines=".42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1" values="38.2,105.7 125.9,26.7 142.4,50.3 152.7,77.2 156.2,105.7 152.7,134.2 142.4,161.1 125.9,184.7;38.2,105.7 125.9,26.7 142.4,50.3 152.7,77.2 156.2,105.7 152.7,134.2 142.4,161.1 125.9,184.7;41.7,39.3 155.7,39.3 155.7,67.3 155.7,95.3 97.7,95.3 97.7,126.3 97.7,157.3 41.7,157.3;41.7,39.3 155.7,39.3 155.7,67.3 155.7,95.3 97.7,95.3 97.7,126.3 97.7,157.3 41.7,157.3;156.2,157.7 142.2,105.7 104.2,67.7 52.2,53.7 52.2,105.7 78.2,112.7 97.2,131.7 104.2,157.7;156.2,157.7 142.2,105.7 104.2,67.7 52.2,53.7 52.2,105.7 78.2,112.7 97.2,131.7 104.2,157.7;38.2,105.7 125.9,26.7 142.4,50.3 152.7,77.2 156.2,105.7 152.7,134.2 142.4,161.1 125.9,184.7;38.2,105.7 125.9,26.7 142.4,50.3 152.7,77.2 156.2,105.7 152.7,134.2 142.4,161.1 125.9,184.7"/></polygon><polygon points="36.8,103.8 124.5,24.8 141.0,48.4 151.3,75.3 154.8,103.8 151.3,132.3 141.0,159.2 124.5,182.8" fill="url(#mxSide)" opacity="0.99"><animate attributeName="points" dur="10s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.22;.30;.46;.54;.70;.78;1" keySplines=".42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1" values="36.8,103.8 124.5,24.8 141.0,48.4 151.3,75.3 154.8,103.8 151.3,132.3 141.0,159.2 124.5,182.8;36.8,103.8 124.5,24.8 141.0,48.4 151.3,75.3 154.8,103.8 151.3,132.3 141.0,159.2 124.5,182.8;39.8,38.2 153.8,38.2 153.8,66.2 153.8,94.2 95.8,94.2 95.8,125.2 95.8,156.2 39.8,156.2;39.8,38.2 153.8,38.2 153.8,66.2 153.8,94.2 95.8,94.2 95.8,125.2 95.8,156.2 39.8,156.2;154.8,155.8 140.8,103.8 102.8,65.8 50.8,51.8 50.8,103.8 76.8,110.8 95.8,129.8 102.8,155.8;154.8,155.8 140.8,103.8 102.8,65.8 50.8,51.8 50.8,103.8 76.8,110.8 95.8,129.8 102.8,155.8;36.8,103.8 124.5,24.8 141.0,48.4 151.3,75.3 154.8,103.8 151.3,132.3 141.0,159.2 124.5,182.8;36.8,103.8 124.5,24.8 141.0,48.4 151.3,75.3 154.8,103.8 151.3,132.3 141.0,159.2 124.5,182.8"/></polygon><polygon points="35.4,101.9 123.1,22.9 139.6,46.5 149.9,73.4 153.4,101.9 149.9,130.4 139.6,157.3 123.1,180.9" fill="url(#mxSide)" opacity="0.99"><animate attributeName="points" dur="10s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.22;.30;.46;.54;.70;.78;1" keySplines=".42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1" values="35.4,101.9 123.1,22.9 139.6,46.5 149.9,73.4 153.4,101.9 149.9,130.4 139.6,157.3 123.1,180.9;35.4,101.9 123.1,22.9 139.6,46.5 149.9,73.4 153.4,101.9 149.9,130.4 139.6,157.3 123.1,180.9;37.9,37.1 151.9,37.1 151.9,65.1 151.9,93.1 93.9,93.1 93.9,124.1 93.9,155.1 37.9,155.1;37.9,37.1 151.9,37.1 151.9,65.1 151.9,93.1 93.9,93.1 93.9,124.1 93.9,155.1 37.9,155.1;153.4,153.9 139.4,101.9 101.4,63.9 49.4,49.9 49.4,101.9 75.4,108.9 94.4,127.9 101.4,153.9;153.4,153.9 139.4,101.9 101.4,63.9 49.4,49.9 49.4,101.9 75.4,108.9 94.4,127.9 101.4,153.9;35.4,101.9 123.1,22.9 139.6,46.5 149.9,73.4 153.4,101.9 149.9,130.4 139.6,157.3 123.1,180.9;35.4,101.9 123.1,22.9 139.6,46.5 149.9,73.4 153.4,101.9 149.9,130.4 139.6,157.3 123.1,180.9"/></polygon><polygon points="36.5,103.5 124.2,24.5 140.7,48.1 151.0,75.0 154.5,103.5 151.0,132.0 140.7,158.9 124.2,182.5" fill="#3d1e02" opacity="0.5" filter="url(#mxAo)"><animate attributeName="points" dur="10s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.22;.30;.46;.54;.70;.78;1" keySplines=".42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1" values="36.5,103.5 124.2,24.5 140.7,48.1 151.0,75.0 154.5,103.5 151.0,132.0 140.7,158.9 124.2,182.5;36.5,103.5 124.2,24.5 140.7,48.1 151.0,75.0 154.5,103.5 151.0,132.0 140.7,158.9 124.2,182.5;38.5,39.5 152.5,39.5 152.5,67.5 152.5,95.5 94.5,95.5 94.5,126.5 94.5,157.5 38.5,157.5;38.5,39.5 152.5,39.5 152.5,67.5 152.5,95.5 94.5,95.5 94.5,126.5 94.5,157.5 38.5,157.5;154.5,155.5 140.5,103.5 102.5,65.5 50.5,51.5 50.5,103.5 76.5,110.5 95.5,129.5 102.5,155.5;154.5,155.5 140.5,103.5 102.5,65.5 50.5,51.5 50.5,103.5 76.5,110.5 95.5,129.5 102.5,155.5;36.5,103.5 124.2,24.5 140.7,48.1 151.0,75.0 154.5,103.5 151.0,132.0 140.7,158.9 124.2,182.5;36.5,103.5 124.2,24.5 140.7,48.1 151.0,75.0 154.5,103.5 151.0,132.0 140.7,158.9 124.2,182.5"/></polygon><polygon points="34.0,100.0 121.7,21.0 138.2,44.6 148.5,71.5 152.0,100.0 148.5,128.5 138.2,155.4 121.7,179.0" fill="url(#mxFace)" stroke="url(#mxBevel)" stroke-width="2.6" stroke-linejoin="round"><animate attributeName="points" dur="10s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.22;.30;.46;.54;.70;.78;1" keySplines=".42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1" values="34.0,100.0 121.7,21.0 138.2,44.6 148.5,71.5 152.0,100.0 148.5,128.5 138.2,155.4 121.7,179.0;34.0,100.0 121.7,21.0 138.2,44.6 148.5,71.5 152.0,100.0 148.5,128.5 138.2,155.4 121.7,179.0;36.0,36.0 150.0,36.0 150.0,64.0 150.0,92.0 92.0,92.0 92.0,123.0 92.0,154.0 36.0,154.0;36.0,36.0 150.0,36.0 150.0,64.0 150.0,92.0 92.0,92.0 92.0,123.0 92.0,154.0 36.0,154.0;152.0,152.0 138.0,100.0 100.0,62.0 48.0,48.0 48.0,100.0 74.0,107.0 93.0,126.0 100.0,152.0;152.0,152.0 138.0,100.0 100.0,62.0 48.0,48.0 48.0,100.0 74.0,107.0 93.0,126.0 100.0,152.0;34.0,100.0 121.7,21.0 138.2,44.6 148.5,71.5 152.0,100.0 148.5,128.5 138.2,155.4 121.7,179.0;34.0,100.0 121.7,21.0 138.2,44.6 148.5,71.5 152.0,100.0 148.5,128.5 138.2,155.4 121.7,179.0"/></polygon><g clip-path="url(#mxClip)"><g opacity=".5"><polygon points="32.7,98.3 120.4,19.3 136.9,42.9 147.2,69.8 150.7,98.3 147.2,126.8 136.9,153.7 120.4,177.3" fill="none" stroke="#fffbe6" stroke-width="1.5" stroke-linejoin="round"><animate attributeName="points" dur="10s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.22;.30;.46;.54;.70;.78;1" keySplines=".42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1;.42 0 .18 1" values="32.7,98.3 120.4,19.3 136.9,42.9 147.2,69.8 150.7,98.3 147.2,126.8 136.9,153.7 120.4,177.3;32.7,98.3 120.4,19.3 136.9,42.9 147.2,69.8 150.7,98.3 147.2,126.8 136.9,153.7 120.4,177.3;34.7,34.3 148.7,34.3 148.7,62.3 148.7,90.3 90.7,90.3 90.7,121.3 90.7,152.3 34.7,152.3;34.7,34.3 148.7,34.3 148.7,62.3 148.7,90.3 90.7,90.3 90.7,121.3 90.7,152.3 34.7,152.3;150.7,150.3 136.7,98.3 98.7,60.3 46.7,46.3 46.7,98.3 72.7,105.3 91.7,124.3 98.7,150.3;150.7,150.3 136.7,98.3 98.7,60.3 46.7,46.3 46.7,98.3 72.7,105.3 91.7,124.3 98.7,150.3;32.7,98.3 120.4,19.3 136.9,42.9 147.2,69.8 150.7,98.3 147.2,126.8 136.9,153.7 120.4,177.3;32.7,98.3 120.4,19.3 136.9,42.9 147.2,69.8 150.7,98.3 147.2,126.8 136.9,153.7 120.4,177.3"/></polygon></g></g><g clip-path="url(#mxClip)" opacity=".8"><rect x="-100" y="0" width="76" height="200" fill="url(#mxSheen)" transform="rotate(20 100 100)"><animateTransform attributeName="transform" type="translate" dur="10s" repeatCount="indefinite" values="0 0;0 0;330 0;330 0" keyTimes="0;.52;.76;1"/></rect></g><g class="mxdim" opacity="0"><animate attributeName="opacity" dur="10s" repeatCount="indefinite" values="0;0;0;0;0;0;1;0" keyTimes="0;.22;.30;.46;.54;.70;.78;1"/><path d="M34 194 L152 194" stroke="#63d982" stroke-width="3.2" stroke-linecap="round"/><path d="M34 188 v12 M152 188 v12" stroke="#63d982" stroke-width="3.2" stroke-linecap="round"/><path d="M34 100 L34 194" stroke="#63d982" stroke-width="1.5" stroke-dasharray="4 5" opacity=".75"/></g></g>';
   var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   function staticize(s) { return s.replace(/<animate[A-Za-z]*[^>]*\/>/g, ''); }
@@ -11872,7 +12628,7 @@ drawEccDiag = function () {
   var FB = 'https://www.facebook.com/share/1U4yKNWrGT/';
   var TG = 'https://t.me/SanTo0oX';
 
-  var NEWTITLE = 'الجديد في الإصدار ' + ((window.__MORPH && window.__MORPH.versionLabel) || '٣٫٤');
+  var NEWTITLE = 'الجديد في الإصدار ' + ((window.__MORPH && window.__MORPH.versionLabel) || '٣٫٥');
 
   function sheet(id, title, bodyHtml) {
     var old = document.getElementById(id);
@@ -11898,6 +12654,10 @@ drawEccDiag = function () {
   }
 
   var WHATS_NEW = '<ul>'
+    + '<li>لما ينزل تحديث للبرنامج، بيظهر لك شريط فوق: «فيه إصدار جديد» بزرار «تحديث» وزرار «لاحقاً» — ومفيش تحديث بيحصل لوحده غير لما تدوس تحديث.</li>'
+    + '<li>شاشة جديدة: <b>قبة كروية</b> — شرائح القبة بمقاساتها مكتوبة على الرسمة، مع بلوك القيم والوزن وطباعة ١:١.</li>'
+    + '<li>الميزان: الاهتزاز والصوت بقوا شغالين بس وهو شاشة الموازين مفتوحة — كان بيهز في أي شاشة تانية — وفيه زرار «التنبيه» يقفلهم.</li>'
+    + '<li>الرجوع بقى خطوة واحدة من أي شاشة زي رجوع الموبايل — قبل كده كان بيرجع للرئيسية على طول.</li>'
     + '<li>البرنامج بقى قسمين واضحين: «الأشكال الهندسية» و«أشكال التنفيذ». المرجيحة والشيزلونج والكنب والترابيزات بقوا جوه «أشكال التنفيذ»، كل شكل لوحده.</li>'
     + '<li>شاشة ميزان بالموبايل (مية، قائمة، ٤٥، ٣٦، ٢٢٫٥، وزاوية تكتبها) مع معايرة وتنبيه على الدقة.</li>'
     + '<li>حاسبة الفلوس: وزن الصاج من المقاس والسمك والكثافة، ومن الوزن لعدد الألواح، وسعر الكيلو لحد الفلوس، والكمرة بوزن المتر اللي تدخله.</li>'
@@ -12199,16 +12959,80 @@ drawEccDiag = function () {
   }).join('');
   nav.setAttribute('aria-label', 'شريط التنقل');
 
+  // زرار البيت في الهيدر + سطر المكان (فوق بعض جوه الهيدر، مش بيتعارض مع شريط التحديث)
+  var hd = document.querySelector('header');
+  if (hd && !document.getElementById('homeBtn')) {
+    hd.style.flexWrap = 'wrap';
+    var hb = document.createElement('button');
+    hb.id = 'homeBtn'; hb.type = 'button'; hb.setAttribute('aria-label', 'الرئيسية');
+    hb.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>';
+    hb.style.cssText = 'padding:4px 6px;line-height:0';
+    var bk0 = document.getElementById('back');
+    if (bk0 && bk0.parentNode === hd) hd.insertBefore(hb, bk0.nextSibling); else hd.insertBefore(hb, hd.firstChild);
+    var cr = document.createElement('div');
+    cr.id = 'crumb';
+    cr.setAttribute('dir', 'rtl');
+    cr.style.cssText = 'flex:0 0 100%;order:9;font-size:11.5px;line-height:1.4;color:var(--mute);margin-top:2px;'
+      + 'white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
+    hd.appendChild(cr);
+  }
+
   // ---- navigation stack: back always goes one step back, state kept ----
   var cur = 'home';
   var hist = [];
   var _show = show;
 
+  function labelOf(v) {
+    if (v === 'home') return 'الرئيسية';
+    if (v === 'support') return 'الدعم';
+    if (v === 'settings') return 'الإعدادات';
+    var t = (window.titles || {})[v];
+    return t || '';
+  }
+  // خريطة العيلة من هب العائلات نفسه (مش من سجل الزيارات)
+  function famMap() {
+    if (window.__FAMMAP) return window.__FAMMAP;
+    var m = {};
+    Array.prototype.forEach.call(document.querySelectorAll('#v-fam .famcard'), function (c) {
+      var head = c.firstElementChild;
+      var nm = head ? String(head.textContent).split('·')[0].replace(/[0-9٠-٩]+/g, '').trim() : '';
+      Array.prototype.forEach.call(c.querySelectorAll('.famrow'), function (b) {
+        var id = b.getAttribute('data-go');
+        if (id && nm && !m[id]) m[id] = nm;
+      });
+    });
+    window.__FAMMAP = m;
+    return m;
+  }
+  // المسار الحقيقي: الرئيسية ← العيلة ← الشاشة
+  function trailOf(v) {
+    if (v === 'home') return [];
+    var out = ['الرئيسية'], m = famMap();
+    var par = m[v] || '';
+    var yr = /^(s[0-9]+)-y[0-9]+$/.exec(v);
+    if (!par && yr && (window.titles || {})[yr[1]]) par = window.titles[yr[1]];
+    var me = labelOf(v);
+    if (yr && par && me.indexOf(par) === 0) me = me.slice(par.length).replace(/^\s*·\s*/, '');
+    if (par && par !== me) out.push(par);
+    if (me) out.push(me);
+    return out;
+  }
   function paint() {
     document.getElementById('nHome').classList.toggle('on', cur === 'home');
     document.getElementById('nTools').classList.toggle('on', cur === 'settings');
     document.getElementById('nLook').classList.toggle('on', cur === 'support');
     document.getElementById('back').classList.toggle('hide', cur === 'home' || cur === 'look' || cur === 'tools');
+    var hb = document.getElementById('homeBtn');
+    if (hb) hb.classList.toggle('hide', cur === 'home');
+    // سطر المكان: الرئيسية ← اللي جيت منه ← الشاشة الحالية
+    var cr = document.getElementById('crumb');
+    if (cr) {
+      if (cur === 'home') { cr.textContent = ''; cr.style.display = 'none'; }
+      else {
+        cr.style.display = '';
+        cr.textContent = trailOf(cur).join(' ← ');
+      }
+    }
   }
   function present(v) {
     if (v === 'support') {
@@ -12235,6 +13059,8 @@ drawEccDiag = function () {
 
   show = function (v) { push(v); };
   document.getElementById('back').onclick = goBack;
+  var hb0 = document.getElementById('homeBtn');
+  if (hb0) hb0.onclick = function () { hist = []; push('home'); };
   BAR.forEach(function (b) {
     document.getElementById(b.id).onclick = function () {
       if (b.go === 'home') { hist = []; push('home'); }
@@ -12423,7 +13249,7 @@ window.__TEACHING = {"frustum":{"line":"فرد مسلوب مركزي من قطر
     chk(document.querySelectorAll('#v-home .tile[data-go="drlib"]').length === 1, 'library home tile missing');
     chk(document.querySelectorAll('#v-home .tile[data-go="sts"]').length === 1, 'stair home tile missing');
     // version
-    chk(document.getElementById('verChip') && document.getElementById('verChip').textContent.indexOf('٣٫٤') >= 0, 'version chip not 3.4');
+    chk(document.getElementById('verChip') && document.getElementById('verChip').textContent.indexOf('٣٫٥') >= 0, 'version chip not 3.5');
     var d = document.createElement('div'); d.id = 'selftest'; d.style.display = 'none';
     d.textContent = 'SELFTEST ' + JSON.stringify(R);
     document.body.appendChild(d);
@@ -13163,7 +13989,7 @@ window.__TEACHING = {"frustum":{"line":"فرد مسلوب مركزي من قطر
     })();
     // version
     var vc = document.getElementById('verChip');
-    chk(vc && vc.textContent.indexOf('٣٫٤') >= 0, 'version chip not 3.4');
+    chk(vc && vc.textContent.indexOf('٣٫٥') >= 0, 'version chip not 3.5');
     var d = document.getElementById('selftest');
     if (d) {
       var prev = {};
@@ -13617,7 +14443,8 @@ window.__TEACHING = {"frustum":{"line":"فرد مسلوب مركزي من قطر
 
   function open(v) {
     if (document.getElementById('introCard')) return;
-    var a = analyse(v);
+    var a;
+    try { a = analyse(v); } catch (e) { return; }   // شاشة من غير كارت شرح: منكسرش حاجة، ومافيش إيرور في الكونسول
     var fields = a.fields;
     var outs = a.out;
     var html = '<div class="introCard" role="dialog" aria-label="شرح القطعة">'
@@ -13798,7 +14625,7 @@ window.__TEACHING = {"frustum":{"line":"فرد مسلوب مركزي من قطر
 
   var ver = document.getElementById('stVer');
   if (window.__MORPH && window.__MORPH.versionLabel) ver.textContent = window.__MORPH.versionLabel;
-  else ver.textContent = '٣٫٤';
+  else ver.textContent = '٣٫٥';
 
   document.getElementById('stLook').onclick = function () {
     if (window.show) window.show('look');
@@ -13821,10 +14648,86 @@ window.__TEACHING = {"frustum":{"line":"فرد مسلوب مركزي من قطر
   window.__SETTINGS = { view: 'settings', introHidden: readIntro, sync: syncTheme };
 })();
 
+// ===== إشعار «فيه إصدار جديد» =====
 if ('serviceWorker' in navigator) {
   var hadCtl = !!navigator.serviceWorker.controller, reloaded = false;
-  navigator.serviceWorker.addEventListener('controllerchange', function () { if (hadCtl && !reloaded) { reloaded = true; location.reload(); } });
-  window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').then(function (r) { r.update(); }).catch(function () {}); });
+  var upReg = null, upWait = null, upBox = null, upBusy = false, upAsked = false, UP_KEY = 'hm_upd_later';
+
+  function upIsLater() { try { return sessionStorage.getItem(UP_KEY) === '1'; } catch (e) { return false; } }
+
+  function upSize() { if (upBox) document.documentElement.style.setProperty('--uph', upBox.offsetHeight + 'px'); }
+
+  function upBuild() {
+    if (upBox) return upBox;
+    upBox = document.createElement('div');
+    upBox.id = 'upBar';
+    upBox.setAttribute('dir', 'rtl');
+    upBox.setAttribute('role', 'status');
+    upBox.innerHTML = '<span class="upT">فيه إصدار جديد<small>دوس «تحديث» عشان يوصلك آخر إصدار</small></span>'
+      + '<button type="button" id="upGo">تحديث</button>'
+      + '<button type="button" id="upLater">لاحقاً</button>';
+    document.body.appendChild(upBox);
+    upBox.querySelector('#upGo').addEventListener('click', upGoNow);
+    upBox.querySelector('#upLater').addEventListener('click', upNotNow);
+    upSize();
+    return upBox;
+  }
+
+  function upShow(w) {
+    if (!navigator.serviceWorker.controller) return;   // أول تركيب: مفيش نسخة قديمة شغالة
+    if (w) upWait = w;
+    if (!upWait || upIsLater()) return;
+    upBuild();
+    upSize();
+    document.documentElement.classList.add('upb');
+    upBox.classList.add('on');
+  }
+
+  function upHide() {
+    if (upBox) upBox.classList.remove('on');
+    document.documentElement.classList.remove('upb');
+  }
+
+  function upNotNow() {
+    try { sessionStorage.setItem(UP_KEY, '1'); } catch (e) {}
+    upHide();
+  }
+
+  function upGoNow() {
+    if (upBusy) return;
+    upBusy = true; upAsked = true;
+    var b = upBox && upBox.querySelector('#upGo');
+    if (b) { b.disabled = true; b.textContent = 'بحدّث…'; }
+    var w = upWait || (upReg && upReg.waiting);
+    try { if (w) w.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {}
+    setTimeout(function () { if (!reloaded) { reloaded = true; location.reload(); } }, 3000);
+  }
+
+  function upWatch(r) {
+    upReg = r;
+    if (r.waiting && navigator.serviceWorker.controller) upShow(r.waiting);
+    r.addEventListener('updatefound', function () {
+      var nw = r.installing;
+      if (!nw) return;
+      nw.addEventListener('statechange', function () {
+        if (nw.state === 'installed' && navigator.serviceWorker.controller) upShow(nw);
+      });
+    });
+  }
+
+  navigator.serviceWorker.addEventListener('controllerchange', function () { if (!reloaded && (hadCtl || upAsked)) { reloaded = true; location.reload(); } });
+
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').then(function (r) {
+      upWatch(r);
+      r.update().catch(function () {});
+    }).catch(function () {});
+  });
+
+  // لو البرنامج فاضل مفتوح: نشوف التحديث لما يرجع للشاشة، وكل نص ساعة
+  window.addEventListener('resize', upSize);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && upReg) upReg.update().catch(function () {}); });
+  setInterval(function () { if (!document.hidden && upReg) upReg.update().catch(function () {}); }, 30 * 60 * 1000);
 }
 
 // ===== عدلة بكوعين (أوفست) + رسم تركيب الكوع =====
@@ -13879,7 +14782,15 @@ function calcOff() {
   h += '<div class="card"><h2>جدول الارتفاعات</h2><table><tr><th>#</th><th>المسافة من الصفر</th><th>قطعة كاملة</th><th>نص قطعة</th></tr>';
   for (var i = 0; i <= n; i++) h += '<tr><td>' + i + '</td><td>' + f1(o.ord[i].x) + '</td><td><b>' + f1(o.ord[i].h) + '</b></td><td>' + f1(o.ord[i].h / 2) + '</td></tr>';
   h += '</table></div><div class="card"><button class="btn alt" id="offShare">إرسال واتساب</button></div>';
+  h += wkCard('wkOff');
   out.innerHTML = h;
+  walkMount('wkOff', walkStripSpec({
+    W: o.width, hs: o.ord.map(function (q) { return q.h; }), mode: 'centred',
+    baseLabel: 'خط المنتصف', widthLabel: 'عرض الشريحة',
+    dims: ['D = ' + f1(D) + ' مم · R = ' + f1(R) + ' مم', 'الزاوية = ' + f1(A) + '° · ' + N + ' قطع', 'ظهر ' + f1(o.heel) + ' · جوه ' + f1(o.throat) + ' مم', n + ' قسمة'],
+    dim0: 'نفس قطعة الكوع: عرضها π·D = ' + f1(o.width) + ' مم، وارتفاعها بين ' + f1(o.throat) + ' و' + f1(o.heel) + ' مم.',
+    dimEnd: 'اقص على الخطين. القطعة: عرض ' + f1(o.width) + ' مم، وارتفاع ' + f1(o.heel) + ' عند الظهر و' + f1(o.throat) + ' عند الجوه.'
+  }));
   $('offPrintA').onclick = function () { printSvg('offAsm'); };
   if ($('offPrint1')) $('offPrint1').onclick = function () { printSvg('offFull'); };
   $('offPrint2').onclick = function () { printSvg('offEnd'); };
@@ -13953,6 +14864,420 @@ $('offGo').onclick = calcOff;
   $('phDel').onclick = function () { del(KEY.p); applyPhoto(); };
   $('custReset').onclick = function () { del(KEY.p); del(KEY.c); del(KEY.t); del(KEY.s); syncPickers(); applyTheme('C'); applySize('s'); applyPhoto(); };
   syncPickers(); applyTheme(get(KEY.t)); applySize(get(KEY.s)); applyPhoto();
+})();
+
+
+// ===== v3.5: قبة كروية — فرد الشرائح (جور) =====
+// نص قطر الكرة من القاعدة والارتفاع، وكل شريحة بتتفرد بعرض = محيط الدايرة عند كل نقطة ÷ عدد الشرائح،
+// والطول على السطح = قوس خط الطول. النقط بتتحسب على ١٢ نقطة متساوية على القوس.
+(function () {
+  var P = Math.PI;
+  var M = 12;                     // عدد نقاط الرسم على الشريحة
+  var RHO = 7.85e-6;              // كجم/مم³ للحديد (٧٨٥٠ كجم/م³)
+  var last = null;
+
+  // صندوق الرسمة: يتكبر ويتسحب في مكانه
+  (function () {
+    var st = document.createElement('style');
+    st.textContent = '.zoomBox{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:14px;background:var(--soft);padding:6px;-webkit-overflow-scrolling:touch}'
+      + '.zoomBox>div{width:100%}.zoomBox svg{width:100%;height:auto;display:block}.walkStage{background:#fbfaf5;border:1px solid var(--line);border-radius:12px;padding:4px;margin:6px 0}.walkHead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:2px 0 6px}.walkHead span{font-size:12px;color:var(--mute);font-weight:700}.walkHead b{font-size:15px;color:var(--ink)}.walkCtl{display:flex;gap:8px;margin-top:10px}.walkCtl .btn{flex:1;margin-top:0;padding:12px 4px;font-size:15px}.card{border-radius:18px;padding:16px;margin-bottom:14px;border:1px solid rgba(255,255,255,.09);box-shadow:0 1px 2px rgba(0,0,0,.18);transition:background .18s ease,border-color .18s ease}.card>h2{font-size:17px;font-weight:800;margin:0 0 12px;letter-spacing:.2px;line-height:1.35}.sv{border-radius:14px;border:1px solid rgba(0,0,0,.12);box-shadow:0 2px 10px rgba(0,0,0,.16)}.res{gap:10px}.res div{border-radius:14px;padding:10px 12px}.res b{font-size:21px;font-weight:800;letter-spacing:.2px}.res span{font-size:12px;line-height:1.4;margin-bottom:2px;opacity:.95}.note{line-height:1.7;margin:10px 0 6px}.btn{border-radius:15px;padding:14px;font-size:17px;transition:transform .12s ease,filter .12s ease,background .18s ease}.btn:active{transform:scale(.985)}.btn.line{border-width:1.5px}header{box-shadow:0 1px 0 rgba(255,255,255,.06)}section{animation:hmFade .22s ease both}@keyframes hmFade{from{opacity:0}to{opacity:1}}th{font-weight:800;font-size:13px}td,th{padding:8px 10px}.walkStage{border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.16)}';
+    document.head.appendChild(st);
+  })();
+
+  function calc(D, H, n, t) {
+    var a = D / 2;
+    var R = (a * a + H * H) / (2 * H);
+    var th = Math.acos(Math.max(-1, Math.min(1, 1 - H / R)));   // صح على طول المدى: نص زاوية القبة (بتعدي ٩٠° للقبة الغويطة)
+    var thDeg = th * 180 / P;
+    var L = R * th;
+    var Cb = P * D;
+    return {
+      D: D, H: H, n: n, t: t, a: a, R: R, thDeg: thDeg, L: L, Cb: Cb,
+      w: Cb / n,                       // عرض الشريحة عند القاعدة (قوس)
+      chord: 2 * a * Math.sin(P / n),  // وتر القاعدة بين حرفين
+      beta: 360 / n,                   // زاوية القبة عند القمة
+      h1: a * (1 - Math.cos(P / n)),   // سهم قوس القاعدة
+      area: 2 * P * R * H,             // مساحة سطح القبة
+      kg: 2 * P * R * H * t * RHO
+    };
+  }
+
+  function hw(c, i, m) { return P * c.R * Math.sin((c.thDeg * P / 180) * i / m) / c.n; }
+
+  function points(c, m) {
+    var out = [], i;
+    for (i = 0; i <= m; i++) out.push({ i: i, s: c.L * i / m, h: hw(c, i, m) });
+    return out;
+  }
+
+  // ===== الرسمة المفصلة: كل مقاس على الشريحة نفسها =====
+  function goreSvg(c, id) {
+    var pts = points(c, M), i;
+    var fs = Math.max(c.w, c.L) / 52;                 // حجم الخط
+    var gap = fs * 1.5;                                // مسافة خطوط المقاس
+    var rightM = fs * 4.2;                             // مكان أرقام نصف العرض
+    var leftM = fs * 5.6;                              // مكان خط الطول
+    var botM = fs * 3.8;
+    // أعرض نقطة فعلية على الشريحة (القبة الغويطة بتوسع بعد نصها وترجع تضيق)
+    var hwMax = 0, q;
+    for (q = 0; q < pts.length; q++) hwMax = Math.max(hwMax, pts[q].h);
+    var body = '';
+
+    // حدود الشريحة
+    var right = [], left = [];
+    for (i = 0; i < pts.length; i++) {
+      right.push(pts[i].h.toFixed(2) + ' ' + pts[i].s.toFixed(2));
+      left.push((-pts[i].h).toFixed(2) + ' ' + pts[i].s.toFixed(2));
+    }
+    left.reverse();
+    body += '<path d="M' + right.join(' L') + ' L' + left.join(' L') + ' Z" fill="#eef2f4" stroke="#263238" stroke-width="2" vector-effect="non-scaling-stroke"/>';
+
+    // خط السنتر
+    body += '<line x1="0" y1="0" x2="0" y2="' + c.L.toFixed(2) + '" stroke="#90a4ae" stroke-width="1.1" stroke-dasharray="10 7" vector-effect="non-scaling-stroke"/>';
+
+    // نقاط + أرقام النقط + أرقام نصف العرض على اليمين
+    for (i = 0; i < pts.length; i++) {
+      var s = pts[i].s, h = pts[i].h;
+      body += '<line x1="' + (-h).toFixed(2) + '" y1="' + s.toFixed(2) + '" x2="' + h.toFixed(2) + '" y2="' + s.toFixed(2) + '" stroke="#e8590c" stroke-width="0.9" stroke-dasharray="7 5" vector-effect="non-scaling-stroke"/>';
+      body += '<circle cx="' + h.toFixed(2) + '" cy="' + s.toFixed(2) + '" r="' + (fs * 0.22).toFixed(2) + '" fill="#e8590c"/>';
+      // رقم النقطة جوه الشريحة على شمال السنتر، بهالة فاتحة عشان مايتلخبطش مع الخط
+      if (i > 0) body += '<text x="' + (-fs * 0.75).toFixed(2) + '" y="' + (s + fs * 0.34).toFixed(2) + '" font-size="' + (fs * 0.95).toFixed(2) + '" text-anchor="end" fill="#455a64" font-weight="800" style="paint-order:stroke" stroke="#eef2f4" stroke-width="' + (fs * 0.22).toFixed(2) + '">' + i + '</text>';
+      // نصف العرض على اليمين بخط قيادة
+      var ly = s;
+      body += '<line x1="' + h.toFixed(2) + '" y1="' + ly.toFixed(2) + '" x2="' + (hwMax + gap * 0.5).toFixed(2) + '" y2="' + ly.toFixed(2) + '" stroke="#1565c0" stroke-width="0.9" vector-effect="non-scaling-stroke"/>';
+      body += '<text x="' + (hwMax + gap * 0.7).toFixed(2) + '" y="' + (ly + fs * 0.34).toFixed(2) + '" font-size="' + (fs * 0.95).toFixed(2) + '" fill="#1565c0" font-weight="700">' + f1(h) + '</text>';
+    }
+
+    // خط طول الشريحة على الشمال
+    var lx = -hwMax - gap * 1.6;
+    body += '<line x1="' + lx.toFixed(2) + '" y1="0" x2="' + lx.toFixed(2) + '" y2="' + c.L.toFixed(2) + '" stroke="#263238" stroke-width="1.2" vector-effect="non-scaling-stroke"/>';
+    body += '<line x1="' + (lx - fs * 0.3).toFixed(2) + '" y1="0" x2="' + (lx + fs * 0.3).toFixed(2) + '" y2="0" stroke="#263238" stroke-width="1.2" vector-effect="non-scaling-stroke"/>';
+    body += '<line x1="' + (lx - fs * 0.3).toFixed(2) + '" y1="' + c.L.toFixed(2) + '" x2="' + (lx + fs * 0.3).toFixed(2) + '" y2="' + c.L.toFixed(2) + '" stroke="#263238" stroke-width="1.2" vector-effect="non-scaling-stroke"/>';
+    body += '<line x1="' + (lx - fs * 0.3).toFixed(2) + '" y1="' + (c.L / 2).toFixed(2) + '" x2="' + (lx - fs * 1.1).toFixed(2) + '" y2="' + (c.L / 2).toFixed(2) + '" stroke="#263238" stroke-width="0.9" vector-effect="non-scaling-stroke"/>';
+    body += '<text x="' + (lx - fs * 1.3).toFixed(2) + '" y="' + (c.L / 2 + fs * 0.36).toFixed(2) + '" font-size="' + (fs * 1.05).toFixed(2) + '" text-anchor="end" fill="#263238" font-weight="800" style="paint-order:stroke" stroke="#eef2f4" stroke-width="' + (fs * 0.2).toFixed(2) + '">L ' + f1(c.L) + '</text>';
+
+    // مسافة القسمة بين النقطة ٠ و١
+    var sx = -hwMax - gap * 0.6;
+    body += '<line x1="' + sx.toFixed(2) + '" y1="0" x2="' + sx.toFixed(2) + '" y2="' + (c.L / M).toFixed(2) + '" stroke="#e8590c" stroke-width="1" vector-effect="non-scaling-stroke"/>';
+    body += '<line x1="' + (sx - fs * 0.25).toFixed(2) + '" y1="0" x2="' + (sx + fs * 0.25).toFixed(2) + '" y2="0" stroke="#e8590c" stroke-width="1" vector-effect="non-scaling-stroke"/>';
+    body += '<line x1="' + (sx - fs * 0.25).toFixed(2) + '" y1="' + (c.L / M).toFixed(2) + '" x2="' + (sx + fs * 0.25).toFixed(2) + '" y2="' + (c.L / M).toFixed(2) + '" stroke="#e8590c" stroke-width="1" vector-effect="non-scaling-stroke"/>';
+    body += '<text x="' + (sx - fs * 0.4).toFixed(2) + '" y="' + (c.L / M / 2 + fs * 0.34).toFixed(2) + '" font-size="' + (fs * 0.85).toFixed(2) + '" text-anchor="end" fill="#e8590c" font-weight="700">' + f1(c.L / M) + '</text>';
+
+    // عرض الشريحة عند القاعدة
+    var by = c.L + gap * 1.1;
+    body += '<line x1="' + (-c.w / 2).toFixed(2) + '" y1="' + by.toFixed(2) + '" x2="' + (c.w / 2).toFixed(2) + '" y2="' + by.toFixed(2) + '" stroke="#1565c0" stroke-width="1.4" vector-effect="non-scaling-stroke"/>';
+    body += '<line x1="' + (-c.w / 2).toFixed(2) + '" y1="' + (by - fs * 0.3).toFixed(2) + '" x2="' + (-c.w / 2).toFixed(2) + '" y2="' + (by + fs * 0.3).toFixed(2) + '" stroke="#1565c0" stroke-width="1.4" vector-effect="non-scaling-stroke"/>';
+    body += '<line x1="' + (c.w / 2).toFixed(2) + '" y1="' + (by - fs * 0.3).toFixed(2) + '" x2="' + (c.w / 2).toFixed(2) + '" y2="' + (by + fs * 0.3).toFixed(2) + '" stroke="#1565c0" stroke-width="1.4" vector-effect="non-scaling-stroke"/>';
+    body += '<text x="0" y="' + (by + fs * 1.5).toFixed(2) + '" font-size="' + (fs * 1.05).toFixed(2) + '" text-anchor="middle" fill="#1565c0" font-weight="800" direction="rtl">العرض ' + f1(c.w) + '</text>';
+
+    // تعليقات الزوايا
+    body += '<text x="' + (hwMax + gap * 0.7).toFixed(2) + '" y="' + (-fs * 1.4).toFixed(2) + '" font-size="' + (fs * 0.9).toFixed(2) + '" fill="#7b1fa2" font-weight="700" direction="rtl">نصف العرض</text>';
+
+    return svgWrap(-hwMax - leftM, -fs * 3.2, hwMax * 2 + leftM + rightM, c.L + botM + fs * 3.0, body, id);
+  }
+
+  // ===== قطاع القبة: D و H و R والزاوية =====
+  function domeDiag(c) {
+    var svg = document.getElementById('domeDiag'); if (!svg) return;
+    if (!c) {
+      svg.innerHTML = '<path d="M40 150 A110 110 0 0 1 260 150 Z" fill="#cfd8dc" stroke="#263238" stroke-width="2.5"/>'
+        + '<line x1="40" y1="150" x2="260" y2="150" stroke="#1565c0" stroke-width="2"/>'
+        + '<text x="150" y="172" text-anchor="middle" font-size="14" font-weight="700" fill="#1565c0">D</text>'
+        + '<text x="150" y="88" text-anchor="middle" font-size="14" font-weight="700" fill="#e8590c">H</text>';
+      return;
+    }
+    var k = 170 / Math.max(c.D, c.H * 2);
+    var a = c.a * k, h = c.H * k, R = c.R * k;
+    var cx = 150, baseY = 165, cy = baseY - h + R;
+    var ang = Math.asin(Math.min(1, a / R));
+    var body = '<path d="M' + (cx - a).toFixed(1) + ' ' + baseY + ' A' + R.toFixed(1) + ' ' + R.toFixed(1) + ' 0 0 1 ' + (cx + a).toFixed(1) + ' ' + baseY + ' Z" fill="#cfd8dc" stroke="#263238" stroke-width="2.5"/>';
+    body += '<line x1="' + (cx - a - 12).toFixed(1) + '" y1="' + baseY + '" x2="' + (cx + a + 12).toFixed(1) + '" y2="' + baseY + '" stroke="#1565c0" stroke-width="1.6"/>';
+    body += '<line x1="' + (cx - a).toFixed(1) + '" y1="' + (baseY - 5) + '" x2="' + (cx - a).toFixed(1) + '" y2="' + (baseY + 5) + '" stroke="#1565c0" stroke-width="1.6"/>';
+    body += '<line x1="' + (cx + a).toFixed(1) + '" y1="' + (baseY - 5) + '" x2="' + (cx + a).toFixed(1) + '" y2="' + (baseY + 5) + '" stroke="#1565c0" stroke-width="1.6"/>';
+    body += '<text x="' + cx + '" y="' + (baseY + 18) + '" text-anchor="middle" font-size="12.5" font-weight="800" fill="#1565c0">D ' + f1(c.D) + '</text>';
+    body += '<line x1="' + cx + '" y1="' + baseY + '" x2="' + cx + '" y2="' + (baseY - h).toFixed(1) + '" stroke="#e8590c" stroke-width="1.4" stroke-dasharray="6 4"/>';
+    body += '<text x="' + (cx + 5) + '" y="' + (baseY - h / 2).toFixed(1) + '" font-size="12.5" font-weight="800" fill="#e8590c">H ' + f1(c.H) + '</text>';
+    body += '<line x1="' + cx + '" y1="' + cy.toFixed(1) + '" x2="' + (cx - a).toFixed(1) + '" y2="' + baseY + '" stroke="#7b1fa2" stroke-width="1.2" stroke-dasharray="5 4"/>';
+    body += '<line x1="' + cx + '" y1="' + cy.toFixed(1) + '" x2="' + cx + '" y2="' + baseY + '" stroke="#7b1fa2" stroke-width="1.2" stroke-dasharray="5 4"/>';
+    body += '<text x="' + (cx - a * 0.45).toFixed(1) + '" y="' + (baseY - h * 0.18).toFixed(1) + '" font-size="11.5" font-weight="800" fill="#7b1fa2">R ' + f1(c.R) + '</text>';
+    body += '<text x="' + (cx + 6) + '" y="' + (baseY - h * 0.9).toFixed(1) + '" font-size="11.5" font-weight="800" fill="#7b1fa2">α ' + f2(c.thDeg) + '°</text>';
+    svg.innerHTML = body;
+  }
+
+  // ===== تكبير وسحب الرسمة في مكانها =====
+  var Z = 100;
+  function dist2(t) { var dx = t[0].clientX - t[1].clientX, dy = t[0].clientY - t[1].clientY; return Math.sqrt(dx * dx + dy * dy); }
+  function wireZoom() {
+    var box = document.getElementById('domeZoom'), inner = document.getElementById('domeZoomIn');
+    if (!box || !inner) return;
+    Z = 100; inner.style.width = '100%';
+    var zin = document.getElementById('domeZin'), zout = document.getElementById('domeZout');
+    function setZ(v) { Z = Math.max(100, Math.min(500, v)); inner.style.width = Z + '%'; }
+    if (zin) zin.onclick = function () { setZ(Z + 40); };
+    if (zout) zout.onclick = function () { setZ(Z - 40); };
+    var pinch = 0;
+    box.addEventListener('touchstart', function (e) { if (e.touches.length === 2) pinch = dist2(e.touches); }, { passive: true });
+    box.addEventListener('touchmove', function (e) {
+      if (e.touches.length === 2 && pinch) {
+        var d = dist2(e.touches), nz = Z * d / pinch;
+        if (Math.abs(nz - Z) > 1.5) { setZ(nz); pinch = d; }
+        e.preventDefault();
+      }
+    }, { passive: false });
+    box.addEventListener('touchend', function (e) { if (e.touches.length < 2) pinch = 0; }, { passive: true });
+  }
+
+  function calcDome() {
+    var out = document.getElementById('domeOut'); if (!out) return null;
+    var D = num('dD'), H = num('dH'), t = num('dT');
+    var n = parseInt(document.getElementById('dn').value, 10) || 12;
+    if (!(D > 0) || !(H > 0)) { errBox(out, 'اكتب قطر القاعدة وارتفاع القبة (أكبر من صفر).'); return null; }
+    if (!(t >= 0)) t = 0;
+    var c = calc(D, H, n, t);
+    last = c;
+    var pts = points(c, M);
+    var waste = 1.1;
+
+    var h = '<div class="card"><h2>النتيجة</h2><div class="res">'
+      + cell('عرض الشريحة عند القاعدة', f1(c.w), 'مم', 1)
+      + cell('طول الشريحة على السطح', f1(c.L), 'مم', 1)
+      + cell('نصف قطر الكرة', f1(c.R), 'مم')
+      + cell('زاوية القبة عند القاعدة', f2(c.thDeg), '°')
+      + cell('مساحة القبة', f2(c.area / 1e6), 'م²')
+      + cell('الوزن', f2(c.kg), 'كجم')
+      + '</div><p class="note">الوزن على كثافة الحديد ٧٨٥٠ كجم/م³ وسمك ' + f1(t) + ' مم — مش وزن الورشة النهائي.</p></div>';
+
+    h += '<div class="card"><h2>الشريحة بالمقاسات</h2>'
+      + '<div class="zoomBox" id="domeZoom"><div id="domeZoomIn">' + goreSvg(c, 'domeSvg') + '</div></div>'
+      + '<div class="row2" style="margin-top:8px"><button class="btn line" id="domeZin">تكبير +</button><button class="btn line" id="domeZout">تصغير −</button></div>'
+      + '<p class="note">المقاسات على الرسمة: <b>L</b> طول الشريحة على القوس، <b>العرض</b> أعرض نقطة عند القاعدة، <b>أرقام نصف العرض</b> على اليمين (نفس المقاس على الناحية التانية)، و<b>' + f1(c.L / M) + '</b> مسافة القسمة الواحدة. الأرقام الصغيرة على السنتر = رقم النقطة.</p>'
+      + '<p class="note">اسحب الرسمة بإصبعك عشان تشوف باقي المقاسات، وزوّد التكبير لو الرقم صغير.</p>'
+      + '<div class="row2"><button class="btn line" id="domePrint">طباعة الرسمة ١:١</button><button class="btn alt" id="domeShare">إرسال واتساب</button></div>'
+      + ((c.w > 190 || c.L > 277) ? '<p class="note" style="color:#ffb74d"><b>قبل ما تطبع:</b> الرسمة ' + f1(c.w) + ' × ' + f1(c.L) + ' مم، أكبر من ورقة A4 (١٩٠ × ٢٧٧ مم). الطباعة ١:١ هتطلع متقطعة على كذا ورقة والبرنامج مش بيقسّمها لوحده — اطبعها على ورق كبير، أو قسّمها بإيدك على الورق.</p>' : '')
+      + '</div>';
+
+    h += '<div class="card"><h2>قطاع القبة</h2><svg class="sv" viewBox="0 0 300 190" id="domeDiag"></svg>'
+      + '<p class="note">D قطر القاعدة، H ارتفاع القبة، R نصف قطر الكرة (R = (a²+H²)÷2H)، α زاوية القبة عند القاعدة. زاوية الشريحة عند القمة β = ٣٦٠ ÷ ' + c.n + ' = ' + f2(c.beta) + '°.</p></div>';
+
+    h += '<div class="card"><h2>بلوك القيم</h2><table>'
+      + '<tr><th>البند</th><th>القيمة</th><th>الوحدة</th></tr>'
+      + '<tr><td>L — طول الشريحة على السطح (R×الزاوية)</td><td><b>' + f1(c.L) + '</b></td><td>مم</td></tr>'
+      + '<tr><td>R — نصف قطر الكرة (a²+H²)÷(2H)</td><td><b>' + f1(c.R) + '</b></td><td>مم</td></tr>'
+      + '<tr><td>R1 — نصف قطر القاعدة</td><td><b>' + f1(c.a) + '</b></td><td>مم</td></tr>'
+      + '<tr><td>β — زاوية الشريحة عند القمة (٣٦٠÷n)</td><td><b>' + f2(c.beta) + '</b></td><td>°</td></tr>'
+      + '<tr><td>α — زاوية القبة عند القاعدة</td><td><b>' + f2(c.thDeg) + '</b></td><td>°</td></tr>'
+      + '<tr><td>π·D — محيط القاعدة</td><td><b>' + f2(c.Cb) + '</b></td><td>مم</td></tr>'
+      + '<tr><td>عرض الشريحة عند القاعدة (π·D÷n)</td><td><b>' + f1(c.w) + '</b></td><td>مم</td></tr>'
+      + '<tr><td>A — وتر القاعدة بين حرفين</td><td><b>' + f2(c.chord) + '</b></td><td>مم</td></tr>'
+      + '<tr><td>h1 — سهم قوس القاعدة</td><td><b>' + f2(c.h1) + '</b></td><td>مم</td></tr>'
+      + '<tr><td>B — ارتفاع القالب</td><td><b>' + f1(c.L) + '</b></td><td>مم</td></tr>'
+      + '<tr><td>n — عدد الشرائح</td><td><b>' + c.n + '</b></td><td>—</td></tr>'
+      + '<tr><td>مساحة سطح القبة (٢πRH)</td><td><b>' + f2(c.area / 1e6) + '</b></td><td>م²</td></tr>'
+      + '<tr><td>مساحة الصاج المطلوبة (+١٠٪ هدر)</td><td><b>' + f2(c.area * waste / 1e6) + '</b></td><td>م²</td></tr>'
+      + '<tr><td>الوزن (صاج ' + f1(t) + ' مم)</td><td><b>' + f2(c.kg) + '</b></td><td>كجم</td></tr>'
+      + '</table><p class="note">كل الأرقام من القاعدة والارتفاع اللي كتبتهم. القوس على السطح مش وتر — الوتر أقصر من القوس دايمًا.</p></div>';
+
+    h += '<div class="card"><h2>جدول نقاط الشريحة</h2><table><tr><th>#</th><th>من القمة (مم)</th><th>نصف العرض (مم)</th><th>العرض الكامل (مم)</th></tr>';
+    for (var i = 0; i < pts.length; i++) {
+      h += '<tr><td>' + pts[i].i + '</td><td>' + f1(pts[i].s) + '</td><td>' + f1(pts[i].h) + '</td><td><b>' + f1(pts[i].h * 2) + '</b></td></tr>';
+    }
+    h += '</table><p class="note">نفس الأرقام اللي على الرسمة — تقدر تعلم الشريحة من الجدول لو الرسمة كبيرة على الورق.</p></div>';
+
+    h += '<div class="card"><h2>إزاي تفردها على الصاج</h2><ol>'
+      + '<li>ارسم خط سنتر طوله <b>' + f1(c.L) + '</b> مم (من القمة للقاعدة).</li>'
+      + '<li>علّم النقط من ٠ لـ ' + M + ' كل <b>' + f1(c.L / M) + '</b> مم.</li>'
+      + '<li>عند كل نقطة قس <b>نصف العرض</b> اللي على الرسمة يمين وشمال، وعلّم النقطتين.</li>'
+      + '<li>وصّل النقط بخط ناعم — ده حرف الشريحة. اعمل نفس الشكل على الصاج وقص.</li>'
+      + '<li>كررها ' + c.n + ' مرة، ولحّم الشرائح على القاعدة اللي قطرها <b>' + f1(c.D) + '</b> مم.</li></ol>'
+      + '<p class="note">عند القاعدة عرض الشريحة <b>' + f1(c.w) + '</b> مم — لو ده أوسع من اللوح اللي عندك، زوّد عدد الشرائح.</p>'
+      + '<p class="note" style="color:#ffb74d"><b>خد بالك:</b> دي طريقة تخطيط تقريبية مش فرد دقيق — الكرة ما بتتفردش على الصاج. سيب زيادة لحام، واعمل قطعة تجربة صغيرة قبل ما تقص الشغل كله، وحدد طريقة التشكيل (درفلة أو مط أو تشكيل على بارد) قبل ما تبدأ.</p></div>';
+
+    out.innerHTML = h;
+    domeDiag(c);
+    wireZoom();
+    var pr = document.getElementById('domePrint'); if (pr) pr.onclick = function () { printSvg('domeSvg'); };
+    shareBtn('domeShare', 'قبة كروية\nD=' + f1(D) + ' H=' + f1(H) + ' عدد الشرائح=' + c.n
+      + '\nنصف قطر الكرة: ' + f1(c.R) + ' مم\nطول الشريحة: ' + f1(c.L) + ' مم\nعرض الشريحة عند القاعدة: ' + f1(c.w) + ' مم'
+      + '\nزاوية القبة: ' + f2(c.thDeg) + '°\nالوزن: ' + f2(c.kg) + ' كجم');
+    return c;
+  }
+
+  var go = document.getElementById('domeGo');
+  if (go) go.onclick = function () { calcDome(); };
+  domeDiag(null);
+
+  window.__TEACHING = window.__TEACHING || {};
+  window.__TEACHING.dome = {
+    line: 'تخطيط تقريبي لشرائح القبة الكروية (جور): كل شريحة بنقط متساوية على القوس، ومقاساتها مكتوبة على الرسمة. الكرة مش بتتفرد على الصاج بالظبط — ده تخطيط، وبعدها تشكيل ولحام.',
+    effects: {
+      dD: 'قطر القاعدة؛ منه ومن الارتفاع بيطلع نصف قطر الكرة وزاوية القبة',
+      dH: 'ارتفاع القبة من القاعدة للقمة؛ بيكبر نصف قطر الكرة وبيكبر طول الشريحة',
+      dn: 'عدد الشرائح؛ بيقسّم محيط القاعدة — كل ما زادت تبقى الشريحة أضيق',
+      dT: 'سمك الصاج؛ منه الوزن بس، مش المقاسات'
+    },
+    outputs: ['طول الشريحة على السطح', 'عرض الشريحة عند القاعدة', 'نصف قطر الكرة', 'زاوية القبة', 'نقاط نصف العرض', 'مساحة الصاج', 'الوزن'],
+    extras: ['رسمة مفصلة بالمقاسات', 'قطاع القبة', 'جدول النقاط', 'طباعة ١:١']
+  };
+
+  window.__DOME = {
+    calc: calc,
+    points: function (D, H, n, t) { return points(calc(D, H, n, t), M); },
+    run: function (D, H, n, t) {
+      if (D !== undefined) document.getElementById('dD').value = D;
+      if (H !== undefined) document.getElementById('dH').value = H;
+      if (n !== undefined) document.getElementById('dn').value = n;
+      if (t !== undefined) document.getElementById('dT').value = t;
+      return calcDome();
+    },
+    last: function () { return last; }
+  };
+})();
+
+// ===== فحص شاشة القبة (بيشتغل مع ?test=1) =====
+(function () {
+  if (location.search.indexOf('test=1') < 0) return;
+  setTimeout(function () {
+    var R = { ok: true, checks: 0, errs: [] };
+    function chk(c, m) { R.checks++; if (!c) { R.ok = false; R.errs.push(m); } }
+    var Dm = window.__DOME;
+    chk(!!Dm, 'dome hook missing');
+    chk(!!document.getElementById('v-dome'), 'dome section missing');
+    chk((window.views || []).indexOf('dome') >= 0, 'dome not in views');
+    chk((window.titles || {}).dome === 'قبة كروية', 'dome title missing');
+    chk(!!document.querySelector('#v-fam .famrow[data-go="dome"]'), 'dome not in family hub');
+    if (Dm) {
+      // مثال كبير: D=٤٥٠٠ H=٩٥٠ n=١٢ t=٣
+      var c = Dm.calc(4500, 950, 12, 3);
+      chk(Math.abs(c.R - 3139.4737) < 0.01, 'dome R large: ' + c.R);
+      chk(Math.abs(c.thDeg - 45.7811) < 0.01, 'dome alpha large: ' + c.thDeg);
+      chk(Math.abs(c.L - 2508.5368) < 0.05, 'dome L large: ' + c.L);
+      chk(Math.abs(c.w - 1178.0972) < 0.01, 'dome width large: ' + c.w);
+      chk(Math.abs(c.chord - 1164.6857) < 0.01, 'dome chord large: ' + c.chord);
+      chk(Math.abs(c.h1 - 76.6669) < 0.01, 'dome h1 large: ' + c.h1);
+      chk(Math.abs(c.area / 1e6 - 18.7396) < 0.001, 'dome area large: ' + c.area / 1e6);
+      chk(Math.abs(c.kg - 441.3176) < 0.02, 'dome kg large: ' + c.kg);
+      // مثال صغير: D=١٠٠٠ H=٢٠٠ n=٨ t=٢
+      var s = Dm.calc(1000, 200, 8, 2);
+      chk(Math.abs(s.R - 725) < 1e-9, 'dome R small: ' + s.R);
+      chk(Math.abs(s.thDeg - 43.6028) < 0.01, 'dome alpha small: ' + s.thDeg);
+      chk(Math.abs(s.L - 551.7342) < 0.02, 'dome L small: ' + s.L);
+      chk(Math.abs(s.w - 392.6991) < 0.01, 'dome width small: ' + s.w);
+      chk(Math.abs(s.chord - 382.6834) < 0.01, 'dome chord small: ' + s.chord);
+      chk(Math.abs(s.h1 - 38.0602) < 0.01, 'dome h1 small: ' + s.h1);
+      chk(Math.abs(s.kg - 14.3037) < 0.01, 'dome kg small: ' + s.kg);
+      // قبة غويطة (H > a): الزاوية لازم تعدي ٩٠° — كانت غلط قبل كده
+      var dp = Dm.calc(2000, 1500, 12, 3);
+      chk(Math.abs(dp.R - 1083.3333) < 0.01, 'dome R deep: ' + dp.R);
+      chk(Math.abs(dp.thDeg - 112.6199) < 0.01, 'dome alpha deep: ' + dp.thDeg);
+      chk(Math.abs(dp.L - 2129.3864) < 0.05, 'dome L deep: ' + dp.L);
+      chk(dp.thDeg > 90, 'dome deep angle not over 90: ' + dp.thDeg);
+      var dp2 = Dm.calc(2000, 3000, 12, 3);
+      chk(Math.abs(dp2.thDeg - 143.1301) < 0.01, 'dome alpha deeper: ' + dp2.thDeg);
+      chk(Math.abs(dp2.L - 4163.4859) < 0.1, 'dome L deeper: ' + dp2.L);
+      // النقط
+      var pts = Dm.points(4500, 950, 12, 3);
+      chk(pts.length === 13, 'dome points count: ' + pts.length);
+      chk(pts[0].h === 0 && pts[0].s === 0, 'dome point 0 not at apex');
+      chk(Math.abs(pts[12].h * 2 - c.w) < 0.01, 'dome base point width: ' + pts[12].h * 2);
+      chk(Math.abs(pts[12].s - c.L) < 0.01, 'dome base point length: ' + pts[12].s);
+      chk(pts[6].h > pts[3].h && pts[6].h < pts[12].h, 'dome widths not growing');
+      chk(Math.abs(pts[6].h - 319.70) < 0.02, 'dome mid ordinate: ' + pts[6].h);
+      // الشاشة
+      var out = Dm.run(4500, 950, 12, 3);
+      var box = document.getElementById('domeOut');
+      chk(!!out && !!box && box.textContent.length > 200, 'dome screen did not render');
+      if (box) {
+        var tx = box.textContent;
+        chk(tx.indexOf('بلوك القيم') >= 0, 'dome value block missing');
+        chk(tx.indexOf('جدول نقاط الشريحة') >= 0, 'dome points table missing');
+        chk(tx.indexOf('2508.5') >= 0, 'dome L not shown');
+        chk(tx.indexOf('1178.1') >= 0, 'dome width not shown');
+        chk(tx.indexOf('NaN') < 0 && tx.indexOf('undefined') < 0, 'dome output has NaN/undefined');
+      }
+      var sv = document.getElementById('domeSvg');
+      chk(!!sv, 'dome drawing missing');
+      if (sv) {
+        var t2 = sv.textContent || '';
+        chk(t2.indexOf('2508.5') >= 0, 'L not annotated on the drawing');
+        chk(t2.indexOf('1178.1') >= 0, 'width not annotated on the drawing');
+        chk(t2.indexOf('589.0') >= 0 || t2.indexOf('589.1') >= 0, 'base ordinate not annotated: ' + t2.slice(0, 80));
+        chk(t2.indexOf('209.0') >= 0, 'division spacing not annotated');
+      }
+      // مدخلات غلط
+      var bad = Dm.run(0, 950, 12, 3);
+      chk(bad === null, 'dome accepted D=0');
+      chk((document.getElementById('domeOut').textContent || '').indexOf('أكبر من صفر') >= 0, 'dome error message missing');
+      Dm.run(4500, 950, 12, 3);
+      // كوع مقسوم — مرجع أحمد: D 1220، R 1829، ٩٠°، ٤ قطع، ١٦ قسمة
+      window.show('elbow');
+      (function () {
+        function setv(i, v) { var el = document.getElementById(i); el.value = v; el.dispatchEvent(new Event('change', { bubbles: true })); }
+        setv('eD', 1220); setv('eA', 90); setv('eR', 1829); setv('eN', 4); setv('en', 16); setv('eT', 3);
+        document.getElementById('elGo').click();
+        var box = document.getElementById('elOut'), tx = box ? box.textContent : '';
+        chk(tx.indexOf('3832.7') >= 0, 'elbow strip width not shown: ' + tx.slice(0, 100));
+        chk(tx.indexOf('1307.1') >= 0, 'elbow heel not shown');
+        chk(tx.indexOf('653.3') >= 0, 'elbow throat not shown');
+        var sv = document.getElementById('elAnnot');
+        chk(!!sv, 'elbow annotated drawing missing');
+        if (sv) {
+          var t2 = sv.textContent || '';
+          chk(t2.indexOf('3832.7') >= 0, 'elbow width not annotated on drawing');
+          chk(t2.indexOf('1307.1') >= 0, 'elbow heel not annotated on drawing');
+          chk(t2.indexOf('239.5') >= 0, 'elbow spacing not annotated: ' + t2.slice(0, 120));
+          chk((t2.match(/653\.3/g) || []).length >= 1, 'elbow throat ordinate missing');
+        }
+        chk(!!document.getElementById('elZoom'), 'elbow zoom box missing');
+        // معرض الرسم خطوة بخطوة
+        chk(!!document.getElementById('elWalkStage'), 'elbow walk stage missing');
+        var w1 = (document.getElementById('elWalkStage').textContent || '');
+        chk(w1.indexOf('1220') >= 0 && w1.indexOf('1829') >= 0, 'walk step 1 not using entered dims: ' + w1.slice(0, 80));
+        document.getElementById('elWalkNext').click();
+        document.getElementById('elWalkNext').click();
+        var w2 = (document.getElementById('elWalkStage').textContent || '');
+        chk(w2.indexOf('239.5') >= 0, 'walk division step missing spacing: ' + w2.slice(0, 100));
+        chk((document.getElementById('elWalkSay').textContent || '').indexOf('239.5') >= 0, 'walk step text missing spacing');
+        document.getElementById('elWalkNext').click();
+        document.getElementById('elWalkNext').click();
+        var w3 = (document.getElementById('elWalkStage').textContent || '');
+        chk(w3.indexOf('653.5') >= 0, 'walk heel-half step missing 653.5: ' + w3.slice(0, 100));
+        document.getElementById('elWalkPrev').click();
+        chk(window.__ELBWALK() && window.__ELBWALK().step === 3, 'walk prev did not step back');
+        window.__ELBWALKSET(0, 1);
+        // بقية الأشكال: العرض خطوة بخطوة
+        function wkChk(view, vals, go, pre, want, label) {
+          window.show(view);
+          Object.keys(vals).forEach(function (k) { var el = document.getElementById(k); if (el) { el.value = vals[k]; el.dispatchEvent(new Event('change', { bubbles: true })); } });
+          document.getElementById(go).click();
+          var st = document.getElementById(pre + 'Stage');
+          chk(!!st, label + ': walk stage missing');
+          if (!st) return;
+          var seen = st.textContent || '';
+          document.getElementById(pre + 'Next').click();
+          document.getElementById(pre + 'Next').click();
+          seen += st.textContent || '';
+          chk(seen.indexOf(want) >= 0, label + ': walk missing ' + want + ' — got ' + seen.slice(0, 80));
+          document.getElementById(pre + 'Prev').click();
+          chk((document.getElementById(pre + 'No').textContent || '').indexOf('خطوة') >= 0, label + ': step counter missing');
+        }
+        wkChk('frustum', { fD1: 305, fD2: 816, fH: 920, fn: 12, fT: 3 }, 'frGo', 'wkFr', '1524.7', 'frustum');
+        wkChk('cone', { fD2: 816, fH: 920, fn: 12, fT: 3 }, 'frGo', 'wkFr', '1006.4', 'cone');
+        wkChk('cut', { uD: 508, uA: 35, uL: 400, un: 12, uT: 4 }, 'cutGo', 'wkCut', '133.0', 'cut');
+        wkChk('tee', { tDm: 508, tDb: 305, tL: 400, tn: 12, tT: 4 }, 'teeGo', 'wkTee', '79.8', 'tee');
+        wkChk('off', { oD: 508, oA: 45, oR: 762, oE: 600, oN: 3, on: 12, oT: 4 }, 'offGo', 'wkOff', '133.0', 'off');
+        window.show('elbow');
+      })();
+      window.show('home');
+    }
+    var d = document.getElementById('selftest');
+    if (d) {
+      var prev = {};
+      try { prev = JSON.parse(d.textContent.replace('SELFTEST ', '')); } catch (e) {}
+      var all = { ok: (prev.ok !== false) && R.ok, checks: (prev.checks || 0) + R.checks, errs: (prev.errs || []).concat(R.errs) };
+      d.textContent = 'SELFTEST ' + JSON.stringify(all);
+      document.title = 'selftest ' + (all.ok ? 'PASS' : 'FAIL') + ' ' + all.checks;
+    }
+  }, 2600);
 })();
 
 </script>
